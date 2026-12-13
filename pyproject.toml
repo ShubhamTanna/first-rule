@@ -27,6 +27,9 @@ dev = ["pytest>=8"]
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+firstrule = ["report/*.html"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = ["network: needs internet access to SkillCorner's GitHub or Hugging Face"]

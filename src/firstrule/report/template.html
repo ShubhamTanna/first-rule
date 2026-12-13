@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The First Rule of Losing the Ball</title>
+<meta name="claude:search" content="A football analytics report for one team at a time: what to do the moment you lose the ball, where every defender should stand when you don't win it back, and how both should change with the score. Green pitch diagrams, a press-or-protect dial, player cards, an opponent view and a league table, each answer written as a coaching instruction with its evidence label.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e8e7e2,#151515);--panel:light-dark(#dfded8,#1e1e1d);--rule:light-dark(#c7c5bd,#3a3a38);--ink:light-dark(#121211,#ebeae5);--muted:light-dark(#5d5b56,#9d9b95);--red:#ff0000;--redtext:light-dark(#c8141a,#ff4a4a);--grass:#3d7a49;--stripe:#43824f;--line:rgba(255,255,255,.85);--opp:#b9b7ae;--good:light-dark(#1f6b3a,#5fc27f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Newsreader,Georgia,serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Playfair Display",Didot,Georgia,serif;font-weight:900;line-height:1.05;font-variant-numeric:lining-nums;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,50px)}h2{font-size:clamp(26px,3.2vw,38px)}h3{font-size:22px;font-weight:700}
+.lab,button,select,.chip,figcaption,th{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:13px}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+p{max-width:68ch;margin:.4em 0}.muted{color:var(--muted)}a{color:inherit}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{background:light-dark(#151515,#0d0d0d);color:#ebeae5}
+header.top .row{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-content:space-between}
+header.top h1{color:#ebeae5}header.top .sub{color:#9d9b95;margin-top:8px;font-size:18px}
+header.top label{display:block;color:#9d9b95;margin-bottom:6px}
+select{background:#ebeae5;color:#121211;border:0;border-radius:0;padding:10px 12px;font-size:16px;min-height:44px;min-width:220px}
+select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;margin-top:22px;border-top:1px solid #3a3a38;padding-top:2px}
+nav.tabs a{flex:none;color:#9d9b95;text-decoration:none;padding:12px 12px;font-family:"JetBrains Mono",monospace;font-size:13px;border-bottom:3px solid transparent;min-height:44px}
+nav.tabs a[aria-current=page]{color:#ebeae5;border-bottom-color:var(--red)}
+nav.tabs a:hover{color:#ebeae5}
+</style>
+<header class="top band">
+ <div class="wrap">
+  <div class="row">
+   <div>
+    <h1>The First Rule of Losing the Ball</h1>
+    <div class="sub">What to do the moment you lose it, where to stand when you don't win it back, and how both change with the score.</div>
+   </div>
+   <div><label class="lab" for="team">Your team</label><select id="team"></select></div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+ </div>
+</header>
+
+<style>
+main section{display:none}main section.on{display:block}
+.lede{font-size:19px;color:var(--muted);margin-top:10px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;margin-top:24px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin-top:24px}
+.grid3>*{background:var(--bg);padding:20px}
+figure{margin:0}figcaption{color:var(--muted);margin-top:8px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+svg.pitch{width:100%;height:auto;display:block}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px}
+.key span{display:inline-flex;align-items:center;gap:7px}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;border:1.5px solid #121211}
+.num{font-size:clamp(34px,4vw,52px)}.num.red{color:var(--red)}
+.chip{display:inline-block;padding:2px 7px;border:1px solid var(--rule);margin-right:6px;white-space:nowrap}
+.chip.proven{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.coach{border-style:dashed}
+.sec{margin-top:44px;border-top:1.5px solid var(--ink);padding-top:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin-top:20px}
+.cards>div{background:var(--bg);padding:20px}
+.cards h3{margin-bottom:6px}
+.bar{display:flex;height:30px;margin:6px 0 4px;border:1px solid var(--rule)}
+.bar>span{display:flex;align-items:center;justify-content:center;font:12px "JetBrains Mono",monospace;color:#121211;white-space:nowrap;overflow:hidden}
+.b-press{background:#121211;color:#ebeae5!important}.b-prot{background:#ebeae5}.b-out{background:var(--red)}
+.hb{display:grid;grid-template-columns:9em minmax(0,1fr) 4.2em;gap:10px;align-items:center;margin:6px 0}
+.hb .t{height:18px;background:var(--panel);position:relative}.hb .f{height:100%;background:var(--ink)}.hb .f.red{background:var(--red)}
+.hb .lg{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--muted)}
+.note{font-size:15px;color:var(--muted)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}th{font-weight:600;color:var(--muted)}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.v-bad{color:var(--redtext);font-weight:600}.v-good{color:var(--good);font-weight:600}.v-normal,.v-few{color:var(--muted)}
+.dial{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px;margin-top:20px;align-items:start}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px}
+.seg button{background:transparent;color:var(--ink);border:1.5px solid var(--ink);border-radius:0;padding:10px 14px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.verdict{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:clamp(40px,6vw,72px);line-height:1}
+pre{background:var(--panel);padding:16px;overflow-x:auto;font:13px/1.5 "JetBrains Mono",monospace}
+.pl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin-top:20px}
+.pl>div{background:var(--bg);padding:18px}
+.pl .nm{font-family:"Playfair Display",serif;font-weight:700;font-size:20px}
+ol.play{padding-left:1.3em}ol.play li{margin:14px 0;max-width:80ch}
+.callout{background:var(--panel);padding:16px 18px;margin-top:20px}
+</style>
+<main>
+
+<section id="one-turnover" class="band"><div class="wrap">
+ <h1 id="ex-title"></h1>
+ <p class="lede" id="ex-sub"></p>
+ <div class="grid2">
+  <figure><div id="ex-p1"></div><figcaption><span>The moment it was lost</span><span>Direction of attack →</span></figcaption></figure>
+  <figure><div id="ex-p2"></div><figcaption><span>Three seconds later</span><span>Direction of attack →</span></figcaption></figure>
+ </div>
+ <div class="key lab" id="ex-key"></div>
+ <div class="sec"><h2>What the tool says about this moment</h2></div>
+ <div class="cards" id="ex-cards"></div>
+ <div class="sec"><h2>The three jobs, in one second</h2>
+  <p>The instant the ball is lost, every outfield player is doing one of three things. The tool sorts all ten, for every turnover, from tracking data.</p></div>
+ <div class="cards">
+  <div><h3>Press</h3><p>Can reach the player with the ball within 1.5 seconds. The job: win it back.</p></div>
+  <div><h3>Protect</h3><p>Already between the ball and his own goal, or fast enough to get there before the ball does. The job: stop the chance.</p></div>
+  <div><h3>Out of the game</h3><p>Neither. Caught upfield and too far to get back in time. Nobody gave him that job.</p></div>
+ </div>
+</div></section>
+
+<section id="your-bill" class="band"><div class="wrap">
+ <h1 id="bill-title"></h1>
+ <p class="lede" id="bill-sub"></p>
+ <div class="cards" id="bill-cards"></div>
+ <div class="sec"><h2>The full playbook</h2><p class="muted">Every instruction the data supports, with how sure we are. Your team's number sits beside the league's where the tool can measure it.</p></div>
+ <ol class="play" id="playbook"></ol>
+</div></section>
+
+<section id="lost-it" class="band"><div class="wrap">
+ <h1>Lost it. Now what?</h1>
+ <p class="lede">The answer depends on where you lost it. Same move, different price.</p>
+ <div class="grid2">
+  <figure><div id="area-pitch"></div><figcaption><span>What one extra presser buys you, by where the ball was lost</span><span>Your attack →</span></figcaption></figure>
+  <div id="area-text"></div>
+ </div>
+ <div class="sec"><h2 id="split-title">How your players split</h2><p class="muted" id="split-sub"></p></div>
+ <div id="split-bars"></div>
+ <div class="sec"><h2>Who gets back, and who doesn't</h2><p class="muted" id="rb-sub"></p></div>
+ <div class="grid2"><div id="rb-bars"></div><div id="rb-text"></div></div>
+ <div class="sec" id="stance-sec"><h2>How the first defender stands</h2></div>
+ <div id="stance"></div>
+</div></section>
+
+<section id="settled" class="band"><div class="wrap">
+ <h1>Didn't win it back. Where should everyone stand?</h1>
+ <p class="lede" id="shape-sub"></p>
+ <div class="cards" id="shape-rules"></div>
+ <div class="sec"><h2 id="mom-title"></h2><p class="muted">For each moment, the tool tries every realistic move for the five nearest defenders and keeps the one that cuts the attack's danger most. Danger here is the expected goals the attack creates in the next 15 seconds, by our own model.</p></div>
+ <div id="moments"></div>
+</div></section>
+
+<section id="scoreboard" class="band"><div class="wrap">
+ <h1>The scoreboard changes the price. Teams don't change the plan.</h1>
+ <p class="lede">Pick where the ball was lost and the score. The dial shows what one extra presser is worth in that exact situation.</p>
+ <div class="dial">
+  <div>
+   <div class="lab">Where you lost it</div><div class="seg" id="d-area"></div>
+   <div class="lab">The score, for you</div><div class="seg" id="d-score"></div>
+  </div>
+  <div id="d-out"></div>
+ </div>
+ <div class="sec"><h2>Every team keeps the same split whatever the score</h2></div>
+ <div id="score-split"></div>
+ <div class="sec"><h2>Morale shows up in the legs</h2></div>
+ <div class="cards" id="morale"></div>
+</div></section>
+
+<section id="players" class="band"><div class="wrap">
+ <h1 id="pl-title"></h1>
+ <p class="lede">Every player caught upfield at least 8 times in these matches. What he does when the ball is lost, against his own position's average, and what to do about it.</p>
+ <div class="pl" id="pl-cards"></div>
+</div></section>
+
+<section id="opponent" class="band"><div class="wrap">
+ <h1>Where to hurt them</h1>
+ <p class="lede">The same measures, pointed at your next opponent.</p>
+ <div><label class="lab" for="opp">Opponent</label><br><select id="opp"></select></div>
+ <div class="cards" id="opp-cards"></div>
+</div></section>
+
+<section id="training" class="band"><div class="wrap">
+ <h1 id="tr-title"></h1>
+ <p class="lede">The habits where your team sits furthest from the league, with who to work with.</p>
+ <div class="cards" id="tr-cards"></div>
+</div></section>
+
+<section id="league" class="band"><div class="wrap">
+ <h1>League table of habits</h1>
+ <p class="lede">Every team on every measured habit. A verdict appears only when a team is clearly away from the league average across its matches; with fewer than three matches, the tool says so instead.</p>
+ <div class="scroll"><table class="stack" id="lt"></table></div>
+</div></section>
+
+<section id="how-we-know" class="band"><div class="wrap">
+ <h1>How we know</h1>
+ <p class="lede">Every rule was written down, with its pass and fail test, before it was run. Then it was checked on matches the models never saw, and on similar real moments.</p>
+ <div class="cards" id="labels"></div>
+ <div class="sec"><h2>Coach's notes</h2><p class="muted">Football views from the author. Labelled as views, kept apart from what the data showed.</p></div>
+ <ul id="coach"></ul>
+ <div class="sec"><h2>Tested, not shown</h2><p class="muted">Ideas we tested that the data did not back. Listed so you can trust the rest.</p></div>
+ <ul id="notshown"></ul>
+ <div class="sec"><h2>Corrections in this version</h2></div>
+ <ul id="fixes"></ul>
+ <p class="note" id="meta-note"></p>
+</div></section>
+
+<section id="build-on-it" class="band"><div class="wrap">
+ <h1>Build on it</h1>
+ <p class="lede">Every panel in this report is one line of code. Run it on any SkillCorner match: the data streams from SkillCorner's GitHub into memory, nothing is downloaded.</p>
+ <pre id="code"></pre>
+ <div class="cards">
+  <div><h3>Swap in your own danger</h3><p>The engine takes any measure of danger. Plug in your club's own model and every price and best position updates.</p></div>
+  <div><h3>Change the press distance</h3><p>The press, protect and out jobs use a 1.5 second reach by default. Coaches who define pressing differently can set their own.</p></div>
+  <div><h3>Any league</h3><p>Nothing is tied to the A-League. Point it at another competition's SkillCorner data and the league benchmarks rebuild.</p></div>
+ </div>
+</div></section>
+
+</main>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+{
+const R = JSON.parse(document.getElementById('data').textContent);
+const L = R.league, TEAMS = R.teams, EX = R.example;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f = (x, d = 1) => x == null ? '–' : Number(x).toFixed(d);
+const sg = (x, d = 1) => x == null ? '–' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(Number(x)).toFixed(d);
+const sig = ci => ci && (ci[1] > 0 || ci[2] < 0);
+const ab = (x, d = 1) => x == null ? '–' : Math.abs(Number(x)).toFixed(d);
+const words = n => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? String(n);
+const AREA = {high: 'high up the pitch', mid: 'in midfield', deep: 'in your own half'};
+const AREA_SHORT = {high: 'High up', mid: 'Midfield', deep: 'Own half'};
+const STATE = {winning: 'Winning', drawing: 'Level', losing: 'Losing'};
+const CHIP = {P: ['proven', 'Proven'], S: ['', 'Strong signal'], B: ['', 'Body data, 2 matches'], N: ['', 'No harm found'], E: ['', 'No effect found'], C: ['coach', "Coach's note"]};
+const chips = s => s.split('').map(k => `<span class="chip lab ${CHIP[k][0]}">${CHIP[k][1]}</span>`).join('');
+const VERDICT = {bad: 'Costing you', good: 'Doing well', normal: 'Within normal range', few: 'Too few matches to judge'};
+
+const SECTIONS = [['one-turnover', 'One turnover'], ['your-bill', 'Your bill'], ['lost-it', 'Lost it'], ['settled', "Didn't win it back"], ['scoreboard', 'Scoreboard'], ['players', 'Players'], ['opponent', 'Opponent'], ['training', 'Training focus'], ['league', 'League table'], ['how-we-know', 'How we know'], ['build-on-it', 'Build on it']];
+$('tabs').innerHTML = SECTIONS.map(([id, t]) => `<a href="#${id}" data-id="${id}">${t}</a>`).join('');
+
+// ---------- pitch drawing (metres, centre 0,0, attack to the right)
+function pitch(o) {
+  const Y = y => -y;
+  const vb = o.vb || [-55, -36.5, 110, 73];
+  let s = `<svg class="pitch" viewBox="${vb.join(' ')}" role="img" aria-label="${esc(o.label || 'Pitch')}">`;
+  s += `<rect x="-55" y="-36.5" width="110" height="73" fill="var(--grass)"/>`;
+  for (let i = 0; i < 10; i += 2) s += `<rect x="${-52.5 + i * 10.5}" y="-34" width="10.5" height="68" fill="var(--stripe)"/>`;
+  const L_ = 'fill="none" stroke="var(--line)" stroke-width=".35"';
+  s += `<rect x="-52.5" y="-34" width="105" height="68" ${L_}/><line x1="0" y1="-34" x2="0" y2="34" stroke="var(--line)" stroke-width=".35"/><circle r="9.15" ${L_}/>`;
+  for (const sx of [-1, 1]) {
+    s += `<rect x="${sx > 0 ? 52.5 - 16.5 : -52.5}" y="-20.16" width="16.5" height="40.32" ${L_}/><rect x="${sx > 0 ? 52.5 - 5.5 : -52.5}" y="-9.16" width="5.5" height="18.32" ${L_}/>`;
+    s += `<rect x="${sx > 0 ? 52.5 : -54.5}" y="-3.66" width="2" height="7.32" ${L_}/>`;
+  }
+  if (o.zones) s += o.zones;
+  for (const a of o.arrows || []) {
+    if (a.head === false) { s += `<line x1="${a.x1}" y1="${Y(a.y1)}" x2="${a.x2}" y2="${Y(a.y2)}" stroke="${a.c}" stroke-width="${a.w || .6}" stroke-linecap="round"/>`; continue; }
+    s += `<defs><marker id="ah${a.id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" fill="${a.c}"/></marker></defs>`;
+    s += `<line x1="${a.x1}" y1="${Y(a.y1)}" x2="${a.x2}" y2="${Y(a.y2)}" stroke="${a.c}" stroke-width="${a.w || .6}" marker-end="url(#ah${a.id})"/>`;
+  }
+  for (const p of o.players || []) {
+    const r = p.r || 2.3;
+    s += `<circle cx="${p.x}" cy="${Y(p.y)}" r="${r}" fill="${p.fill}" stroke="${p.stroke || '#121211'}" stroke-width=".35" ${p.dash ? 'stroke-dasharray=".8 .5"' : ''}/>`;
+    if (p.n != null) s += `<text x="${p.x}" y="${(Y(p.y) + r * .34).toFixed(2)}" text-anchor="middle" font-size="${(r * .95).toFixed(2)}" font-family="JetBrains Mono,monospace" font-weight="600" fill="${p.tc || '#121211'}">${esc(p.n)}</text>`;
+  }
+  if (o.ball) s += `<circle cx="${o.ball[0]}" cy="${Y(o.ball[1])}" r=".9" fill="#fff" stroke="#121211" stroke-width=".3"/>`;
+  for (const t of o.texts || []) s += `<text x="${t.x}" y="${Y(t.y)}" text-anchor="middle" font-size="${t.s || 2.6}" font-family="JetBrains Mono,monospace" font-weight="600" fill="${t.c || '#fff'}">${esc(t.t)}</text>`;
+  return s + '</svg>';
+}
+const JOB = {press: {fill: '#121211', tc: '#ebeae5'}, protect: {fill: '#ebeae5', tc: '#121211'}, out: {fill: '#ff0000', tc: '#121211'}};
+const exPlayers = arr => arr.map(p => p.lost ? {...p, ...JOB[p.job || 'protect'], ...(p.job ? {} : {fill: '#ebeae5'}), ...(p.role === 'GK' ? {fill: '#7c7b75', tc: '#fff'} : {})} : {...p, fill: 'var(--opp)', stroke: '#5d5b56', tc: '#121211'});
+
+// ---------- section: one turnover
+function renderExample() {
+  const ex = EX, p = L.prices_by_third[ex.third].protect_to_press, op = L.prices.out_to_protect;
+  const out = ex.split.out, pr = ex.split.press;
+  $('ex-title').textContent = `${ex.team_name} lost it ${AREA[ex.third]}. ${pr === 1 ? 'One player' : words(pr)[0].toUpperCase() + words(pr).slice(1) + ' players'} pressed, ${words(out)} ${out === 1 ? 'was' : 'were'} out of the game, and ${ex.opp_name} were in the box within 10 seconds.`;
+  $('ex-sub').textContent = `${ex.match}, minute ${ex.minute}. ${ex.team_name} were ${STATE[ex.score].toLowerCase()} at the time. One real turnover, start to finish, the way the tool sees it.`;
+  $('ex-p1').innerHTML = pitch({players: exPlayers(ex.at_loss), ball: ex.ball, label: 'Positions when the ball was lost'});
+  $('ex-p2').innerHTML = pitch({players: exPlayers(ex.after3), ball: ex.ball3, label: 'Positions three seconds later'});
+  $('ex-key').innerHTML = `<span><i class="dot" style="background:#121211"></i>${esc(ex.team_name)}: pressing</span><span><i class="dot" style="background:#ebeae5"></i>protecting</span><span><i class="dot" style="background:#ff0000"></i>out of the game</span><span><i class="dot" style="background:var(--opp)"></i>${esc(ex.opp_name)}</span>`;
+  const t = TEAMS[ex.team], perMid = t.by_third.mid.n / t.matches.length;
+  $('ex-cards').innerHTML = [
+    [`Send one more presser`, `Lost ${AREA[ex.third]}, turning one protector into a presser wins the ball back ${ab(p.regain5[0])} more times per 100 turnovers, with no extra danger shown (box entries ${sg(p.box10[0])}, not a real difference).`, 'P'],
+    [`Every player out of the game costs you`, `Each player turned from out of the game into a protector means ${f(Math.abs(op.box10[0]))} fewer opponent box entries per 100 turnovers. Here, ${words(out)} ${out === 1 ? 'was' : 'were'} out.`, 'P'],
+    [`This is not a one-off`, `${esc(ex.team_name)} lose the ball in midfield about ${f(perMid, 0)} times a match in these games. Small prices, paid often.`, 'P']
+  ].map(([h, b, l]) => `<div><h3>${h}</h3><p>${b}</p>${chips(l)}</div>`).join('');
+}
+
+// ---------- the playbook (25 instructions)
+function playbook(t) {
+  const P = L.prices, PT = L.prices_by_third, RB = L.runback, M = L.morale, G = RB.by_group;
+  const tv = (v, lg, u = '') => t ? ` <span class="muted">Your team: <b>${v}${u}</b> · league ${lg}${u}.</span>` : '';
+  return [
+    ['Lost it in midfield? Add a presser.', `One protector turned presser wins it back ${ab(PT.mid.protect_to_press.regain5[0])} more times per 100 turnovers, with no extra danger shown.` + tv(f(t?.by_third.mid.press, 2), f(L.by_third.mid.press, 2), ' pressers'), 'P'],
+    ['Lost it in your own half? Protect, don\'t press.', `Pressing here lets the opponent into your box ${ab(PT.deep.protect_to_press.box10[0])} more times per 100.` + tv(f(t?.by_third.deep.press, 2), f(L.by_third.deep.press, 2), ' pressers'), 'P'],
+    ['Lost it high? Keep your attackers up.', 'Pulling one back costs your own next attack more than it saves: about 4.7 fewer box entries for you per 100.', 'P'],
+    ['Never leave a player out of the game.', `Turn one out-of-the-game player into a protector: ${ab(P.out_to_protect.box10[0])} fewer box entries conceded per 100. Into a presser: ${ab(P.out_to_press.regain5[0])} more regains per 100.` + tv(f(t?.split.out, 2), f(L.split.out, 2), ' out'), 'P'],
+    ['Know your habit.', 'How many players a team leaves out of the game is a stable habit (reliability 0.67), from 1.0 to 1.6 per turnover across teams.', 'P'],
+    ['First defender: square up, never turn away.', 'Lost high or in midfield: square-on wins it back 33% of the time, side-on 22%, and side-on gives up 5 m more ground. Turned away is worst. Too few cases in your own half to say.', 'B'],
+    ['The deeper you lose it, the fewer run back. Drill it.', `Players caught upfield who never start back within 4 s: ${f(RB.never_by_third.high, 0)}% when lost high, ${f(RB.never_by_third.mid, 0)}% in midfield, ${f(RB.never_by_third.deep, 0)}% in your own half.` + tv(f(t?.runback.never, 0), f(RB.never, 0), '% never run'), 'P'],
+    ['Your striker: decide on purpose.', `${f(G['Center Forward'].never, 0)}% of caught strikers never run back, 23 points more than wingers. One who stays up gets the ball after a regain ${f(RB.striker_outlet.stayed, 0)}% of the time, one who ran back ${f(RB.striker_outlet.ran, 0)}%. The striker gap is proven; the outlet gap is a signal only.`, 'PS'],
+    ['Wingers start too late.', `When they do run back, wingers set off after ${f(G['Wide Attacker'].start, 1)} s, midfielders after ${f(G.Midfield.start, 1)} s.`, 'P'],
+    ['Get goal-side, not just tight.', 'When the marker is not goal-side the receiver turns 55% of the time, against 27% when he is, and the attack\'s threat rises. Box entries rise too (+3.1 per 100), a signal only.', 'PS'],
+    ['Step up with confidence.', 'The engine\'s step-up advice holds in real matches: less ground given, fewer defenders bypassed, fewer crosses.', 'P'],
+    ['Know your shape score.', 'In similar real moments, the better-placed defence conceded fewer box entries: 15.7 against 18.2 per 100. Threat and xG point the same way, a signal only.' + tv(f(t?.positioning.gap, 1), f(L.positioning.mean_gap, 1), '% danger left on the table'), 'PS'],
+    ['Positioning is a team trait you can track.', 'A team\'s positioning gap is stable from match to match (reliability about 0.6), so improvement shows up.', 'P'],
+    ['Read the passer\'s head.', 'Half a second before the pass, where his head points gives the receiver away: first guess right 48% from positions alone, 57% with his body, 59% with his head. Passes to where he looked arrive more often than expected; no-look passes less.', 'B'],
+    ['Change the press with the score.', `Level: one extra presser wins it back ${ab(L.prices_by_score.drawing.protect_to_press.regain5[0])} more times per 100, no extra danger. Losing: ${ab(L.prices_by_score.losing.protect_to_press.regain5[0])} more regains, but ${ab(L.prices_by_score.losing.protect_to_press.box10[0])} more box entries conceded. Teams do not change their split with the score at all.`, 'P'],
+    ['Watch the winger who keeps losing his dribbles.', `Each earlier lost dribble high up the pitch: he sets off back ${ab(M.winger_per_loss[0], 2)} s later. No such effect when he loses it deep.`, 'P'],
+    ['The last 30 minutes split teams.', `Winning teams run back ${ab(M.last30.winning[0], 2)} m/s faster in the last 30 minutes. Losing teams' slowdown (${ab(M.last30.losing[0], 2)} m/s) is a signal only.`, 'PS'],
+    ['Conceding doesn\'t break effort.', `No slowdown after conceding (${sg(M.all.conceded[0], 2)} m/s, not a proven change).`, 'N'],
+    ['Block the lane.', 'Passes into a blocked lane complete 52% of the time; into an open lane, 99%.', 'P'],
+    ['Getting back is a choice, not a speed problem.', 'Only 14% of caught players are goal-side 3 s later. Those who physically could get back make it 20% of the time, those who could not 13%. Pace is not what decides it.', 'S'],
+    ['Dropping off gives up ground, not chances.', 'The engine\'s drop-back advice concedes ground but no extra threat, box entries or xG. A safe choice, not a mistake.', 'N'],
+    ['Late in matches, runs go missing, not slower.', `More caught players never run back as the match goes on: ${ab(M.never_per10[0], 1)} points more every 10 minutes, about 9 points by full time. Those who do run are not slower.`, 'P'],
+    ['Hands on head means he is late.', 'A player with his hands on his head after losing it starts back about 0.5 s later. The bench can see this live.', 'SB'],
+    ['The further from the best shape, the more threat.', 'Real moments where the shape was further from the engine\'s best gave the opponent more team-supported threat.', 'P'],
+  ];
+}
+function renderPlaybook(t) {
+  $('playbook').innerHTML = playbook(t).map(([h, b, l]) => `<li><b>${h}</b> ${b}<br>${chips(l)}</li>`).join('');
+}
+
+// ---------- section: your bill
+const BILL = {
+  out: {h: 'Players left out of the game', u: ' per turnover', d: 2, act: 'When the ball goes, every player has a job. Nobody stays upfield by default.'},
+  press_mid: {h: 'Pressing after losing it in midfield', u: ' pressers', d: 2, act: 'Lost in midfield: send one more. It wins the ball back more, at no extra risk.'},
+  press_deep: {h: 'Pressing after losing it in your own half', u: ' pressers', d: 2, act: 'Lost in your own half: protect first. Pressing here gets punished.'},
+  never: {h: 'Caught players who never run back', u: '%', d: 0, act: 'When you are caught upfield, start back. Most who don\'t are making a choice.'},
+  shape: {h: 'Danger your shape leaves on the table', u: '%', d: 1, act: 'Get goal-side and block the lane. See your costliest moments under "Didn\'t win it back".'},
+};
+function renderBill(t) {
+  const few = t.matches.length < 3;
+  const ranked = [...t.bill].sort((a, b) => (b.verdict === 'bad') - (a.verdict === 'bad') || b.z - a.z);
+  const nBad = t.bill.filter(b => b.verdict === 'bad').length;
+  $('bill-title').textContent = few ? `${t.name}: too few matches for verdicts`
+    : nBad ? `${t.name}: ${words(nBad)} ${nBad === 1 ? 'habit is' : 'habits are'} costing you` : `${t.name}: no clear leaks`;
+  $('bill-sub').textContent = few
+    ? `Only ${words(t.matches.length)} match${t.matches.length > 1 ? 'es' : ''} in this data. The numbers are shown, but the tool will not call a verdict on so little.`
+    : `A verdict appears only when the gap to the league holds up across your ${t.matches.length} matches. After ${nBad ? 'what is costing you' : 'that'}, the habits closest to the edge.`;
+  const UNIT = {out: 'players out of the game per turnover', press_mid: 'pressers per turnover, lost in midfield', press_deep: 'pressers per turnover, lost in your own half', never: 'of caught players never start back', shape: 'of the danger left on the table'};
+  $('bill-cards').innerHTML = ranked.slice(0, 3).map(b => {
+    const B = BILL[b.key], pc = B.u === '%' ? '%' : '';
+    const cost = b.per_match != null && b.verdict === 'bad' ? `<p>About <b>${ab(b.per_match, 1)} ${b.unit}</b> a match, estimated from the league price.</p>` : '';
+    return `<div><div class="lab v-${b.verdict}">${VERDICT[b.verdict]}</div><h3>${B.h}</h3><div class="num ${b.verdict === 'bad' ? 'red' : ''}">${f(b.value, B.d)}${pc}</div><div class="lab muted">${UNIT[b.key]}</div><p class="muted">League ${f(b.league, B.d)}${pc}${b.ci ? `. Your range across matches ${f(b.ci[0], B.d)}–${f(b.ci[1], B.d)}${pc}` : ''}.</p>${cost}<p><b>${B.act}</b></p></div>`;
+  }).join('');
+  renderPlaybook(t);
+}
+
+// ---------- section: lost it
+function renderLostIt(t) {
+  const PT = L.prices_by_third;
+  const z = th => ({high: [17.5, 52.5], mid: [-17.5, 17.5], deep: [-52.5, -17.5]})[th];
+  let zones = '', texts = [];
+  for (const th of ['deep', 'mid', 'high']) {
+    const [a, b] = z(th), adv = PT[th].advice[0];
+    const col = adv === 'press' ? 'rgba(18,18,17,.55)' : adv === 'protect' ? 'rgba(255,0,0,.45)' : 'rgba(255,255,255,.08)';
+    zones += `<rect x="${a}" y="-34" width="${b - a}" height="68" fill="${col}"/>`;
+    texts.push({x: (a + b) / 2, y: 6, t: adv === 'press' ? 'PRESS' : adv === 'protect' ? 'PROTECT' : 'KEEP SHAPE', s: 4});
+    texts.push({x: (a + b) / 2, y: -2, t: `${sg(PT[th].protect_to_press.regain5[0])} regains`, s: 2.6});
+    texts.push({x: (a + b) / 2, y: -6, t: `${sg(PT[th].protect_to_press.box10[0])} box entries`, s: 2.6});
+  }
+  $('area-pitch').innerHTML = pitch({zones, texts, label: 'Price of one extra presser by pitch area'});
+  $('area-text').innerHTML = ['deep', 'mid', 'high'].map(th => `<div style="margin-bottom:18px"><div class="lab">${AREA_SHORT[th]} · ${L.prices_by_third[th] && L.by_third[th].n} turnovers</div><h3>${esc(PT[th].advice[1])}</h3></div>`).join('') + `<p class="note">Per 100 turnovers, for turning one protector into a presser. Box entries are the opponent's, within 10 seconds.</p>`;
+  const sb = (s, lab) => { const tot = s.press + s.prot + s.out; return `<div class="hb" style="grid-template-columns:9em minmax(0,1fr)"><span class="lab">${lab}</span><div class="bar">${[['press', 'b-press', 'Press'], ['prot', 'b-prot', 'Protect'], ['out', 'b-out', 'Out']].map(([k, c, n]) => `<span class="${c}" style="width:${100 * s[k] / tot}%">${f(s[k], 1)}</span>`).join('')}</div></div>`; };
+  $('split-title').textContent = `How ${t.name}'s players split`;
+  $('split-sub').textContent = 'Average players per turnover in each job: pressing (black), protecting (white), out of the game (red).';
+  $('split-bars').innerHTML = sb(t.split, t.name) + sb(L.split, 'League') + ['high', 'mid', 'deep'].map(th => sb(t.by_third[th], `${AREA_SHORT[th]}`)).join('');
+  const rb = t.runback, G = L.runback.by_group;
+  $('rb-sub').textContent = `Players caught upfield of the ball and not pressing: how often each position never starts back within 4 seconds. Grey line: league.`;
+  const order = ['Center Forward', 'Wide Attacker', 'Midfield', 'Full Back', 'Central Defender'];
+  const NAME = {'Center Forward': 'Strikers', 'Wide Attacker': 'Wingers', 'Midfield': 'Midfielders', 'Full Back': 'Full backs', 'Central Defender': 'Centre-backs'};
+  $('rb-bars').innerHTML = order.filter(g => rb.by_group[g]).map(g => { const v = rb.by_group[g].never, lg = G[g].never; return `<div class="hb"><span class="lab">${NAME[g]}</span><div class="t"><div class="f ${v - lg > 10 ? 'red' : ''}" style="width:${v}%"></div><div class="lg" style="left:${lg}%"></div></div><span class="lab">${f(v, 0)}%</span></div>`; }).join('');
+  const st = L.runback.striker_outlet;
+  $('rb-text').innerHTML = `<p><b>Strikers are the decision.</b> Across the league ${f(G['Center Forward'].never, 0)}% of caught strikers never run back. A striker who stays up gets the ball after a regain ${f(st.stayed, 0)}% of the time; one who ran back, ${f(st.ran, 0)}%.</p><p><b>Wingers run, late.</b> When they go, they set off after ${f(G['Wide Attacker'].start, 1)} s against ${f(G.Midfield.start, 1)} s for midfielders.</p>${chips('PS')}`;
+  if (t.stance) {
+    $('stance-sec').style.display = ''; const s = t.stance;
+    $('stance').innerHTML = `<p>From the body data (only matches with body tracking). When ${esc(t.name)} lost it high or in midfield, the first defender was:</p>` + ['square', 'side_on', 'away'].map(k => `<div class="hb"><span class="lab">${{square: 'Square-on', side_on: 'Side-on', away: 'Turned away'}[k]}</span><div class="t"><div class="f ${k === 'away' ? 'red' : ''}" style="width:${Math.min(100, 4 * s[k].n)}%"></div></div><span class="lab">${s[k].n}×</span></div>`).join('') + `<p class="note">League, same matches: square-on wins it back 33% of the time, side-on 22%.</p>${chips('B')}`;
+  } else { $('stance-sec').style.display = 'none'; $('stance').innerHTML = ''; }
+}
+
+// ---------- section: settled defence
+function renderSettled(t) {
+  const P = t.positioning;
+  $('shape-sub').textContent = `In settled defence, ${t.name}'s shape left an average of ${f(P.gap, 1)}% of the attack's danger on the table: danger one realistic move would have removed. League average ${f(L.positioning.mean_gap, 1)}%.`;
+  $('shape-rules').innerHTML = [['Get goal-side, not just tight', 'Receivers turn 55% of the time when the marker is not goal-side, 27% when he is.', 'P'], ['Block the lane', 'Blocked lanes complete 52% of passes; open lanes 99%.', 'P'], ['Step up with confidence', 'Step-up advice holds in real matches. Dropping off gives up ground, not chances.', 'PN'], ['Read the passer\'s head', 'Where his head points half a second before gives the pass away.', 'B']].map(([h, b, l]) => `<div><h3>${h}</h3><p>${b}</p>${chips(l)}</div>`).join('');
+  $('mom-title').textContent = `${t.name}'s three costliest moments`;
+  $('moments').innerHTML = (t.moments || []).map((m, i) => {
+    const mv = m.move, defs = m.players.filter(p => !p.att), atts = m.players.filter(p => p.att);
+    const isMover = p => p.x === mv.from[0] && p.y === mv.from[1];
+    const R0 = 1.7;
+    const pl = [{x: mv.to[0], y: mv.to[1], fill: 'rgba(255,0,0,.3)', stroke: '#ff0000', dash: 1, r: R0 + .3},
+      ...atts.map(p => ({...p, r: R0, fill: 'var(--opp)', stroke: '#5d5b56'})), ...defs.map(p => ({...p, r: R0, fill: '#ebeae5', ...(isMover(p) ? {stroke: '#ff0000'} : {})}))];
+    const arr = [{id: `m${i}`, x1: mv.from[0], y1: mv.from[1], x2: mv.to[0], y2: mv.to[1], c: '#ff0000', w: .9, head: false}];
+    const W = 60, H = 40, cx = Math.min(55 - W / 2, Math.max(-55 + W / 2, (m.ball[0] + mv.from[0]) / 2 + 6)), cy = Math.min(36.5 - H / 2, Math.max(-36.5 + H / 2, (m.ball[1] + mv.from[1]) / 2));
+    const vb = [cx - W / 2, -(cy + H / 2), W, H];
+    const who = mv.name ? `${esc(mv.name)}${mv.n != null ? ` (${esc(mv.n)})` : ''}` : 'The nearest defender';
+    return `<div class="grid2" style="margin-top:28px;align-items:center"><figure>${pitch({players: pl, ball: m.ball, arrows: arr, vb, label: 'Settled defence moment with the best move'})}<figcaption><span>${esc(m.match)}</span><span>Their attack →</span></figcaption></figure><div><div class="lab">Moment ${i + 1}</div><h3>${who}, ${esc(mv.role)}: move ${f(mv.metres, 1)} m to the red ring.</h3><div class="num red" style="margin-top:10px">−${f(m.cut_pct, 0)}%</div><p>attacking danger, by the engine's estimate.</p><p class="note">${f(100 * m.danger_before, 1)} → ${f(100 * m.danger_after, 1)} expected goals per 100 moments like this.</p></div></div>`;
+  }).join('');
+}
+
+// ---------- section: scoreboard dial
+let dArea = 'mid', dScore = 'drawing';
+function renderDial() {
+  $('d-area').innerHTML = ['high', 'mid', 'deep'].map(k => `<button type="button" aria-pressed="${k === dArea}" data-a="${k}">${AREA_SHORT[k]}</button>`).join('');
+  $('d-score').innerHTML = ['winning', 'drawing', 'losing'].map(k => `<button type="button" aria-pressed="${k === dScore}" data-s="${k}">${STATE[k]}</button>`).join('');
+  const cell = L.grid[`${dArea}|${dScore}`], A = L.prices_by_third[dArea], S = L.prices_by_score[dScore];
+  const word = {press: 'Press', protect: 'Protect', hold: 'Keep shape'}[cell.advice[0]];
+  const pr = cell.price;
+  $('d-out').innerHTML = `<div class="lab">One extra presser, ${AREA[dArea]}, ${STATE[dScore].toLowerCase()}</div><div class="verdict" style="color:${cell.advice[0] === 'protect' ? 'var(--red)' : 'inherit'}">${word}</div><p>${esc(cell.advice[1])}</p>` +
+    (pr ? `<p class="muted">This exact situation, ${cell.n} turnovers: ${sg(pr.regain5[0])} regains, ${sg(pr.box10[0])} box entries per 100. Ranges are wide this fine-grained, so read it with the two lines below.</p>` : '') +
+    `<p><b>${AREA_SHORT[dArea]}, any score:</b> ${sg(A.protect_to_press.regain5[0])} regains, ${sg(A.protect_to_press.box10[0])} box entries. ${esc(A.advice[1])}</p><p><b>${STATE[dScore]}, anywhere:</b> ${sg(S.protect_to_press.regain5[0])} regains, ${sg(S.protect_to_press.box10[0])} box entries. ${esc(S.advice[1])}</p>`;
+}
+function renderScore(t) {
+  renderDial();
+  const row = (s, lab) => `<div class="hb" style="grid-template-columns:9em minmax(0,1fr)"><span class="lab">${lab}</span><div class="bar">${[['press', 'b-press'], ['prot', 'b-prot'], ['out', 'b-out']].map(([k, c]) => `<span class="${c}" style="width:${100 * s[k] / (s.press + s.prot + s.out)}%">${f(s[k], 1)}</span>`).join('')}</div></div>`;
+  $('score-split').innerHTML = `<p>${esc(t.name)}'s split when winning, level and losing. Across the league, the same team compared with itself shifts by less than 0.1 of a player either way.</p>` + ['winning', 'drawing', 'losing'].filter(k => t.by_score[k].n).map(k => row(t.by_score[k], `${STATE[k]} (${t.by_score[k].n})`)).join('') + chips('P');
+  const M = L.morale;
+  $('morale').innerHTML = [
+    ['Last 30 minutes, winning', `${sg(M.last30.winning[0], 2)} m/s`, 'Winning teams run back faster late on. Losing teams\' slowdown is a signal only.', 'PS'],
+    ['Each lost dribble', `${sg(M.winger_per_loss[0], 2)} s`, 'A winger who keeps losing it high up sets off back later each time.', 'P'],
+    ['Every 10 minutes', `${sg(M.never_per10[0], 1)} pts`, 'More caught players never start back as the match goes on. Those who run are not slower.', 'P'],
+    ['After conceding', `${sg(M.all.conceded[0], 2)} m/s`, 'No slowdown after conceding. Effort does not collapse.', 'N'],
+  ].map(([h, n, b, l]) => `<div><div class="lab">${h}</div><div class="num">${n}</div><p>${b}</p>${chips(l)}</div>`).join('');
+}
+
+// ---------- section: players
+function renderPlayers(t) {
+  const ps = R.players.filter(p => p.team === t.id).sort((a, b) => (b.never - b.group_never) - (a.never - a.group_never));
+  $('pl-title').textContent = `${t.name}: player cards`;
+  const NAME = {'Center Forward': 'Striker', 'Wide Attacker': 'Winger', 'Midfield': 'Midfielder', 'Full Back': 'Full back', 'Central Defender': 'Centre-back'};
+  $('pl-cards').innerHTML = ps.length ? ps.map(p => `<div><div class="lab">${NAME[p.group] || esc(p.group)}${p.number != null ? ' · #' + esc(p.number) : ''}</div><div class="nm">${esc(p.name)}</div><div class="hb" style="grid-template-columns:7em minmax(0,1fr) 3.5em"><span class="lab">Never back</span><div class="t"><div class="f ${p.never - p.group_never >= 15 ? 'red' : ''}" style="width:${p.never}%"></div><div class="lg" style="left:${p.group_never}%"></div></div><span class="lab">${f(p.never, 0)}%</span></div><p class="note">Caught upfield ${p.caught} times in ${p.matches} match${p.matches > 1 ? 'es' : ''}. Starts back after ${p.start == null ? '–' : f(p.start, 1) + ' s'} (position: ${f(p.group_start, 1)} s).</p><p>${p.lines.map(esc).join(' ')}</p></div>`).join('') : '<div><p>No player was caught upfield often enough in these matches to profile.</p></div>';
+}
+
+// ---------- section: opponent
+function renderOpp(t) {
+  const sel = $('opp'); const cur = sel.value && sel.value !== String(t.id) ? sel.value : Object.keys(TEAMS).find(k => k !== String(t.id));
+  sel.innerHTML = Object.values(TEAMS).filter(o => o.id !== t.id).sort((a, b) => a.name.localeCompare(b.name)).map(o => `<option value="${o.id}" ${String(o.id) === cur ? 'selected' : ''}>${esc(o.name)}</option>`).join('');
+  const o = TEAMS[sel.value]; const few = o.matches.length < 3;
+  const cf = o.runback.by_group['Center Forward'];
+  const items = [
+    ['After you win the ball', `They leave ${f(o.split.out, 2)} players out of the game per turnover (league ${f(L.split.out, 2)}). ${o.split.out > L.split.out ? 'More than most: break quickly into the space those players leave.' : 'Fewer than most: expect numbers back, so keep the ball and build.'}`, o.bill.find(b => b.key === 'out').verdict],
+    ['Their striker', cf ? `Caught upfield, he never runs back ${f(cf.never, 0)}% of the time (league strikers ${f(L.runback.by_group['Center Forward'].never, 0)}%). ${cf.never > L.runback.by_group['Center Forward'].never ? 'Win it and go through the middle before he returns.' : 'He works back: do not count on the space behind him.'}` : 'Not enough cases to profile.', 'normal'],
+    ['When they lose it in midfield', `They send ${f(o.by_third.mid.press, 2)} pressers (league ${f(L.by_third.mid.press, 2)}). ${o.by_third.mid.press < L.by_third.mid.press ? 'Light pressure: you will have time on the ball after a turnover there.' : 'Heavy pressure: move it first time when you win it in midfield.'}`, o.bill.find(b => b.key === 'press_mid').verdict],
+    ['Their settled shape', `It leaves ${f(o.positioning.gap, 1)}% of the danger on the table (league ${f(L.positioning.mean_gap, 1)}%). ${o.positioning.gap > L.positioning.mean_gap ? 'There are gaps to find: attack the space between their markers and goal.' : 'A tidy shape: patience over forcing it.'}`, o.bill.find(b => b.key === 'shape').verdict],
+  ];
+  $('opp-cards').innerHTML = items.map(([h, b, v]) => `<div><div class="lab v-${v}">${few ? VERDICT.few : VERDICT[v]}</div><h3>${h}</h3><p>${b}</p></div>`).join('');
+}
+
+// ---------- section: training
+function renderTraining(t) {
+  $('tr-title').textContent = `${t.name}: what to drill`;
+  const WHO = {out: 'Attackers and midfielders', press_mid: 'Midfielders and the nearest attacker', press_deep: 'Back line and holding midfielders', never: 'Strikers and wingers first', shape: 'Back four and holding midfielder'};
+  const ranked = [...t.bill].sort((a, b) => b.z - a.z).slice(0, 3);
+  $('tr-cards').innerHTML = ranked.map(b => `<div><div class="lab v-${b.verdict}">${VERDICT[b.verdict]}</div><h3>${BILL[b.key].h}</h3><p>${BILL[b.key].act}</p><p class="muted">Work with: ${WHO[b.key]}.</p></div>`).join('');
+}
+
+// ---------- section: league table
+function renderLeague(t) {
+  const cols = [['out', 'Out of the game', 2], ['press_mid', 'Midfield press', 2], ['press_deep', 'Own-half press', 2], ['never', 'Never run back %', 0], ['shape', 'Shape gap %', 1]];
+  const rows = Object.values(TEAMS).sort((a, b) => a.name.localeCompare(b.name));
+  $('lt').innerHTML = `<thead><tr><th>Team</th><th>Matches</th>${cols.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>` + rows.map(o => `<tr ${o.id === t.id ? 'style="background:var(--panel)"' : ''}><td><b>${esc(o.name)}</b></td><td class="n">${o.matches.length}</td>${cols.map(([k, , d]) => { const b = o.bill.find(x => x.key === k); return `<td class="n v-${b.verdict}">${f(b.value, d)}${b.verdict === 'bad' ? ' ▲' : b.verdict === 'good' ? ' ✓' : ''}</td>`; }).join('')}</tr>`).join('') + `<tr><td><b>League</b></td><td class="n">${L.n_matches}</td>${cols.map(([k, , d]) => `<td class="n">${f(rows[0].bill.find(x => x.key === k).league, d)}</td>`).join('')}</tr></tbody>`;
+}
+
+// ---------- static: how we know, build on it
+$('labels').innerHTML = [['Proven', 'P', 'Passes the test written before it was run: on matches the models never saw, or on similar real moments, with the range clear of zero.'], ['Strong signal', 'S', 'Points the same way every time, but has not cleared the bar.'], ['Body data', 'B', 'From the 2 matches with body tracking. Real, small sample.'], ['No harm found / no effect found', 'N', 'A real result that is a "no", worth knowing.'], ["Coach's note", 'C', "The author's football view. Not a data finding."]].map(([h, k, b]) => `<div>${chips(k)}<p>${b}</p></div>`).join('');
+$('coach').innerHTML = ['Lost it in your own half: the first defender should jockey side-on. Untested: only 34 such cases in the body data.', 'Square-on is high risk, high reward, and cheap upfield. Consistent with the data.', 'Side-on shows the attacker wide. Tested; the data did not show it.', 'Strikers sit between the centre-backs for the long ball. Tested; the data did not show it.', 'Teams drop deeper when a game turns chaotic. Tested; not backed.', 'Morale matters more than tactics for getting back. Partly backed: the lost-dribble slowdown, hands on head, and the late-game score effect.'].map(s => `<li>${s} ${chips('C')}</li>`).join('');
+$('notshown').innerHTML = ['Head down after losing it: the measurement mostly picks up players just out of a tackle, so it was dropped as broken, not just unproven.', 'Raised arm calling for the ball: 2% of cases, too rare.', 'Scanning: only 9% scan twice or more; not shown.', 'Knee bend and ready stance: not shown.', 'Disguised passes: not shown.', 'Which way defenders face in settled defence, and which way pressers face: not shown.'].map(s => `<li>${s}</li>`).join('');
+$('fixes').innerHTML = ['Match time was double-counting the first half in three tests. Fixed: the late-game effect is now measured in the true last 30 minutes, and the fatigue result changed from "no effect" to "more players stop running back as the match goes on".', 'Caught players who never run back: 38% (31% high, 35% midfield, 53% own half), from the locked test\'s own definition. An earlier figure of 41% came from a different sample.', 'The striker outlet gap (7% against 13%) and the after-conceding change are signals, not proven: labels corrected.'].map(s => `<li>${s}</li>`).join('');
+$('meta-note').textContent = `Version ${R.meta.version}. ${L.n_turnovers} turnovers from ${L.n_matches} A-League 2024/25 matches, SkillCorner open data (commit ${R.meta.data_commit.slice(0, 7)}). Numbers in this version come from the project's test runs; the clean rebuild re-checks every one.`;
+$('code').textContent = `# Version 1: load_match works today; the report functions below are being built next.
+pip install git+https://github.com/ShubhamTanna/first-rule
+
+import firstrule
+match = firstrule.load_match(1925299)          # streamed into memory from SkillCorner's GitHub
+
+firstrule.turnover_report(match, team="Brisbane FC")   # jobs, price by area, run-backs
+firstrule.shape_report(match, team="Brisbane FC")      # costliest moments, best moves
+firstrule.player_cards(match, team="Brisbane FC")
+firstrule.playbook(team="Brisbane FC")                 # every instruction, your numbers vs the league
+firstrule.report(team="Brisbane FC", path="report.html")   # this page`;
+
+// ---------- wiring
+const sel = $('team');
+const order = Object.values(TEAMS).sort((a, b) => a.name.localeCompare(b.name));
+sel.innerHTML = order.map(t => `<option value="${t.id}">${esc(t.name)}${t.matches.length < 3 ? ' (few matches)' : ''}</option>`).join('');
+let saved = null; try { saved = localStorage.getItem('fr-team'); } catch (e) {}
+sel.value = saved && TEAMS[saved] ? saved : String(EX.team);
+function renderAll() {
+  const t = TEAMS[sel.value];
+  try { localStorage.setItem('fr-team', sel.value); } catch (e) {}
+  renderBill(t); renderLostIt(t); renderSettled(t); renderScore(t); renderPlayers(t); renderOpp(t); renderTraining(t); renderLeague(t);
+}
+function route() {
+  const id = (location.hash || '#one-turnover').slice(1), ok = SECTIONS.some(s => s[0] === id) ? id : 'one-turnover';
+  document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === ok));
+  document.querySelectorAll('#tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.id === ok ? 'page' : 'false'));
+}
+sel.addEventListener('change', renderAll);
+$('opp').addEventListener('change', () => renderOpp(TEAMS[sel.value]));
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-a]'), s = e.target.closest('[data-s]');
+  if (a) { dArea = a.dataset.a; renderDial(); } if (s) { dScore = s.dataset.s; renderDial(); }
+});
+window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
+renderExample(); renderAll(); route();
+}
+</script>
+</body>
+</html>

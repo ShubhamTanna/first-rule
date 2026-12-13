@@ -57,8 +57,8 @@ unless stated.
 4. Never leave a player out of the game. OUT->PROTECT -2.8 box entries conceded (-0.64 xT); OUT->PRESS +5.4 regains. PROVEN.
 5. Know your habit: players out of the game per turnover, 1.0 to 1.6 by team, stable (reliability 0.67). PROVEN.
 6. First defender, lost high or midfield: square-on 33% regains vs side-on 22%; side-on +5 m ground; turned away -22 regains. BODY DATA. Deep: too few cases (34).
-7. The deeper you lose it, the fewer run back: never start a recovery run within 4 s: 31% high, 38% mid, 61% own half. PROVEN.
-8. Striker: 54% never run back (+23 points vs wingers); one who stayed up is used as an outlet after a regain 7% vs 13% for those who ran back. PROVEN.
+7. The deeper you lose it, the fewer run back: caught players (upfield of the ball, not pressing; locked F2 definition) who never start a recovery run within 4 s: 38% overall; 31% high, 35% mid, 53% own half. PROVEN. (Corrected 2026-12-14: the earlier 41% and 31/38/61 came from a different sample.)
+8. Striker: 54% never run back (+23 points vs wingers). PROVEN. One who stayed up is used as an outlet after a regain 7% vs 13% for those who ran back: STRONG SIGNAL only (the difference is not significant; corrected 2026-12-14).
 9. Wingers start late: 1.3 s vs 0.7 s for midfielders. PROVEN.
 
 ### Act 2: Didn't win it back
@@ -71,14 +71,14 @@ unless stated.
 ### Act 3: The scoreboard
 15. Price of pressing by score: drawing +7.2 regains / -0.2 box entries; winning +5.3 / +1.1; losing +4.4 / +2.7. Teams do not change their job split with the score (rules out more than about 0.2 players), nor after being punished. PROVEN.
 16. Winger losing dribbles high: +0.12 s later recovery start per earlier loss; no effect deep. PROVEN.
-17. Last 30 minutes: winning +0.26 m/s faster back, losing -0.17; first hour about 0. PROVEN.
-18. After conceding, players run back faster (+0.11 m/s). PROVEN.
+17. Last 30 minutes (true match minute 60+): winning +0.29 m/s faster back, PROVEN; losing -0.13, STRONG SIGNAL; first hour: no clear effect. (Corrected 2026-12-14 after the match-time fix; the old +0.26 / -0.17 was really second half vs first half.)
+18. After conceding, no slowdown (+0.11 m/s, CI includes 0). NO HARM FOUND. (Corrected 2026-12-14: "faster" was not proven.)
 
 ### Added from the kept-out review
 19. Block the lane: blocked lanes complete 52% vs open 99% (real passes). PROVEN.
 20. Getting back is a choice, not speed: only 14% of caught players goal-side after 3 s; those who physically could get back make it 20% vs 13%. STRONG SIGNAL (below the 15-point bar).
 21. Dropping off gives up ground, not chances: drop-back advice concedes ground but no extra xT, team-supported threat, box entries or xG. NO HARM FOUND.
-22. Late slowing is the scoreboard, not tiredness: no fatigue effect on recovery runs. NO EFFECT FOUND.
+22. Late in matches, runs go missing, not slower: caught players who never run back rise +1.0 point per 10 minutes [0.5, 1.5] (about +9 by full time), allowing for the score; start time and speed of those who run do not change. PROVEN. (Replaces "no fatigue effect", which used the faulty match time; re-run on all 20 matches 2026-12-14.)
 23. Hands on head after losing it: about 0.5 s later start back. STRONG SIGNAL, BODY DATA.
 24. Bigger gap from the best shape -> more team-supported threat conceded (p = 0.008). PROVEN.
 25. (Folded into 10) off-line marker box entries +3.1 per 100. STRONG SIGNAL.
@@ -95,6 +95,19 @@ unless stated.
 Head down after losing it (measurement contaminated by duels: excluded, not just unproven); raised arm (2% of cases);
 scanning (9% scan twice or more); knee bend / ready stance; disguised passes; defender facing in settled defence;
 pressers' facing.
+
+### Known issue fixed in the build (2026-12-14)
+The exploration scripts computed match time as (period - 1) x 45 + minute, but `minute` is already the match minute,
+and they capped it at 60. That double-counted the first half and flattened everything after the hour. Affected:
+Ch3 time control and the "hurt" windows (re-run: conclusions unchanged), the morale "last 30 minutes" split
+(re-run: numbers above), the fatigue test (re-run: result changed, instruction 22). The clean package uses the match
+minute directly.
+
+### Report v1 (2026-12-14)
+Product page: 11 screens (one turnover, your bill, lost it, didn't win it back, scoreboard dial, players, opponent,
+training focus, league table, how we know, build on it). Built by `firstrule.report.build_report` from a results
+file; v1's results file comes from the exploration runs via `scripts/interim/build_results_v1.py` and is replaced by
+the clean engines in Phase 2. Shape moments use the threat engine's best single move (1.75 or 3.5 m steps).
 
 ## 5. Tool design (four layers)
 
