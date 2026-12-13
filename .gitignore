@@ -5,7 +5,7 @@
 *_dynamic_events.csv
 *_phases_of_play.csv
 *_match.json
-data/
+/data/
 
 # Python
 __pycache__/
