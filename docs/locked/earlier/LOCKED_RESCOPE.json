@@ -1,0 +1,41 @@
+{
+  "locked_at": "2026-12-05T10:22:46+00:00",
+  "locked_on": "discovery half (sorted match ids [::2]); confirmation half ([1::2]) not yet examined for any of these",
+  "scope": "pass receptions with the receiver past halfway (in the defending team's own half), nearest outfield opponent within 10 m",
+  "definitions": {
+    "goal_side": "goal-side angle < 30 deg; off-line > 90 deg; partial in between",
+    "dangerous": "the receiving team keeps the ball and reaches the penalty area or takes a shot within 10 s",
+    "dangerous_turn": "turned AND dangerous",
+    "running_onto_it": "receiver moving within 90 deg of goal at the reception (else 'coming short'); movement proxy, not body shape (agrees with pose body 64%)",
+    "controls": "receiver speed, distance to goal, wide, pass distance, pass flight, xpass (+missing flag), phase, defender distance, running_onto_it",
+    "test": "OLS linear probability, cluster-robust SE by match, one-sided; Bonferroni alpha = 0.05/8"
+  },
+  "hypotheses": {
+    "R1": "Off-line (vs goal-side) raises turn rate",
+    "R2": "Off-line already at the moment the pass is played raises turn rate (lever exists before the ball arrives)",
+    "R3": "Turns raise the chance of danger (box or shot within 10 s)",
+    "R4": "Off-line raises dangerous-turn rate",
+    "R5a": "Off-line raises turn rate for receivers coming short",
+    "R5b": "Off-line raises turn rate for receivers running onto it",
+    "R6": "Off-line and tight (<3 m) concede more turns than goal-side and loose (>6 m) (match bootstrap CI excludes 0)",
+    "R7": "Secondary: off-line raises danger directly (discovery: +3.1 pts, p=0.08; expected weak)"
+  },
+  "discovery_estimates": {
+    "R1": "+14.8 pts",
+    "R3": "+12.0 pts",
+    "R4": "+7.1 pts",
+    "R7": "+3.1 pts (p 0.08)",
+    "turn_grid": {
+      "coming short": [
+        0.131,
+        0.156,
+        0.238
+      ],
+      "running onto it": [
+        0.499,
+        0.627,
+        0.719
+      ]
+    }
+  }
+}

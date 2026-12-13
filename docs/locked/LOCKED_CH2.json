@@ -1,0 +1,65 @@
+{
+ "locked_utc": "2026-12-12T09:01:57.142476+00:00",
+ "project": "Chapter 2: Ten players, three jobs (the moment the ball is lost)",
+ "principle": "Kill only on overwhelming evidence; all 20 matches; models judged on held-out matches; CIs by match bootstrap or match-clustered SEs; threat measured with xT, team-supported threat, box entries and xG",
+ "moments": "every open-play turnover: team B gains the ball by recovery or interception with no set-piece/throw-in before it; main sample = A lost it with a pass or a dribble/tackle (A was attacking); losses after A's shot or clearance kept separately",
+ "jobs_at_the_moment_of_loss": {
+  "PRESS (win it back)": "A outfield player who can reach the ball carrier within 1.5 s (reach model: 0.3 s reaction, 7 m/s, current momentum); sensitivity 1.0 and 2.0 s",
+  "first defender (slow it down)": "the fastest presser: his time to the carrier and whether he is goal-side",
+  "PROTECT (protect the goal)": "not a presser, and either goal-side of the ball now, or able to get onto the ball-to-goal line ahead of the ball before the ball gets there (race clock; ball speed = median real counter-attack ball speed in the first 3 s, measured before any outcome analysis)",
+  "OUT of the game": "neither"
+ },
+ "outcomes": {
+  "A_regain5": "A wins the ball back within 5 s",
+  "B_primary": [
+   "xT gained by B in 10 s",
+   "team-supported threat gained by B in 10 s",
+   "B box entry in 10 s",
+   "B xG in 15 s"
+  ],
+  "B_secondary": [
+   "big chance",
+   "xA of key passes",
+   "ground gained"
+  ],
+  "A_counter": "after a regain: A's xT at the regain spot and A's xG in the next 15 s",
+  "net": "A counter xG minus B xG (15 s)"
+ },
+ "controls": "ball position, B team-mates ahead of the ball and near the ball, carrier speed, how A lost it, A's phase of play before the loss, game state",
+ "tests": {
+  "T1_race_clock": {
+   "pass": "among players not goal-side at the loss, those the clock says can get back are actually goal-side 3 s later at least 15 points more often (CI>0)",
+   "kill_clock_only": "difference <=0 (then PROTECT = goal-side now only)"
+  },
+  "T2_prediction": {
+   "pass": "jobs improve held-out prediction of A regain OR of >=1 B primary outcome beyond the context-only model (CI>0)",
+   "kill_chapter": "jobs add nothing to regain AND nothing to every B primary outcome"
+  },
+  "T3_football_sense": {
+   "report": "extra presser raises regains; extra protector lowers B threat",
+   "flag": "only a significantly wrong sign"
+  },
+  "T4_trade_off": {
+   "measure": "effect of moving one player OUT->PRESS, OUT->PROTECT, PROTECT->PRESS on regains, B threat (primary), A counter value and net, overall and by pitch third",
+   "real_trade_off": "PROTECT->PRESS raises regains (CI>0) and raises >=1 B primary outcome (CI>0)",
+   "free_lunch": "a move that improves regains or threat with no significant cost",
+   "gap": "best realistic split per pitch third vs actual, net value with bootstrap CI",
+   "kill": "none"
+  },
+  "T5_team_differences": {
+   "pass": "split-half reliability of team-match allocation and of its net value >0.3",
+   "kill": "none"
+  },
+  "T6_robustness": {
+   "report": "T2-T4 with press range 1.0/2.0 s, ball-speed variants, extra controls; results that flip sign are flagged"
+  }
+ },
+ "multiple_testing": "Bonferroni flag across the 4 B primary outcomes (p<0.0125)",
+ "amendment_1": {
+  "utc": "2026-12-12T09:04:32.800391+00:00",
+  "made_before_any_outcome_relationship_was_looked_at": true,
+  "fix_1_regains": "regains are measured from events (A starts a controlled possession), not the tracking possession flag: the flag flickers (median 'regain' after 0.1 s; 64% vs 26% real); B's attack window also ends at A's next controlled possession",
+  "fix_2_race_clock": "the clock had no time limit, so every non-presser could 'get back' somewhere before the ball reached the box and OUT was always 0. A player now counts as able to get back only if he can reach the ball-to-goal line ahead of the ball within H seconds. Primary: ball speed 2.75 m/s (median real forward counter speed, first 3 s), H = 3 s; variants: ball speed 1.0/2.75/5.8 m/s x H = 3/5 s. T1 reports all variants",
+  "measured_ball_speed": "1,213 turnovers where B kept the ball 3 s: closing speed towards A's goal median 1.03 m/s overall, 2.74 m/s among those moving towards goal, 90th percentile 5.79 m/s"
+ }
+}

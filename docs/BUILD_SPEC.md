@@ -1,0 +1,142 @@
+# Build spec
+
+The single source of truth for what this project is and what the code must reproduce.
+Approved by Shubham Tanna on 2026-12-13. If anything in the code disagrees with this file, the code is wrong
+or this file must be updated on purpose.
+
+## 1. Identity
+
+- **Title:** The First Rule of Losing the Ball
+- **Subtitle:** Pricing Transition and Positioning Decisions with Tracking and Pose Data
+- **Package:** `firstrule` (repo `ShubhamTanna/first-rule`)
+- **Competition:** SkillCorner x PySport Analytics Cup 2.0, USA region, football. Deadline 2026-12-19 00:01 UTC.
+- **Rules that shape the code:** only the SkillCorner data provided (no outside data or models trained on outside
+  data); data loaded into memory from SkillCorner's GitHub (no shipping or downloading it); open-source licence with
+  `LICENSE.md`; README of at most 1,000 words and at most 2 figures or tables in total; video of at most 3 minutes.
+
+## 2. What the product is
+
+Give it any SkillCorner match. It tells you what to do the moment you lose the ball, where every defender should stand
+when you don't win it back, and how both should change with the score. Every answer is an instruction with an
+evidence label.
+
+**Users and moments** (tracking arrives after the match, so no live claims): head coach / assistant (post-match
+review), opposition analyst (pre-match), coaches (training design), recruitment (scouting).
+
+**Story order:** Act 1 "Lost it" (old Chapter 2), Act 2 "Didn't win it back" (old Chapter 1), Act 3 "The
+scoreboard" (old Chapter 3). Body findings are placed inside the act where they happen, not as a separate layer.
+
+**Positioning against last year's winner** (simulated annealing positional optimisation, now in DataballPy): last
+year showed how to find a better position in one frame; we test whether better positions change what happens in real
+matches, and we price what to do the moment the ball is lost.
+
+**Tone:** proven findings are stated plainly and firmly; caveats only where evidence is thinner, once. No overselling
+(e.g. "every defender" is true and allowed; "every decision" is not).
+
+## 3. Evidence labels
+
+- **PROVEN**: passes the locked test (held-out matches or similar real moments, CI excludes 0).
+- **STRONG SIGNAL**: consistent direction, close to but not past the locked bar.
+- **BODY DATA**: from the 2 matches with pose (1925299, 1996435). Always say so.
+- **NO HARM FOUND / NO EFFECT FOUND**: a real result that is a "no".
+- **COACH'S NOTE**: Shubham's football view; untested or not backed. Visually separate from data findings.
+
+Numbers are reported per 100 (the accurate unit) and, next to it, per match for an average team
+(per-100 figure x that team's average count of such situations per match), computed by the clean code.
+
+## 4. The playbook (25 instructions)
+
+Numbers below are the exploration results. Phase 2 re-runs every one from the clean package; only re-run numbers are
+quoted publicly. Regains = won back within 5 s; box entries = opponent box entries within 10 s; per 100 turnovers
+unless stated.
+
+### Act 1: Lost it
+1. Lost it in midfield: add a presser. PROTECT->PRESS +6.8 regains, no extra threat conceded. PROVEN.
+2. Lost it in your own half: protect, don't press. Pressing +5.9 box entries conceded. PROVEN.
+3. Lost it high: keep attackers up. Pulling one back: net -4.7 box entries for your own next attack. PROVEN.
+4. Never leave a player out of the game. OUT->PROTECT -2.8 box entries conceded (-0.64 xT); OUT->PRESS +5.4 regains. PROVEN.
+5. Know your habit: players out of the game per turnover, 1.0 to 1.6 by team, stable (reliability 0.67). PROVEN.
+6. First defender, lost high or midfield: square-on 33% regains vs side-on 22%; side-on +5 m ground; turned away -22 regains. BODY DATA. Deep: too few cases (34).
+7. The deeper you lose it, the fewer run back: never start a recovery run within 4 s: 31% high, 38% mid, 61% own half. PROVEN.
+8. Striker: 54% never run back (+23 points vs wingers); one who stayed up is used as an outlet after a regain 7% vs 13% for those who ran back. PROVEN.
+9. Wingers start late: 1.3 s vs 0.7 s for midfielders. PROVEN.
+
+### Act 2: Didn't win it back
+10. Goal-side, not just tight: off-line marker -> receiver turns 55% vs 27%; team-supported threat +0.13. PROVEN. Box entries +3.1 per 100. STRONG SIGNAL.
+11. Step up with confidence: step-up advice proven on ground, defenders bypassed, crosses. PROVEN. Drop-back advice: see 21.
+12. Shape score: best 5-defender shape cuts danger from about a 4.2% to 2.4% chance of a shot (engine estimate; relative cut 34.3% vs 10.6% placebo, gap 22.5 points; single move 17.4% vs 5.6%, gap 10.7). Similar real moments: better-placed defence 15.7 vs 18.2 box entries per 100 moments. PROVEN. xT 2.75 vs 2.37, team-supported threat 0.82 vs 0.76, xG 1.23 vs 0.94: STRONG SIGNAL.
+13. Positioning is a stable team trait (split-half reliability 0.59 / 0.61). PROVEN.
+14. Read the passer's head: receiver named first 48% (engine) -> 57% (+ body) -> 59% (+ head), 0.5 s before the pass; passes to where he looked complete beyond expectation (89% vs 85%); no-look passes underperform. BODY DATA.
+
+### Act 3: The scoreboard
+15. Price of pressing by score: drawing +7.2 regains / -0.2 box entries; winning +5.3 / +1.1; losing +4.4 / +2.7. Teams do not change their job split with the score (rules out more than about 0.2 players), nor after being punished. PROVEN.
+16. Winger losing dribbles high: +0.12 s later recovery start per earlier loss; no effect deep. PROVEN.
+17. Last 30 minutes: winning +0.26 m/s faster back, losing -0.17; first hour about 0. PROVEN.
+18. After conceding, players run back faster (+0.11 m/s). PROVEN.
+
+### Added from the kept-out review
+19. Block the lane: blocked lanes complete 52% vs open 99% (real passes). PROVEN.
+20. Getting back is a choice, not speed: only 14% of caught players goal-side after 3 s; those who physically could get back make it 20% vs 13%. STRONG SIGNAL (below the 15-point bar).
+21. Dropping off gives up ground, not chances: drop-back advice concedes ground but no extra xT, team-supported threat, box entries or xG. NO HARM FOUND.
+22. Late slowing is the scoreboard, not tiredness: no fatigue effect on recovery runs. NO EFFECT FOUND.
+23. Hands on head after losing it: about 0.5 s later start back. STRONG SIGNAL, BODY DATA.
+24. Bigger gap from the best shape -> more team-supported threat conceded (p = 0.008). PROVEN.
+25. (Folded into 10) off-line marker box entries +3.1 per 100. STRONG SIGNAL.
+
+### Coach's notes (Shubham's view, labelled as such)
+- Lost it in your own half: jockey side-on (untested, 34 cases).
+- Square-on is high risk, high reward, and cheap upfield (consistent with the data).
+- Side-on shows the attacker wide (tested, not shown).
+- Strikers sit between the centre-backs for the long ball (tested, not shown).
+- Teams drop deeper when a game turns chaotic (tested, not backed).
+- Morale matters more than tactics in getting back (partly backed: 16, 17, 23).
+
+### Tested, not shown (printed by the tool for transparency)
+Head down after losing it (measurement contaminated by duels: excluded, not just unproven); raised arm (2% of cases);
+scanning (9% scan twice or more); knee bend / ready stance; disguised passes; defender facing in settled defence;
+pressers' facing.
+
+## 5. Tool design (four layers)
+
+**Layer 1, building blocks** (swappable, any SkillCorner match): `load_match`, `load_pose`; `time_to_reach`;
+`pass_success`; `pass_choice(use_body=True)`; `danger`, `xg`, `xt`, `supported_threat` (own models, provided data
+only; users can plug in their own); `facing`, `head_direction`.
+
+**Layer 2, engines:** `best_shape(frame, defenders=5)` (moves, danger before/after, evidence label per move);
+`find_turnovers(match)`; `assign_jobs(turnover)` (press / protect / out, with race clock); `price(change, area,
+score)` (per 100 and per match); `recovery_runs(turnover)`; `first_defender_stance(turnover)`;
+`read_the_passer(pass)`.
+
+**Layer 3, reports:** `playbook(team)` (all instructions with the team's numbers vs league, labels, coach's notes,
+tested-not-shown); `match_review(match, team)` (worst moments by cost, before/after pitch pictures);
+`opposition_report(team)`; `training_focus(team)`; `player_card(player)`; `league_table()`.
+
+**Layer 4, delivery:** install from GitHub; one command makes an HTML report for any match; pre-built reports for all
+20 matches as web pages (check hosting fits the rules first); walkthrough notebook; extension hooks (own danger
+measure, own press distance, any SkillCorner league); automatic checks pinning every headline number.
+
+## 6. Method facts the code must keep
+
+- Data pinned to SkillCorner opendata commit `4340d274572876239c154c90bc507a9b3250a656`; all 20 matches verified
+  bit-identical to the exploration data (positions, ball, periods, possession flag, players, teams, sides, events).
+- Attack direction from tracking (`attack_sign`), never from event coordinates (not reliably normalised).
+- Regains from events, not the tracking possession flag (it flickers: 64% "regains" vs 26% real).
+- Validation: leave-one-match-out; match bootstrap; cluster-robust SEs by match; placebo tiny moves (<= 0.3 m) as the
+  noise floor; momentum controls in reality checks; matched pairs for similar moments.
+- Reach: TAU 0.3 s, VMAX 7 m/s. Completion: monotone boosted trees with defender geometry. Selection: pointwise
+  boosted model normalised within each pass. Engine for the build: the danger-fix version (value = highest location
+  danger reached in 10 s while keeping the ball). Ch1 gap headline numbers were produced on the earlier engine
+  (shot value) and the threat engine (10.3 / 21.5); Phase 2 re-runs them on the build engine.
+- Own xG: monotone boosted trees, 526 shots / 64 goals, AUC 0.757, 62.6 predicted vs 64 real goals.
+- Own xT: 16 x 12 grid, mirrored, value iteration on tracking-derived actions.
+- Team-supported threat: expected xG in the next 15 s, Poisson boosted trees with support counts.
+- Pose: 25 fps, pose frame = round(tracking frame x 2.5); streamed from Hugging Face
+  (`SkillCorner/opendata-bodypose`), never written to disk.
+- Turnovers: 3,048 total, 2,800 where the attacking team lost it; jobs press / protect / out; race clock primary ball
+  speed 2.75 m/s, horizon 3 s.
+
+## 7. Build phases
+
+0 decisions (done) -> 1 clean package -> 2 re-run every headline number from the clean code, pinned as tests ->
+3 visuals -> 4 notebook and README (Shubham writes the README) -> 5 video (Shubham's voice) -> 6 submission checks
+(clean-environment run by a fresh Claude Code session that has not seen the build chat).

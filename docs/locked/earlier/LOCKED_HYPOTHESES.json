@@ -1,0 +1,31 @@
+{
+ "locked_at": "2026-12-05T06:53:48.379159",
+ "discovery_matches": [
+  1874553,
+  1899585,
+  1927964,
+  1959846,
+  1996435,
+  2006229,
+  2007448,
+  2010085,
+  2013725,
+  2016236
+ ],
+ "confirmation_matches": [
+  1886347,
+  1925299,
+  1953632,
+  1986691,
+  1996436,
+  2006363,
+  2007721,
+  2011166,
+  2015213,
+  2017461
+ ],
+ "H1": "Goal-side angle at reception: the further the nearest defender is off the receiver-goal line, the more often the receiver turns to face goal (positive effect on turned; also positive on ball_prog2).",
+ "H2": "Arrival time: the later the nearest defender would arrive (log time-to-arrive), the more often the receiver turns (positive effect on turned).",
+ "H3": "Distance paradox: distance at reception raises ball progression in 2 s (positive) but has no meaningful effect on turning (|effect per IQR| < 2 percentage points and 95% CI includes 0).",
+ "pass_rule": "Same direction as discovery, cluster-robust 95% CI excluding 0 (H1,H2,H3a), effect at least half the discovery size; H3b requires CI including 0 and |effect|<0.02."
+}

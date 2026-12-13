@@ -1,0 +1,148 @@
+{
+ "locked_utc": "2026-12-11T19:51:43.861952+00:00",
+ "project": "Chapter 1: Passing-option chess (organised play)",
+ "sample": "organised moments (opponent out-of-possession phase = high/medium/low block) where the passer held the ball >=1 s; engine = monotone fold models (match held out)",
+ "moves": "5 defenders nearest the ball, each within 3.5 m (95% one-second reach envelope); placebo = same search with moves <=0.3 m",
+ "tests": {
+  "C1a_gap": {
+   "measure": "relative danger cut of best reachable shape (single move and joint 5-defender greedy search) minus the same for placebo",
+   "pass": "median net cut >0 with match-bootstrap CI >0; >=5 pts = meaningful",
+   "kill": "CI upper bound <=0 in both single and joint searches"
+  },
+  "C1b_reliability": {
+   "measure": "split-half correlation of team-match mean net gap; differences by block type and pitch zone",
+   "pass": "split-half r >0.3",
+   "kill": "none (report only)"
+  },
+  "C1c_advice": {
+   "measure": "1 s before the pass, engine recommends a move per defender; alignment = actual movement beyond momentum projected on recommendation; regress real pass completion and real shot on alignment + engine danger 1 s before",
+   "pass": "negative alignment effect, CI excludes 0, for at least one real outcome",
+   "weak": "right sign, CI includes 0",
+   "kill": "significantly positive effect (advice makes things worse in reality)"
+  },
+  "C1d_direction": {
+   "report": "why moving a defender toward the receiver sometimes raises completion: split by whether he was the passer's nearest presser"
+  }
+ },
+ "chapter_killed_only_if": "C1a KILL or C1c KILL",
+ "C1c2_reality_check_v2": {
+  "locked_utc": "2026-12-11T20:34:18.444998+00:00",
+  "sample": "all eligible organised moments (8,090) where passer held ball >=1 s",
+  "advice": "1 s before the pass, engine recommends a move for each of the 5 nearest defenders; only moves that beat the tiny-move placebo count",
+  "alignment_metrics": {
+   "A1": "sum over defenders of real movement beyond momentum projected on recommended direction (m)",
+   "A2": "cosine between all-5 real deviation vector and recommended vector",
+   "A3": "projection for the single defender with the largest predicted gain (m)"
+  },
+  "primary_real_outcomes": {
+   "O1": "ball progression toward goal in 5 s after the pass (m, real ball tracking)",
+   "O2": "gain in location danger reached by the real ball in next 5 s (max location value minus value at pass; location map trained with the match held out)",
+   "O3": "opponents bypassed by the actual pass (SkillCorner count)"
+  },
+  "secondary": [
+   "any line break by the pass",
+   "pass completion",
+   "shot from the possession"
+  ],
+  "controls": "engine danger 1 s before (log), n recommendations, ball zone (quadratic), block type; cluster SE by match",
+  "pre_trend_placebo": "ball progression in the second BEFORE the advice moment (f-20 to f-10) must show no relation, else alignment is confounded",
+  "pass": "advice-consistent sign (more alignment -> less progression/danger/bypassing) with CI excluding 0 for >=1 primary outcome under >=1 alignment metric, and clean pre-trend",
+  "weak": "right sign but CIs include 0",
+  "kill": "significantly wrong sign on >=2 of 3 primary outcomes under A1 with clean pre-trend"
+ },
+ "C1c3_after_danger_fix": {
+  "locked_utc": "2026-12-11T21:39:20.133486+00:00",
+  "fix": "value of a position = highest location danger the ball reaches while the same team keeps the ball over the next 10 s (counts ground given away), replacing 'this possession produces a shot'",
+  "engine_checks": {
+   "V1": "new value model predicts the real future danger on held-out matches better than location alone",
+   "V2": "new engine danger at the pass predicts real future danger better than ball location/state alone"
+  },
+  "reality_check": "same 8,085 moments, same alignment metrics and primary outcomes (O1 progression, O2 danger reached, O3 opponents bypassed); primary specification now includes attack-momentum controls (pre, carry, passer speed, attackers' forward movement, attack-only threat)",
+  "pass": "A1 not significantly wrong-signed on any primary outcome AND drop-back advice not significantly wrong-signed on O2 AND at least one advice direction right-signed with CI excluding 0 on a primary outcome",
+  "weak": "no significant wrong signs, no significant right signs",
+  "kill": "A1 significantly wrong-signed on >=2 of 3 primary outcomes under the momentum-controlled specification"
+ },
+ "C1c4_run_with_ball": {
+  "locked_utc": "2026-12-12T02:45:40.231369+00:00",
+  "fix": "(a) every position's value gets 'run space': how far the player on the ball could run towards goal before any defender can reach him (reach model, carry speed fitted from data); (b) the passer's menu gets a 'run with the ball' option: chance he carries (fitted), chance the carry keeps the ball (fitted), value where it ends",
+  "engine_checks": {
+   "K1": "carry-success model beats distance-only on held-out matches",
+   "K2": "carry-choice model AUC >0.6 on held-out matches",
+   "V1b": "value model with run space beats the previous value model on held-out matches",
+   "V2b": "engine danger predicts real future danger better than ball state alone (the check the previous engine tied)"
+  },
+  "reality_check": "identical to C1c3: same 8,085 moments, outcomes, alignment metrics and momentum-controlled specification",
+  "pass": "A1 not significantly wrong-signed on any primary outcome AND drop-back advice not significantly wrong-signed on O2 AND at least one advice direction right-signed with CI excluding 0",
+  "kill": "A1 significantly wrong-signed on >=2 of 3 primary outcomes (momentum-controlled)"
+ },
+ "C1c5_momentum_consistent_moves": {
+  "locked_utc": "2026-12-12T05:16:57.250133+00:00",
+  "diagnosis": "counterfactual moves changed a defender's position but kept his velocity, so a defender 'dropped' 3.5 m was treated as if still moving the way he really was; a real drop leaves him moving towards his own goal and slower to engage anything in front of him",
+  "fix": "each move also changes the defender's velocity as physics requires: reaching an extra offset o in 1 s by constant acceleration ends with velocity change 2*o per s (capped at 7 m/s total speed); secondary variant 1*o per s. Engine = danger-fix engine (no carry option). Nothing is fitted to the reality-check outcomes.",
+  "reality_check": "identical to C1c3/C1c4 (8,085 moments, same outcomes, metrics, momentum-controlled specification), plus real shots as an extra outcome",
+  "pass": "primary variant: A1 not significantly wrong on any primary outcome AND drop-back advice not significantly wrong on O2 AND >=1 advice direction right-signed with CI excluding 0",
+  "kill": "A1 significantly wrong-signed on >=2 of 3 primary outcomes (momentum-controlled)",
+  "if_fail": "restrict advice to step-up moves (validated) and proceed"
+ },
+ "C1c6_chance_quality": {
+  "locked_utc": "2026-12-12T07:21:48.424411+00:00",
+  "why": "dropping back gives up ground on purpose to protect the goal, so it must be judged on chance quality, not ground",
+  "engine": "danger-fix engine advice already computed for the 8,085 moments (rc4); nothing re-fitted",
+  "xg_model": "own xG from the 526 shots in the 20 matches (rule: only the provided SkillCorner data, so no outside-trained model); monotone boosted trees chosen by held-out log loss: AUC 0.757, calibrated by fifths, 62.6 xG vs 64 goals",
+  "outcomes": {
+   "box10": "ball enters the penalty area with the attack in possession within 10 s",
+   "xg15": "xG of the attack's shots within 15 s",
+   "big15": "a shot with xG>=0.15 within 15 s",
+   "cross10": "high ball from a wide area aimed into the box within 10 s",
+   "xa10": "xG of shots within 3 s of such a cross",
+   "xshot10": "SkillCorner's own shot-chance number, highest over the attack's possessions in the next 10 s",
+   "goal15": "report only"
+  },
+  "chaos": "turnovers in the previous 5 minutes; how stretched both teams are at the moment; tested as an interaction with drop-back advice",
+  "specification": "momentum-controlled specification as C1c3-C1c5",
+  "dropback_pass": "following drop-back advice gives significantly fewer box entries OR significantly less xG conceded (box10 or xg15), with no significant increase in the other",
+  "dropback_fail": "significantly more box entries AND significantly more xG",
+  "else": "inconclusive; keep step-up-only advice",
+  "chaos_theory_support": "drop-back effect on box10 or xg15 significantly more favourable when chaos is higher (interaction)"
+ },
+ "CH1_v2_threat_measures": {
+  "locked_utc": "2026-12-12T07:28:47.926466+00:00",
+  "new_models": {
+   "xT": "Singh-style expected threat on a 16x12 grid built only from the 20 SkillCorner matches (tracking positions of passes, carries >=3 m, shots); every action also mirrored left-right; light smoothing because 20 matches is sparse; shot conversion per zone from a distance+angle xG fitted on the 526 shots. Check X1: on held-out matches xT of the ball position predicts the attack's real xG in the next 15 s better than distance to goal",
+   "team_supported_threat": "expected xG in the next 15 s from a ball position, given xT of that position plus defenders around the ball and goal-side AND attacking support (team-mates ahead of the ball, in the box, overload ahead of the ball). Trained on 1-per-second possession frames. Check X2: beats xT alone on held-out matches. Check X3 (the user's hypothesis): adding attacking-support features improves it beyond defenders-only (match-bootstrap CI excludes 0)"
+  },
+  "new_outcomes": {
+   "xt_gain10": "highest xT the real ball reaches in 10 s (team keeps ball) minus xT at the pass",
+   "sthreat_gain10": "same with team-supported threat",
+   "keypass_xa10": "xA of key passes (pass whose receiver shoots) in the next 10 s",
+   "team_prog10": "how far the attacking team's average position moves towards goal in 10 s",
+   "box_att10": "most attacking players in the box during the next 10 s",
+   "overload10": "best (attackers ahead of ball minus defenders ahead of ball) in the next 10 s"
+  },
+  "kept_outcomes": [
+   "box10",
+   "xg15",
+   "big15",
+   "cross10",
+   "ground (prog)",
+   "bypassed",
+   "linebreak",
+   "goal15 (report)"
+  ],
+  "primary_family": [
+   "xt_gain10",
+   "sthreat_gain10",
+   "box10",
+   "xg15"
+  ],
+  "engine_v_xt": "new engine version: value of each option = team-supported threat at the receiver; completion, selection and reach unchanged; checks V2x: engine danger at the pass predicts real xG in the next 15 s at least as well as the ball-state threat alone",
+  "tests_rerun": "C1a gap vs placebo (single + joint), C1b team reliability, C1d direction, C1c reality check (8,085 moments, momentum-controlled), for BOTH the danger-fix engine's existing advice and the new threat engine's advice",
+  "advice_verdicts": {
+   "works": "following that advice direction significantly lowers >=1 primary outcome and significantly raises none",
+   "harmful": "significantly raises >=2 primary outcomes",
+   "unproven": "anything else"
+  },
+  "multiple_testing": "report which results also survive a Bonferroni correction across the 4 primary outcomes (p<0.0125)",
+  "chapter_kill": "only if the new engine's gap is no better than placebo AND no advice direction 'works' under either engine"
+ }
+}

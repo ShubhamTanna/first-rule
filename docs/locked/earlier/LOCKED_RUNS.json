@@ -1,0 +1,19 @@
+{
+  "locked_at": "2026-12-11T09:27:42+00:00",
+  "locked_on": "discovery half (sorted match ids [::2]); confirmation half ([1::2]) not examined for any run analysis",
+  "sample": "SkillCorner off-ball runs of threat types (behind, run_ahead_of_the_ball, cross_receiver, overlap, underlap, pulling_half_space, pulling_wide) while the defending team is in a high, medium or low block",
+  "definitions": {
+    "line": "mean x of the 4 deepest outfield defenders, attacking direction",
+    "line_drop": "metres the line retreats from run start to the earlier of +1.5 s or the pass release",
+    "prog_after": "metres the ball moves toward goal from the end of that window to 5 s later",
+    "controls": "run type, line height, runner distance to line, runner x, runner speed, ball x, window length, block, ball movement in the window, pressure on the passer",
+    "test": "OLS, cluster-robust SE by match; C1 and C2 one-sided at alpha 0.025 (Bonferroni over 2 primary claims)"
+  },
+  "claims": {
+    "C1": "Runs push the line back: during a 1.5 s run window the line retreats more than in comparable no-run moments (same match, ball within 6 m), holding ball movement, ball x and line height. Discovery: +1.80 m.",
+    "C1b": "This holds for runs that are never picked out. Discovery raw mean drop 3.54 m vs -0.15 m in controls.",
+    "C2": "Backing off costs ground: on runs not picked out, more line drop means more ball progress after the window. Discovery: +7.05 m per IQR (4.11 m) of drop.",
+    "C3": "Backing off barely protects: line drop does not reduce the chance the runner receives the ball or the danger added (95% CI includes zero or is positive). Discovery: received -1.7 pts (ns), danger -0.004 (ns), picked out -5.2 pts (p 0.048).",
+    "C4": "Secondary: the extra ground does not become extra danger on runs not picked out. Discovery: -0.004 (ns)."
+  }
+}

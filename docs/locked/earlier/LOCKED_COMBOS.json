@@ -1,0 +1,8 @@
+{
+ "locked_at": "2026-12-05T07:39:44.423905",
+ "C1": "Goal-side x distance: the interaction is positive (distance raises turning only when the defender is off the goal-side line).",
+ "C1_cells": "Off-line & loose (>6 m) turn rate exceeds goal-side & loose by at least 15 percentage points.",
+ "C2": "Crowding weakens the goal-side effect (gs_angle x opponents within 5 m interaction is negative).",
+ "C3": "Approach angle: a defender not running straight at the receiver raises turning, even after holding goal-side angle fixed (positive).",
+ "pass_rule": "Confirmation half only; same direction, cluster-robust 95% CI excluding 0; C1_cells gap >= 15 points with bootstrap 95% range excluding 0."
+}

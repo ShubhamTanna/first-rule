@@ -1,0 +1,28 @@
+{
+ "locked_utc": "2026-12-12T09:14:34.775587+00:00",
+ "project": "Chapter 3: does the plan bend? (score and in-game adaptation)",
+ "data": "the 2,800 Chapter 2 turnovers (A lost it attacking); A's score state = winning/drawing/losing at the loss",
+ "tests": {
+  "G1_score_shift": {
+   "measure": "A's job split at the loss (pressers, protectors, out of the game) by score state, same team compared with itself (team fixed effects), controlling where/how the ball was lost and the minute",
+   "pass": ">=1 job count shifts with score (CI excludes 0)"
+  },
+  "G2_curve_stable": {
+   "measure": "does the PROTECT->PRESS trade-off (regains, box entries) differ by score state",
+   "report": "the curve should be the same whatever the score; only the best point should move"
+  },
+  "G3_right_way": {
+   "rule": "losing = more attack/press, fewer protectors; winning = more protectors. Pass if >=1 job shifts the right way with CI excluding 0; flag 'wrong way' if a significant opposite shift",
+   "plus": "what the observed shift is worth on the Chapter 2 curve (regains, box entries)"
+  },
+  "G4_adaptation": {
+   "measure": "after A concedes dangerous counters (B box entry or shot within 10 s of a turnover) in the previous 10 minutes, does A's split on later turnovers move towards protecting? within the same match (team-match fixed effects), controlling score, minute, where/how the ball was lost",
+   "pass": "significant shift towards protecting (more protectors or fewer out of the game)",
+   "placebo": "dangerous counters conceded in the NEXT 10 minutes must not 'predict' the split (else it is a team-match trend, not a reaction)"
+  },
+  "G5_robustness": {
+   "report": "with/without team fixed effects, excluding the last 10 minutes, 5- and 15-minute windows"
+  }
+ },
+ "chapter_killed_only_if": "G1 finds no shift in any job AND G4 finds no adaptation"
+}

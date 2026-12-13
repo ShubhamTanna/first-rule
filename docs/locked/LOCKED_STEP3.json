@@ -1,0 +1,15 @@
+{
+ "locked_utc": "2026-12-12T11:25:48.193815+00:00",
+ "project": "Step 3: full-body pose layer (all joints), 2 pose matches",
+ "head_direction": "from the midpoint of the ears to the nose (where the head points); head down = nose clearly below the ears",
+ "tests": {
+  "J1_gaze": "does the passer's head direction 0.5 s before the pass predict the receiver beyond the engine + body direction? (out-of-match both ways)",
+  "J2_no_look": "passes to a receiver outside the passer's head direction (0.5 s before and at release): completed more or less than the engine expects?",
+  "J3_scanning": "head turns (looks around) in the 3 s before receiving: do receivers who scan more turn more, and build more threat, given the same marker situation (Distance Paradox controls)?",
+  "J4_calling": "a team-mate with an arm raised above the shoulder in the second before the pass: is he chosen more than the engine + body expects?",
+  "J5_body_language": "after losing the ball, head down or hands on head/hips within 2 s: slower to start pressing, fewer metres closed?",
+  "J6_ready_stance": "first defender's knee bend and stance width at the loss: more regains when lost high/midfield?"
+ },
+ "pass_rule": "football-sensible direction with bootstrap 95% CI excluding 0; prediction tests improve out-of-match in both directions",
+ "fail_rule": "only a significant wrong-direction result; otherwise 'not shown'"
+}

@@ -1,0 +1,38 @@
+{
+ "locked_utc": "2026-12-11T18:50:40.731492Z",
+ "project": "Defensive allocation engine (B+A combined), engine kill test",
+ "principle": "Kill only on overwhelming evidence. Every test tries several model families and feature variants; a KILL needs all variants to fail. Leave-one-match-out over all 20 matches; CIs by match bootstrap.",
+ "tests": {
+  "E1_reach": {
+   "pass": "some realistic params (vmax 6-9 m/s, reaction 0.1-0.7 s) cover >=95% of real future positions at 0.5-3 s horizons on held-out matches",
+   "kill": "coverage <85% for every param set"
+  },
+  "E2_completion": {
+   "pass": "defender-geometry model beats distance+zone baseline (log loss and AUC, CI of AUC gain >0) in at least one model family; calibration slope 0.7-1.3",
+   "weak": "gain >0 but CI includes 0",
+   "kill": "gain <=0 in every family and feature variant"
+  },
+  "E3_direction": {
+   "pass": "lane-blocking and receiver-pressure lower completion in >=18/20 folds; held-out calibration within 10 pts in every geometry bin with n>=100",
+   "kill": "average sign wrong"
+  },
+  "E4_value": {
+   "pass": "out-of-sample AUC >=0.65 for shot from reception state",
+   "kill": "AUC <0.55"
+  },
+  "E5_selection": {
+   "pass": "held-out top-1 accuracy and log-likelihood beat uniform and nearest-teammate baselines",
+   "kill": "no better than nearest-teammate in every variant"
+  },
+  "E6_engine": {
+   "pass": "moment danger predicts possession shot better than ball-location value alone (AUC gain CI >0)",
+   "weak": "gain >0, CI includes 0",
+   "kill": "gain <=0 in every variant AND rank corr with SkillCorner option threat <0.2"
+  },
+  "E7_counterfactual": {
+   "report": "distribution of danger change from best realistic one-defender move",
+   "kill": "median relative change <2% (engine inert)"
+  }
+ },
+ "engine_killed_only_if": "E2 KILL or E6 KILL or E7 KILL; all other failures are fixable"
+}

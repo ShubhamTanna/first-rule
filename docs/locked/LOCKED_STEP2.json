@@ -1,0 +1,35 @@
+{
+ "locked_utc": "2026-12-12T11:20:47.658623+00:00",
+ "project": "Step 2: the user's football tests",
+ "F1_stance_by_area (2 pose matches)": {
+  "claim": "square-on first defenders win more balls when the ball is lost high/midfield (cheap to lose); side-on keeps the attacker away from the centre and lowers threat when lost deep",
+  "outcomes": "regain in 5 s, ground conceded, B xT gained, B team-supported threat gained, B box entry, attacker pushed wide (change in distance from the centre line in 3 s), ball reaches the central corridor (|y|<10 m) within 5 s",
+  "pass": "area pattern in the predicted direction with CI excluding 0 for >=1 outcome; small sample, reported as supporting evidence"
+ },
+ "F2_striker_outlet (20 matches)": {
+  "claims": [
+   "caught strikers stay up more than wingers and attacking midfielders",
+   "wingers and midfielders drop back, but slowly",
+   "a striker who stays up stands centrally between the opponent's centre-backs",
+   "after a regain the team uses him: one of A's next two possessions is his, sooner than chance"
+  ],
+  "pass": "each claim tested separately; CI excluding 0"
+ },
+ "F3_winger_morale (20 matches)": {
+  "situation": "a wide attacker (or, secondary, any attacker) loses the ball in a dribble/duel in the opponent's half",
+  "measure": "his own reaction: time to start moving at the ball carrier (>2 m/s), metres closed on the carrier in 2 s, reaching him (within 2 m) in 3 s",
+  "compare": "A winning vs drawing vs losing; his earlier losses in the match (bad day); minute and distance to the carrier controlled",
+  "control_prediction": "no such effect when the ball is lost deep",
+  "pass": "faster reaction when winning / slower when losing or after earlier losses, CI excluding 0"
+ },
+ "F4_morale_overall (20 matches)": {
+  "measure": "for every A outfield player not pressing at the loss: start of recovery run, speed towards own goal over first 3 s, never running back in 4 s",
+  "patterns": {
+   "everyone_slows_when_losing": "defenders and midfielders too (morale) vs only forwards (tactics)",
+   "after_conceding": "slower in the 10 minutes after conceding a goal, even early in the match (morale)",
+   "deep_losses": "slower when losing even for deep losses, where staying up makes no tactical sense (morale)"
+  },
+  "controls": "minute, area, role, distance and position relative to ball, team fixed effects",
+  "pass": "score/goal effect with CI excluding 0; which pattern shows decides morale vs tactics"
+ }
+}

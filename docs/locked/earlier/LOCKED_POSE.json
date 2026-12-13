@@ -1,0 +1,7 @@
+{
+ "locked_at": "2026-12-05T07:43:11.509386",
+ "discovery_match": 1996435,
+ "confirmation_match": 1925299,
+ "hypotheses": {},
+ "rule": "same direction in the other match, 95% CI excluding 0 (robust SE)"
+}

@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "firstrule"
+version = "0.1.0"
+description = "The First Rule of Losing the Ball: pricing transition and positioning decisions with tracking and pose data"
+readme = "README.md"
+license = { file = "LICENSE.md" }
+authors = [{ name = "Shubham Tanna" }]
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "scikit-learn>=1.4",
+    "scipy>=1.11",
+    "statsmodels>=0.14",
+    "matplotlib>=3.8",
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+fast = ["orjson>=3.9"]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["network: needs internet access to SkillCorner's GitHub or Hugging Face"]

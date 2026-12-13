@@ -1,0 +1,16 @@
+{
+ "locked_utc": "2026-12-12T10:27:08.459975+00:00",
+ "project": "Chapter 1, Route 1 (Distance Paradox inside the engine) and Route 2 (similar real moments)",
+ "route1": {
+  "R1a_rule_on_threat": "Distance Paradox receptions (receiver in the defending team's half, nearest opponent within 10 m; goal-side angle <30 deg vs off-line >90 deg). Outcomes after the reception: turn, xT gained in 10 s, team-supported threat gained in 10 s, box entry in 10 s, xG in 15 s. Same controls as Distance Paradox; cluster by match. Pass: off-line raises >=1 threat outcome (CI excludes 0) and lowers none significantly",
+  "R1b_engine_agrees": "for receptions where the marker is off-line, move him (in the engine) to the goal-side point at the same distance from the receiver; pass if the engine's danger falls in significantly more than half of cases (binomial CI above 50%) AND the engine's own best move for that marker brings him closer to the goal-side line in more than half of cases"
+ },
+ "route2": {
+  "measure": "for all 8,085 organised moments: threat-engine danger of the actual shape vs its best single realistic move (3.5 m), minus the same for tiny placebo moves = positioning gap (how far the shape is from the engine's ideal)",
+  "attack_state": "ball position, block type, attackers ahead of the ball, attackers within 20 m ahead, attackers in the final third and box, carrier speed, attackers' movement (none of these depend on where defenders stand)",
+  "N1_regression": "real outcome ~ positioning gap + attack state; pass if a bigger gap means more real threat for >=1 primary outcome (xT gained, team-supported threat gained, box entry, xG) with CI excluding 0 and none significantly the other way",
+  "N2_matched_pairs": "each moment in the worst-positioned quarter matched to its most similar moment (same block type, nearest attack state) in the best-positioned quarter; pass if the worse-positioned moments concede more real threat on >=1 primary outcome (bootstrap CI excludes 0)",
+  "translation": "report what closing the gap would be worth in real threat per 100 moments"
+ },
+ "multiple_testing": "Bonferroni flag across the 4 primary outcomes"
+}

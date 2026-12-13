@@ -1,0 +1,22 @@
+# Never commit SkillCorner data (competition rule): it is loaded into memory from SkillCorner's GitHub
+*.jsonl
+*.jsonl.zip
+*.jsonl.gz
+*_dynamic_events.csv
+*_phases_of_play.csv
+*_match.json
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+build/
+dist/
+
+# Local scratch
+.ipynb_checkpoints/
+*.log
+.DS_Store
