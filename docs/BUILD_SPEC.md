@@ -153,3 +153,10 @@ measure, own press distance, any SkillCorner league); automatic checks pinning e
 0 decisions (done) -> 1 clean package -> 2 re-run every headline number from the clean code, pinned as tests ->
 3 visuals -> 4 notebook and README (Shubham writes the README) -> 5 video (Shubham's voice) -> 6 submission checks
 (clean-environment run by a fresh Claude Code session that has not seen the build chat).
+
+## Report v2 (2026-12-15)
+- Named methods: **Transition Role Value (TRV)** (value of switching one player's role after a turnover, by pitch area and score) and **Shape Gap** (share of attacking danger one realistic defender move removes).
+- Traditional analytics UI: Team + Match filters (team report or single-match report), 8 tabs: Summary, Turnovers, Settled defence, Game state, Players, Opponent, League, Method.
+- Animated turnovers (0-5 s, scrub and pause), suggested-position toggle for settled moments, clickable area x score TRV grid, sortable player table.
+- Featured turnovers before minute 2 are skipped (kick-off artefacts). Opponent implications are only given when the gap to the league is meaningful.
+- Interim builder: scripts/interim/build_results_v2.py -> build/results_v2.json -> build_report().
