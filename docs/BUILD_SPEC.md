@@ -160,3 +160,8 @@ measure, own press distance, any SkillCorner league); automatic checks pinning e
 - Animated turnovers (0-5 s, scrub and pause), suggested-position toggle for settled moments, clickable area x score TRV grid, sortable player table.
 - Featured turnovers before minute 2 are skipped (kick-off artefacts). Opponent implications are only given when the gap to the league is meaningful.
 - Interim builder: scripts/interim/build_results_v2.py -> build/results_v2.json -> build_report().
+
+## Report v3 Plan tab (2026-12-15)
+- The first tab is a coaching plan: up to 3 briefs (cost first), each in six steps: what to do, why, what we saw, evidence, see it in your own match (actual vs suggested), check it next match. Strengths are listed under "Keep doing".
+- A measure only becomes "Watch" if it is worth at least 0.1 regains or box entries per match, 1 recovery run per match or 0.5 pts of Shape Gap. In a single-match view a measure needs at least 10 cases.
+- scripts/interim/build_briefs.py finds the clearest real example for each instruction per team and per team-match (build/briefs_v3.json, merged into the results as "briefs"). The suggested view applies the instruction to the real frame; it is not a simulation.

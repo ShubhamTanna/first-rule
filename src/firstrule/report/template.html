@@ -83,6 +83,15 @@ pre{background:#f3f1ec;border:1px solid var(--line);padding:14px;overflow-x:auto
 @media (max-width:640px){.pri .row{grid-template-columns:36px minmax(0,1fr)}.pri .side{grid-column:2;flex-direction:row;align-items:center}.pri .side svg{width:120px;flex:none}.pri .side .btn{flex:1}}
 details.card summary{cursor:pointer;font:600 18px "Barlow Condensed";list-style:none}details.card summary::before{content:"+ ";color:var(--muted)}details[open].card summary::before{content:"– "}
 .strips{display:flex;flex-direction:column;gap:6px}
+.toc{margin:6px 0 0;padding-left:22px}.toc li{margin:6px 0;font-size:16px}.toc button{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+.brief{border-top:2px solid var(--ink);margin-top:34px;padding-top:14px}.brief h2{font-size:27px;max-width:40ch}.brief .status{font:600 12px "Barlow Condensed";letter-spacing:.12em;text-transform:uppercase}
+.status.bad{color:var(--bad)}.status.warn{color:var(--warn)}
+.step{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 12px;padding:13px 0;border-top:1px solid var(--line)}.step:first-of-type{margin-top:12px}
+.step .k{font:700 18px/1.2 "Barlow Condensed";color:var(--muted)}.step h4{margin:0 0 3px;font:600 15px Barlow}.step p{margin:0;max-width:78ch;color:#3a3732}
+.seg{display:flex;gap:0;margin:10px 0 0;flex-wrap:wrap}.seg button{background:#fff;border:1px solid var(--ink);color:var(--ink);padding:7px 12px;min-height:38px;cursor:pointer;font:600 13px "Barlow Condensed";letter-spacing:.08em;text-transform:uppercase;margin-right:-1px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}.seg .play{margin-left:12px;border-color:var(--line2)}
+.clipwrap{max-width:620px}.keep{margin:8px 0 0;padding-left:18px}.keep li{margin:6px 0}
+
 details.more{margin-top:34px;border-top:2px solid var(--ink);padding-top:12px}details.more>summary{cursor:pointer;font:600 18px "Barlow Condensed";list-style:none;min-height:32px}
 details.more>summary::before{content:"+ ";color:var(--muted)}details[open].more>summary::before{content:"– "}details.more .card{border-top:1px solid var(--line2);margin-top:18px}
 .foot{display:flex;gap:10px 24px;flex-wrap:wrap;border-top:1px solid var(--line2);padding-top:16px;padding-bottom:32px;font-size:14px;color:var(--muted)}.foot a{color:var(--ink)}
@@ -103,10 +112,11 @@ details.more>summary::before{content:"+ ";color:var(--muted)}details[open].more>
 <main><div class="wrap">
 
 <section id="summary">
- <div class="card"><div class="eyebrow">What to work on</div><h2>Coaching priorities</h2><div class="sub" id="pri-sub"></div><div class="pri" id="priorities"></div></div>
- <div class="card"><div class="eyebrow">Where you sit</div><h2>League position</h2><div class="sub" id="lp-sub"></div>
-  <div class="strips" id="strips" style="max-width:720px"></div></div>
- <details class="card"><summary>How the numbers are made: Transition Role Value (TRV)</summary>
+ <div class="card"><div class="eyebrow">Coaching plan</div><h2 id="plan-title"></h2><div class="sub" id="pri-sub"></div><ol class="toc" id="plan-toc"></ol></div>
+ <div id="briefs"></div>
+ <div class="card" id="keep-card"><div class="eyebrow">What's working</div><h2>Keep doing</h2><ul class="keep" id="keep"></ul></div>
+ <details class="more"><summary>League position on all six measures</summary><div class="sub" id="lp-sub" style="margin-top:10px"></div><div class="strips" id="strips" style="max-width:720px"></div></details>
+ <details class="more"><summary>How the numbers are made: Transition Role Value (TRV)</summary>
    <ol class="small" style="margin-top:10px">
     <li>At the moment of the turnover, every outfield player gets one job from his speed and distance: <b>press</b> (can reach the ball carrier within 1.5 s), <b>protect</b> (goal-side, or can get there before the ball does) or <b>out of play</b> (neither).</li>
     <li>A model of 2,800 real turnovers, controlling for the situation, estimates how switching one player's job changes three outcomes: ball won back within 5 s, opponent box entries within 10 s, and opponent threat.</li>
@@ -200,7 +210,7 @@ const GRP = {'Center Forward': 'Striker', 'Wide Attacker': 'Winger', 'Midfield':
 const TAG = {P: ['p', 'Proven'], S: ['', 'Signal'], B: ['', 'Body data'], N: ['', 'No effect / no harm'], C: ['', "Coach's note"]};
 const tags = s => s.split('').map(k => `<span class="tag ${TAG[k][0]}">${TAG[k][1]}</span>`).join(' ');
 const REC = {press: 'Press', protect: 'Protect', hold: 'No clear difference'};
-const SECTIONS = [['summary', 'Summary'], ['turnovers', 'Turnovers'], ['settled', 'Settled defence'], ['gamestate', 'Game state'], ['players', 'Players'], ['opponent', 'Opponent']];
+const SECTIONS = [['summary', 'Plan'], ['turnovers', 'Turnovers'], ['settled', 'Settled defence'], ['gamestate', 'Game state'], ['players', 'Players'], ['opponent', 'Opponent']];
 $('tabs').innerHTML = SECTIONS.map(([id, t]) => `<a href="#${id}" data-id="${id}">${t}</a>`).join('');
 
 // ---------------- kit colours (approximate club colours; colours only, no badges)
@@ -243,7 +253,7 @@ const LEG_TO = (cT, cO, lc, lost, won) => `<div class="legend"><span>${dotSVG(cT
  <span>${dotSVG(lc, true)}Out of play</span><span><svg width="14" height="14" aria-hidden="true"><rect x="1.5" y="1.5" width="11" height="11" fill="${cT}"/></svg>Goalkeeper</span></div>`;
 
 // ---------------- animated turnover (each player is scoped to its own element, so two can exist at once)
-function turnoverPlayer(el, a) {
+function turnoverPlayer(el, a, autoplay = true) {
   if (el._raf) cancelAnimationFrame(el._raf);
   const [cT, cO] = pair(a.team_name, a.opp_name), lc = lineOf(cT);
   const pl = a.players.map((p, i) => {
@@ -272,7 +282,7 @@ function turnoverPlayer(el, a) {
     jobG.setAttribute('opacity', Math.max(0, Math.min(1, (1.5 - t) / .5)));
     tl.textContent = `${t.toFixed(1)} s`; scrub.value = t;
   };
-  let t = 0, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches, last = null, hold = 0;
+  let t = 0, playing = autoplay && !matchMedia('(prefers-reduced-motion: reduce)').matches, last = null, hold = 0;
   const loop = ts => { if (!playing) return; if (last != null) { const dt = (ts - last) / 1000; if (t >= 5) { hold += dt; if (hold > 1.2) { t = 0; hold = 0; } } else t = Math.min(5, t + dt * .8); } last = ts; at(t); el._raf = requestAnimationFrame(loop); };
   const setPlay = on => { playing = on; btn.textContent = on ? 'Pause' : 'Play'; last = null; if (on) el._raf = requestAnimationFrame(loop); else if (el._raf) cancelAnimationFrame(el._raf); };
   btn.onclick = () => { if (!playing && t >= 5) t = 0; setPlay(!playing); };
@@ -381,12 +391,15 @@ function levers(v) {
      ['out', v.split.out, L.split.out, x => [Math.abs((x - L.split.out) * P.out_to_protect.box10[0] * n / 100), 'opponent box entries in this match'], .1, false],
      ['never', v.never, L.runback.never, x => [Math.abs((x - L.runback.never) / 100 * v.caught_n), 'recovery runs in this match'], 6, false],
      ['shape', v.shape_gap, L.positioning.mean_gap, x => [Math.abs(x - L.positioning.mean_gap), 'pts'], .6, false]];
+    const NN = {press_mid: v.by_third.mid.n, press_deep: v.by_third.deep.n, out: n, never: v.caught_n, shape: v.n_moments};
     for (const [key, val, lg, g, tol, hiGood] of rows) {
-      if (val == null) continue;
+      if (val == null || (NN[key] ?? 0) < 10) continue;  // too few cases in one match to say anything
       const worse = hiGood ? val < lg : val > lg;
       out.push({key, value: val, league: lg, worse, st: Math.abs(val - lg) <= tol ? 'neu' : worse ? 'warn' : 'good', gain: g(val), z: Math.abs(val - lg) / tol});
     }
   }
+  const MIN = {press_mid: .1, press_deep: .1, out: .1, never: 1, shape: .5};
+  out.forEach(x => { if (x.st === 'warn' && x.gain[0] < MIN[x.key]) x.st = 'neu'; });
   const o = {bad: 0, warn: 1, good: 2, neu: 3};
   return out.sort((a, b) => o[a.st] - o[b.st] || b.z - a.z);
 }
@@ -408,16 +421,92 @@ function exampleFor(kind, pool) {
   return i < 0 ? 0 : i;
 }
 let pendingTO = null;
+const DO = {
+ press_mid: 'Send a second player to the ball as soon as you lose it in the middle third. Take him from the players protecting, not from the back line.',
+ press_deep: 'When you lose the ball in your own third, send one player to the ball and get everyone else goal-side.',
+ out: 'The moment the ball is lost, every player either goes to the ball or gets goal-side. Nobody stays where he was.',
+ never: 'If you are caught upfield when the ball is lost, start running back straight away.',
+ shape: 'In settled defence, stand goal-side of your man and block the passing lane.'};
+const TITLE = {press_mid: 'Second presser after losing the ball in midfield', press_deep: 'Protect first after losing the ball in your own third', out: 'Every player gets a job when the ball is lost', never: 'Run back when caught upfield', shape: 'Goal-side and in the passing lane in settled defence'};
+const MEAS_OF = {press_mid: 3, out: 2, never: 4, shape: 5};
+function sawText(x, v) {
+  const nm = esc(team.name), scope = v ? ' in this match' : ` over ${team.matches.length} matches`, M = MEAS_OF[x.key] != null ? MEAS[MEAS_OF[x.key]] : null;
+  const rk = '';
+  if (x.key === 'press_mid') return `After ${(v || team).by_third.mid.n} midfield turnovers${scope}, ${nm} sent ${f(x.value, 2)} players to the ball. League average ${f(x.league, 2)}.${rk}`;
+  if (x.key === 'press_deep') return `After ${(v || team).by_third.deep.n} turnovers in their own third${scope}, ${nm} sent ${f(x.value, 2)} players to the ball. League average ${f(x.league, 2)}.`;
+  if (x.key === 'out') return `${nm} left ${f(x.value, 2)} players out of play per turnover, over ${(v || team).n_turnovers} turnovers${scope}. League average ${f(x.league, 2)}.${rk}`;
+  if (x.key === 'never') return `When caught upfield, ${nm} players did not start a recovery run ${f(x.value, 0)}% of the time (${v ? v.caught_n : team.runback.caught_n} cases${scope}). League average ${f(x.league, 0)}%.${rk}`;
+  return `Over ${v ? v.n_moments : team.positioning.n_moments} settled-defence moments${scope}, the best single defender move would have removed ${f(x.value, 1)}% of the attack's danger. League average ${f(x.league, 1)}%.${rk}`;
+}
+const rng = c => `range ${sg(c[1])} to ${sg(c[2])}`;
+function evidenceText(key) {
+  const PT = L.prices_by_third, P = L.prices;
+  if (key === 'press_mid') { const p = PT.mid.protect_to_press; return `Across ${L.n_turnovers.toLocaleString()} turnovers in ${L.n_matches} matches, one more presser in the middle third raised the ball-won-back rate by ${sg(p.regain5[0])} percentage points (${rng(p.regain5)}) and did not let opponents into the box more often (${sg(p.box10[0])} pts, ${rng(p.box10)}).`; }
+  if (key === 'press_deep') { const p = PT.deep.protect_to_press; return `Across ${L.n_turnovers.toLocaleString()} turnovers in ${L.n_matches} matches, one more presser in your own third let opponents into the box ${sg(p.box10[0])} percentage points more often (${rng(p.box10)}), for ${sg(p.regain5[0])} pts more balls won back.`; }
+  if (key === 'out') { const a = P.out_to_protect, b = P.out_to_press; return `Across ${L.n_turnovers.toLocaleString()} turnovers in ${L.n_matches} matches, each player moved from out of play to protecting cut opponent box entries by ${sg(a.box10[0])} percentage points (${rng(a.box10)}). Moved to pressing instead, he added ${sg(b.regain5[0])} pts to the ball-won-back rate.`; }
+  if (key === 'never') { const a = P.out_to_protect; return `A player who does not run back stays out of play. Across ${L.n_turnovers.toLocaleString()} turnovers, each player moved from out of play to protecting cut opponent box entries by ${sg(a.box10[0])} percentage points (${rng(a.box10)}). League-wide, ${f(L.runback.never, 0)}% of caught players never start the run, rising to ${f(L.runback.never_by_third.deep, 0)}% after turnovers in their own third.`; }
+  return 'In matched real moments, better-placed defences conceded fewer box entries (15.7 vs 18.2 per 100). Shape Gap is a stable team habit from match to match.';
+}
+function checkText(key) {
+  const T = {press_mid: `At least ${f(L.by_third.mid.press, 1)} players to the ball after a midfield turnover`, press_deep: `No more than ${f(L.by_third.deep.press, 1)} players to the ball after a turnover in your own third`,
+    out: `No more than ${f(L.split.out, 1)} players out of play per turnover`, never: `Under ${f(L.runback.never, 0)}% of caught players without a recovery run`, shape: `Shape Gap under ${f(L.positioning.mean_gap, 1)}%`}[key];
+  return `${T} (the league average). Pick a single match in the menu at the top to see this number for that match.`;
+}
+function staticTO(ex, sug) {
+  const a = ex, S = ex.sug, [cT, cO] = pair(a.team_name, a.opp_name), lc = lineOf(cT), b = a.balls[0], P = a.frames[0][S.i];
+  const pl = a.players.map((p, i) => { const base = {x: a.frames[0][i][0], y: a.frames[0][i][1], n: p.n}; if (!p.lost) return {...base, c: cO}; if (p.role === 'GK') return {...base, c: cT, gk: true}; if (p.job === 'out') return {...base, c: lc, hollow: true}; return {...base, c: cT, ...(i === S.i ? {ring: '#1c1b19'} : {})}; });
+  if (a.players[S.i].job === 'out') pl[S.i] = {...pl[S.i], ring: '#1c1b19'};
+  let under = '';
+  a.players.forEach((p, i) => { if (!p.lost || p.role === 'GK' || p.job !== 'press') return; const [x, y] = a.frames[0][i]; under += `<line x1="${x}" y1="${-y}" x2="${b[0]}" y2="${-b[1]}" stroke="${lc}" stroke-width=".7" stroke-linecap="round"/>`; });
+  under += `<circle cx="${P[0]}" cy="${-P[1]}" r="3" fill="none" stroke="#1c1b19" stroke-width=".45"/>`;
+  if (sug) {
+    const [tx, ty] = S.to, dx = tx - P[0], dy = ty - P[1], d = Math.hypot(dx, dy) || 1, k = S.type === 'press' ? Math.max(0, d - 1.6) / d : 1;
+    under += `<line x1="${P[0]}" y1="${-P[1]}" x2="${P[0] + dx * k}" y2="${-(P[1] + dy * k)}" stroke="#1c1b19" stroke-width=".6" stroke-dasharray="1.2 .8" marker-end="url(#arr)"/>`;
+    if (S.type !== 'press') under += `<circle cx="${tx}" cy="${-ty}" r="1.7" fill="none" stroke="#1c1b19" stroke-width=".45" stroke-dasharray=".8 .5"/>`;
+  }
+  const xs = [b[0], P[0], S.to[0]], ys = [b[1], P[1], S.to[1]], W = 74, H = 50;
+  const cx = Math.min(55 - W / 2, Math.max(-55 + W / 2, (Math.min(...xs) + Math.max(...xs)) / 2)), cy = Math.min(36.5 - H / 2, Math.max(-36.5 + H / 2, (Math.min(...ys) + Math.max(...ys)) / 2));
+  const defs = '<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c1b19"/></marker></defs>';
+  return pitchSVG({players: pl, ball: b, under: defs + under, vb: [cx - W / 2, -(cy + H / 2), W, H], label: sug ? 'Suggested job change' : 'The moment the ball was lost'}) +
+    `<div class="legend"><span>${dotSVG(cT)}${esc(a.team_name)} (defend the goal on the right)</span><span>${dotSVG(cO)}${esc(a.opp_name)} (attack →)</span><span>${dotSVG(lc, true)}Out of play</span><span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="#1c1b19" stroke-width="1.2"/></svg>Player to change</span>${sug ? '<span><svg width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="22" y2="5" stroke="#1c1b19" stroke-width="1.6" stroke-dasharray="3 2"/></svg>Suggested move</span>' : ''}</div>`;
+}
+function briefClip(el, key, v) {
+  if (key === 'shape') {
+    const ms = v ? v.moments : team.moments;
+    if (!ms || !ms.length) { el.innerHTML = '<p class="muted">No clear example in this selection.</p>'; return; }
+    const m = ms[0], mv = m.move;
+    el.innerHTML = `<p style="margin:0 0 8px">${esc(m.match)}${m.minute >= 0 ? `, ${m.minute}'` : ''}. ${esc(mv.name || 'A defender')} could have moved ${f(mv.metres, 1)} m. The model scores that move as removing ${f(m.cut_pct, 0)}% of the attack's danger.</p><div class="mv"></div>`;
+    momentView(el.querySelector('.mv'), m); return;
+  }
+  const ex = v ? (R.briefs.match[`${team.id}|${v.mid}`] || {})[key] : (R.briefs.team[team.id] || {})[key];
+  if (!ex) { el.innerHTML = '<p class="muted">No clear example in this selection.</p>'; return; }
+  const what = ex.box ? `${esc(ex.opp_name)} reached the box within 10 seconds.` : ex.regained ? 'The ball was won back within 5 seconds.' : 'No box entry followed.';
+  el.innerHTML = `<p style="margin:0 0 8px">${esc(ex.match)}, ${ex.minute}'. ${esc(ex.sug.text)} ${what}</p>
+    <div class="seg" role="group" aria-label="View"><button type="button" data-m="0" aria-pressed="true">What happened</button><button type="button" data-m="1" aria-pressed="false">Suggested</button><button type="button" class="play" data-m="2" aria-pressed="false">Play the next 5 seconds</button></div>
+    <div class="pv" style="margin-top:10px"></div><p class="cap">The suggested view applies the instruction to the real moment. It shows the job change, not a simulation of what would have happened next.</p>`;
+  const pv = el.querySelector('.pv'), btns = [...el.querySelectorAll('.seg button')];
+  const show = m => { btns.forEach(b => b.setAttribute('aria-pressed', +b.dataset.m === m)); if (pv._raf) cancelAnimationFrame(pv._raf); if (m === 2) turnoverPlayer(pv, ex, true); else pv.innerHTML = staticTO(ex, m === 1); };
+  el.querySelector('.seg').onclick = e => { const b = e.target.closest('button[data-m]'); if (b) show(+b.dataset.m); };
+  show(0);
+}
 function renderSummary() {
-  const v = view(), pool = featured(v), lv = levers(v).slice(0, 3);
-  $('pri-sub').textContent = v ? `${team.name} in this match against the league average. One match is indicative only.` : `Ranked from biggest cost to biggest strength against the league average · ${team.n_turnovers} turnovers over ${team.matches.length} matches${team.matches.length < 3 ? ' · fewer than 3 matches, so nothing is marked as proven' : ''}.`;
-  $('priorities').innerHTML = lv.map((x, i) => {
-    const Lv = LEVER[x.key], go = Lv.ex === 'settled' ? 'settled:0' : `turnovers:${exampleFor(Lv.ex, pool)}`;
-    return `<div class="row"><div class="no">${i + 1}</div><div><span class="st ${x.st}">${STL[x.st]}</span><h3>${x.worse || x.st === 'neu' ? Lv.t : Lv.k}</h3>
-     <div class="meta">${Lv.l}: <b style="color:var(--ink)">${f(x.value, Lv.d)}${Lv.u}</b> · league ${f(x.league, Lv.d)}${Lv.u}</div><div class="gain">${gainText(x)}</div></div>
-     <div class="side">${zoneSVG(Lv.z)}${(Lv.ex === 'settled' || pool.length) ? `<button class="btn ghost" type="button" data-go="${go}">${Lv.ex === 'settled' ? 'See moments' : 'Watch example'}</button>` : ''}</div></div>`;
-  }).join('');
-  $('priorities').onclick = e => { const b = e.target.closest('button[data-go]'); if (!b) return; const [tab, idx] = b.dataset.go.split(':'); if (tab === 'turnovers') pendingTO = +idx; if (location.hash === '#' + tab) route(); else location.hash = '#' + tab; };
+  const v = view(), all = levers(v), act = all.filter(x => x.st === 'bad' || x.st === 'warn').slice(0, 3), keep = all.filter(x => x.st === 'good');
+  $('plan-title').textContent = act.length ? `${team.name}: ${act.length === 1 ? 'one thing' : act.length === 2 ? 'two things' : 'three things'} to work on${v ? ' from this match' : ''}` : `${team.name}: nothing clearly worse than the league`;
+  $('pri-sub').textContent = v ? 'From this match against the league average. One match is indicative only.' : `From ${team.n_turnovers} turnovers over ${team.matches.length} matches, against the league average${team.matches.length < 3 ? '. Fewer than 3 matches, so nothing is marked as proven.' : '.'} Biggest cost first.`;
+  $('plan-toc').innerHTML = act.map((x, i) => `<li><button type="button" data-b="${i}">${TITLE[x.key]}</button></li>`).join('');
+  $('plan-toc').onclick = e => { const b = e.target.closest('button[data-b]'); if (b) document.getElementById('brief' + b.dataset.b).scrollIntoView({behavior: 'smooth', block: 'start'}); };
+  $('briefs').innerHTML = act.map((x, i) => `<article class="brief" id="brief${i}"><div class="status ${x.st}">${i + 1} of ${act.length} · ${x.st === 'bad' ? 'Priority' : 'Watch'}</div><h2>${TITLE[x.key]}</h2>
+    <div class="step"><div class="k">1</div><div><h4>What to do</h4><p>${DO[x.key]}</p></div></div>
+    <div class="step"><div class="k">2</div><div><h4>Why</h4><p>${gainText(x)}</p></div></div>
+    <div class="step"><div class="k">3</div><div><h4>What we saw</h4><p>${sawText(x, v)}</p>${MEAS_OF[x.key] != null ? `<div style="max-width:620px;margin-top:6px">${strip(MEAS[MEAS_OF[x.key]], x.value, !!v)}</div>` : ''}</div></div>
+    <div class="step"><div class="k">4</div><div><h4>Evidence</h4><p>${evidenceText(x.key)}</p></div></div>
+    <div class="step"><div class="k">5</div><div><h4>See it in your own ${v ? 'match' : 'matches'}</h4><div class="clipwrap" id="clip${i}"></div></div></div>
+    <div class="step"><div class="k">6</div><div><h4>Check it next match</h4><p>${checkText(x.key)}</p></div></div></article>`).join('');
+  act.forEach((x, i) => briefClip($('clip' + i), x.key, v));
+  if (!act.length) { const reg = v ? v.regain_rate : team.regain_rate, box = v ? v.box_rate : team.box_rate;
+    $('briefs').innerHTML = `<div class="card"><p>None of the five instructions is clearly off for ${esc(team.name)}${v ? ' in this match' : ''}. Outcomes after a turnover: ball won back within 5 s <b>${f(reg, 1)}%</b> (league ${f(L.regain_rate, 1)}%), opponent box entry within 10 s <b>${f(box, 1)}%</b> (league ${f(L.box_rate, 1)}%).</p><p class="muted small">If an outcome is worse than the league but no instruction is, the cause sits outside what this report measures, for example where and how the ball is lost.</p></div>`; }
+  $('keep-card').style.display = keep.length ? '' : 'none';
+  $('keep').innerHTML = keep.map(x => `<li><b>${LEVER[x.key].k}.</b> ${sawText(x, v)}</li>`).join('');
   $('lp-sub').textContent = v ? 'This match (diamond) against all 13 team averages (dots, in club colours). Dashed line: league average.' : 'Each dot is one team\'s average, in its club colour. Dashed line: league average.';
   $('strips').innerHTML = MEAS.map(M => strip(M, v ? M.m(v) : M.t(team), !!v)).join('');
 }
@@ -459,16 +548,17 @@ function renderTurnovers() {
 function momentView(el, m) {
   const mv = m.move, isM = p => p.x === mv.from[0] && p.y === mv.from[1];
   const W = 60, H = 40, cx = Math.min(55 - W / 2, Math.max(-55 + W / 2, (m.ball[0] + mv.from[0]) / 2 + 6)), cy = Math.min(36.5 - H / 2, Math.max(-36.5 + H / 2, (m.ball[1] + mv.from[1]) / 2));
+  const uid = 'mv' + Math.random().toString(36).slice(2, 8);
   const om = BM[`${team.id}|${m.mid}`], [cT, cO] = pair(team.name, om ? om.opp_name : ''), lc = lineOf(cT);
-  const pl = [...m.players.filter(p => p.att).map(p => ({...p, r: 1.6, c: cO})), ...m.players.filter(p => !p.att).map(p => ({...p, r: 1.6, c: cT, ...(isM(p) ? {id: 'mover', ring: '#1c1b19'} : {})}))];
+  const pl = [...m.players.filter(p => p.att).map(p => ({...p, r: 1.6, c: cO})), ...m.players.filter(p => !p.att).map(p => ({...p, r: 1.6, c: cT, ...(isM(p) ? {id: uid, ring: '#1c1b19'} : {})}))];
   const under = `<circle cx="${mv.to[0]}" cy="${-mv.to[1]}" r="1.9" fill="none" stroke="${lc}" stroke-width=".45" stroke-dasharray=".8 .5"/><line x1="${mv.from[0]}" y1="${-mv.from[1]}" x2="${mv.to[0]}" y2="${-mv.to[1]}" stroke="${lc}" stroke-width=".6" stroke-dasharray="1 .6"/>`;
   const who = mv.name ? `${esc(mv.name)}${mv.n != null ? ` (#${esc(mv.n)})` : ''}` : 'Nearest defender';
   el.innerHTML = `<figure>${pitchSVG({players: pl, ball: m.ball, under, vb: [cx - W / 2, -(cy + H / 2), W, H], label: 'Settled defence moment'})}
-   <div class="ctrl"><button class="btn" id="mtog" type="button">Show suggested position</button></div>
+   <div class="ctrl"><button class="btn mtog" type="button">Show suggested position</button></div>
    <div class="legend"><span>${dotSVG(cT)}${esc(team.name)} (defending)</span><span>${dotSVG(cO)}${esc(om ? om.opp_name : 'Opponent')} (attack →)</span><span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5.3" fill="none" stroke="${lc}" stroke-width="1.4" stroke-dasharray="2 1.5"/></svg>Suggested position</span></div></figure>
    <table style="margin-top:12px"><tbody><tr><td>Player</td><td>${who}, ${esc(mv.role)}</td></tr><tr><td>Suggested move</td><td>${f(mv.metres, 1)} m to the marked position</td></tr><tr><td>Attack danger, actual</td><td class="n">${f(100 * m.danger_before, 1)} xG per 100</td></tr><tr><td>Attack danger, suggested</td><td class="n">${f(100 * m.danger_after, 1)} xG per 100 <b class="good">(−${f(m.cut_pct, 0)}%)</b></td></tr></tbody></table>`;
-  const node = document.getElementById('mover'); let moved = false;
-  $('mtog').onclick = () => { moved = !moved; const [x, y] = moved ? mv.to : mv.from; node.style.transition = 'transform .8s ease'; node.setAttribute('transform', `translate(${x},${-y})`); $('mtog').textContent = moved ? 'Show actual position' : 'Show suggested position'; };
+  const node = document.getElementById(uid), tog = el.querySelector('.mtog'); let moved = false;
+  tog.onclick = () => { moved = !moved; const [x, y] = moved ? mv.to : mv.from; node.style.transition = 'transform .8s ease'; node.setAttribute('transform', `translate(${x},${-y})`); tog.textContent = moved ? 'Show actual position' : 'Show suggested position'; };
 }
 function renderSettled() {
   const v = view(), gap = v ? v.shape_gap : team.positioning.gap;
