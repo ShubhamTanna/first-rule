@@ -73,3 +73,34 @@ def plot_turnover(res: dict, figsize=(12, 4.8)):
              fontsize=8, color="#6f6b63")
     fig.tight_layout(rect=(0, 0.09, 1, 0.95))
     return fig
+
+
+def plot_moment(res: dict, figsize=(12, 4.8)):
+    """Two pitches for a settled-defence moment: actual shape, and the best single realistic move."""
+    fig, axes = plt.subplots(1, 2, figsize=figsize)
+    bx, by = res["ball"]
+    for ax, ideal, title in [(axes[0], False, "What happened"), (axes[1], True, f"Ideal: {res['mover']['name']} moves {res['mover']['metres']:.1f} m")]:
+        draw_pitch(ax)
+        for p in res["players"]:
+            x, y = p["x"], p["y"]
+            if p["attacking"]:
+                ax.add_patch(Circle((x, y), 1.5, color=WON, zorder=4)); continue
+            if p["role"] == "GK":
+                ax.add_patch(Rectangle((x - 1.4, y - 1.4), 2.8, 2.8, color=LOST, zorder=4)); continue
+            if ideal and p.get("move_to"):
+                ax.add_patch(Circle((x, y), 1.4, fill=False, ec=LOST, lw=1, ls=(0, (2, 2)), zorder=3))
+                tx, ty = p["move_to"]
+                ax.add_patch(FancyArrowPatch((x, y), (tx, ty), arrowstyle="-|>", mutation_scale=10, color=INK, lw=1.2, zorder=5))
+                x, y = tx, ty
+            ax.add_patch(Circle((x, y), 1.5, color=LOST, ec=INK if (ideal and p.get("move_to")) else LOST, lw=1.4, zorder=4))
+            if p.get("number") is not None:
+                ax.text(x, y, str(p["number"]), ha="center", va="center", fontsize=6.5, color="white", zorder=6, weight="bold")
+        ax.add_patch(Circle((bx, by), 0.8, color="white", ec=INK, lw=1, zorder=7))
+        ax.set_title(title, fontsize=10, loc="left", color=INK)
+    fig.suptitle(f"{res['defending']} defending in a {res['block']} v {res['attacking']}, {res['time']} (attacking →)", x=0.01, ha="left", fontsize=12, color=INK)
+    fig.text(0.01, 0.06, f"Orange: {res['defending']} (defending). Blue: {res['attacking']}. The tool tries 16 realistic moves "
+                         "(1.75 m or 3.5 m, 8 directions) for each of the 5 defenders nearest the ball and keeps the best one.", fontsize=8, color="#6f6b63")
+    fig.text(0.01, 0.015, f"The move cuts the attack's danger by {res['danger_cut_pct']:.0f}% (pass-option model built from the 20 competition matches). "
+                          f"Shape Gap {res['shape_gap_pct']:.1f}%: the part of that cut beyond what a tiny 0.3-0.6 m move achieves.", fontsize=8.5, color="#6f6b63")
+    fig.tight_layout(rect=(0, 0.09, 1, 0.95))
+    return fig

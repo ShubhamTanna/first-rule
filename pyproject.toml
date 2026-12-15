@@ -13,7 +13,7 @@ requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.26",
     "pandas>=2.1",
-    "scikit-learn>=1.4",
+    "scikit-learn>=1.9,<1.10",  # the shipped Shape Gap model is a scikit-learn 1.9 pickle
     "scipy>=1.11",
     "statsmodels>=0.14",
     "matplotlib>=3.8",
@@ -28,7 +28,7 @@ dev = ["pytest>=8"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-firstrule = ["report/*.html", "values.json"]
+firstrule = ["report/*.html", "values.json", "shape_model.pkl"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

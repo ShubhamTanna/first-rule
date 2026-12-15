@@ -183,3 +183,13 @@ measure, own press distance, any SkillCorner league); automatic checks pinning e
 - Rules read 2026-12-16 (pysport.org): repo holds everything except the data, works out of the box, LICENSE.md;
   README <= 1,000 words and <= 2 figures/tables; video <= 3 min voiced by the entrant; only the provided data. Hosted demos
   are not mentioned: asked on Discord. Default delivery: pip install + a notebook that streams the data at run time.
+
+## Mode 2 engine in the package (2026-12-16)
+- src/firstrule/shape.py: pass-option features, xT grid, ball-holder threat, danger, the 16-move single-defender optimiser,
+  settled_moments(match) and analyse_moment(match, "mm:ss"). Shape Gap = 100 x (placebo best - real best) / danger.
+- scripts/fit_shape_model.py rebuilds every training table from raw data (shots + cross-fitted xG, xT actions, threat frames,
+  pass menus) and fits one model on all 20 matches -> src/firstrule/shape_model.pkl (1.1 MB; scikit-learn 1.9 pinned).
+- Checks: package tables identical to the exploration tables (16,055 passes, 526 shots, 25,647 actions, 62,651 frames);
+  package danger with the exploration models identical to the stored values (max difference 0). Shipped model vs the
+  out-of-match models used for validation: danger correlation 0.97, Shape Gap correlation 0.90, same defender 68%, same
+  exact move 61%. The ideal move is not unique: several moves can be about as good.
