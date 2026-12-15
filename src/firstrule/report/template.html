@@ -233,44 +233,42 @@ const LEG_TO = (cT, cO, lc, lost, won) => `<div class="legend"><span>${dotSVG(cT
  <span><svg width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="${lc}" stroke-width="1.6" stroke-dasharray="3 2"/></svg>Protecting: line to own goal</span>
  <span>${dotSVG(lc, true)}Out of play</span><span><svg width="14" height="14" aria-hidden="true"><rect x="1.5" y="1.5" width="11" height="11" fill="${cT}"/></svg>Goalkeeper</span></div>`;
 
-// ---------------- animated turnover
-let animTimer = null;
+// ---------------- animated turnover (each player is scoped to its own element, so two can exist at once)
 function turnoverPlayer(el, a) {
-  if (animTimer) { cancelAnimationFrame(animTimer); animTimer = null; }
+  if (el._raf) cancelAnimationFrame(el._raf);
   const [cT, cO] = pair(a.team_name, a.opp_name), lc = lineOf(cT);
   const pl = a.players.map((p, i) => {
-    const base = {id: `ap${i}`, x: a.frames[0][i][0] ?? 0, y: a.frames[0][i][1] ?? 0, n: p.n};
+    const base = {id: null, x: a.frames[0][i][0], y: a.frames[0][i][1], n: p.n};
     if (!p.lost) return {...base, c: cO};
     if (p.role === 'GK') return {...base, c: cT, gk: true};
     if (p.job === 'out') return {...base, c: lc, hollow: true};
     return {...base, c: cT};
   });
-  const lines = a.players.map((p, i) => p.lost && p.role !== 'GK' && (p.job === 'press' || p.job === 'protect') ? `<line id="al${i}" stroke="${lc}" stroke-width="${p.job === 'press' ? .75 : .45}" ${p.job === 'protect' ? 'stroke-dasharray="1.1 .8"' : ''} stroke-linecap="round"/>` : '').join('');
-  el.innerHTML = `<figure>${pitchSVG({players: pl, ball: a.balls[0] || [0, 0], ballId: 'aball', under: lines, label: 'Turnover animation'})}
-    <div class="ctrl"><button class="btn" id="aplay" type="button">Pause</button><input id="ascrub" type="range" min="0" max="5" step="0.05" value="0" aria-label="Time after the turnover"><span class="small" id="atime" style="width:5.5em">0.0 s</span></div>
-    ${LEG_TO(cT, cO, lc, a.team_name, a.opp_name)}</figure>`;
-  const nodes = pl.map(p => document.getElementById(p.id)), ball = document.getElementById('aball'), ln = a.players.map((_, i) => document.getElementById(`al${i}`));
+  const own = a.players.map((p, i) => p.lost && p.role !== 'GK' ? i : -1).filter(i => i >= 0);
+  const trails = own.map(i => `<polyline class="tr" data-i="${i}" fill="none" stroke="${lc}" stroke-width="${a.players[i].job === 'out' ? .55 : .35}" stroke-opacity="${a.players[i].job === 'out' ? .9 : .45}" ${a.players[i].job === 'out' ? 'stroke-dasharray="1 .6"' : ''} stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+  const jobs = own.filter(i => a.players[i].job !== 'out').map(i => { const p = a.players[i], [x, y] = a.frames[0][i], b = a.balls[0] || [x, y];
+    if (p.job === 'press') return `<line x1="${x}" y1="${-y}" x2="${b[0]}" y2="${-b[1]}" stroke="${lc}" stroke-width=".8" stroke-linecap="round"/>`;
+    const dx = 52.5 - x, dy = -y, d = Math.hypot(dx, dy) || 1; return `<line x1="${x}" y1="${-y}" x2="${x + dx / d * 6}" y2="${-(y + dy / d * 6)}" stroke="${lc}" stroke-width=".5" stroke-dasharray="1.1 .8" stroke-linecap="round"/>`; }).join('');
+  el.innerHTML = `<figure>${pitchSVG({players: pl, ball: a.balls[0] || [0, 0], under: `${trails}<g class="jobs">${jobs}</g>`, label: 'Turnover animation'})}
+    <div class="ctrl"><button class="btn aplay" type="button">Pause</button><input class="ascrub" type="range" min="0" max="5" step="0.05" value="0" aria-label="Time after the turnover"><span class="small atime" style="width:5.5em">0.0 s</span></div>
+    ${LEG_TO(cT, cO, lc, a.team_name, a.opp_name)}<div class="cap">Lines show each player's job at the moment the ball was lost and fade after 1 second. Trails show where ${esc(a.team_name)} players ran next; dashed trails are the players who were out of play.</div></figure>`;
+  const svg = el.querySelector('svg'), nodes = [...svg.querySelectorAll(':scope > g:not(.jobs)')], ball = svg.querySelector(':scope > circle:last-of-type');
+  const trs = [...svg.querySelectorAll('.tr')], jobG = svg.querySelector('.jobs'), btn = el.querySelector('.aplay'), scrub = el.querySelector('.ascrub'), tl = el.querySelector('.atime');
+  const pos = (j, t) => { const k = Math.min(9.999, t * 2), i = Math.floor(k), w = k - i, p0 = a.frames[i][j], p1 = a.frames[i + 1][j]; return [p0[0] + (p1[0] - p0[0]) * w, p0[1] + (p1[1] - p0[1]) * w]; };
   const at = t => {
     const k = Math.min(9.999, t * 2), i = Math.floor(k), w = k - i, b0 = a.balls[i], b1 = a.balls[i + 1];
-    let bx = null, by = null;
-    if (b0 && b1) { bx = b0[0] + (b1[0] - b0[0]) * w; by = b0[1] + (b1[1] - b0[1]) * w; ball.setAttribute('cx', bx); ball.setAttribute('cy', -by); }
-    a.players.forEach((p, j) => {
-      const p0 = a.frames[i][j], p1 = a.frames[i + 1][j]; if (p0[0] == null || p1[0] == null) return;
-      const x = p0[0] + (p1[0] - p0[0]) * w, y = p0[1] + (p1[1] - p0[1]) * w;
-      nodes[j].setAttribute('transform', `translate(${x},${-y})`);
-      const Ln = ln[j]; if (!Ln) return;
-      let x2, y2;
-      if (p.job === 'press' && bx != null) { x2 = bx; y2 = by; } else { const dx = 52.5 - x, dy = -y, d = Math.hypot(dx, dy) || 1; x2 = x + dx / d * 5; y2 = y + dy / d * 5; }
-      Ln.setAttribute('x1', x); Ln.setAttribute('y1', -y); Ln.setAttribute('x2', x2); Ln.setAttribute('y2', -y2);
-    });
-    $('atime').textContent = `${t.toFixed(1)} s`; $('ascrub').value = t;
+    if (b0 && b1) { ball.setAttribute('cx', b0[0] + (b1[0] - b0[0]) * w); ball.setAttribute('cy', -(b0[1] + (b1[1] - b0[1]) * w)); }
+    a.players.forEach((_, j) => { const [x, y] = pos(j, t); nodes[j].setAttribute('transform', `translate(${x},${-y})`); });
+    trs.forEach(tr => { const j = +tr.dataset.i, pts = []; for (let q = 0; q <= Math.floor(t * 2); q++) pts.push(a.frames[q][j]); const [x, y] = pos(j, t); pts.push([x, y]); tr.setAttribute('points', pts.map(p => `${p[0]},${-p[1]}`).join(' ')); });
+    jobG.setAttribute('opacity', Math.max(0, Math.min(1, (1.5 - t) / .5)));
+    tl.textContent = `${t.toFixed(1)} s`; scrub.value = t;
   };
-  let t = 0, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches, last = null;
-  const btn = $('aplay'); btn.textContent = playing ? 'Pause' : 'Play';
-  const loop = ts => { if (!playing) return; if (last != null) t += (ts - last) / 1000 * 0.8; last = ts; if (t > 5.6) t = 0; at(Math.min(t, 5)); animTimer = requestAnimationFrame(loop); };
-  btn.onclick = () => { playing = !playing; btn.textContent = playing ? 'Pause' : 'Play'; last = null; if (playing) animTimer = requestAnimationFrame(loop); };
-  $('ascrub').oninput = e => { playing = false; btn.textContent = 'Play'; t = +e.target.value; at(t); };
-  at(0); if (playing) animTimer = requestAnimationFrame(loop);
+  let t = 0, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches, last = null, hold = 0;
+  const loop = ts => { if (!playing) return; if (last != null) { const dt = (ts - last) / 1000; if (t >= 5) { hold += dt; if (hold > 1.2) { t = 0; hold = 0; } } else t = Math.min(5, t + dt * .8); } last = ts; at(t); el._raf = requestAnimationFrame(loop); };
+  const setPlay = on => { playing = on; btn.textContent = on ? 'Pause' : 'Play'; last = null; if (on) el._raf = requestAnimationFrame(loop); else if (el._raf) cancelAnimationFrame(el._raf); };
+  btn.onclick = () => { if (!playing && t >= 5) t = 0; setPlay(!playing); };
+  scrub.oninput = e => { setPlay(false); t = +e.target.value; at(t); };
+  at(0); setPlay(playing);
 }
 const toLabel = a => `${a.minute}' · ${AREA[a.third]} · ${a.split.press} pressing, ${a.split.prot} protecting, ${a.split.out} out of play`;
 function toText(a) {
