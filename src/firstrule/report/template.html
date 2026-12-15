@@ -6,43 +6,43 @@
 <title>First Rule team report</title>
 <meta name="claude:search" content="A football analytics report on defending after losing the ball, for one team or one match: role values by pitch area and score, animated turnovers, suggested defender positions, player recovery tables, an opponent view and a league table. Built on SkillCorner tracking data with a method called Transition Role Value.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#fbfaf7;--ink:#1c1b19;--muted:#6f6b63;--line:#e6e2d9;--line2:#cfc9bd;--bad:#b42318;--good:#1f7a4a;--warn:#a15c07;--pitch:#f1efe9;--pline:#c4bdae;--team:#f26b1d;--teamInk:#c2410c;--teamOn:#fff;--opp:#4b2e83}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.cond{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-height:1.15}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cond{font-family:"IBM Plex Sans",system-ui,sans-serif;margin:0;line-height:1.15}
 h1{font-size:clamp(30px,3.6vw,42px);font-weight:700}h2{font-size:23px;font-weight:600}h3{font-size:17px;font-weight:600}
 p{margin:.35em 0;max-width:75ch}.muted{color:var(--muted)}.small{font-size:13px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw)}
-.eyebrow{font:600 12px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.eyebrow{font:600 12px/1.2 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .stripe{height:6px;display:flex}.stripe i{flex:1}
 .top{background:#fff;border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 24px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
-.brand{font:700 16px "Barlow Condensed";letter-spacing:.06em;text-transform:uppercase}.brand span{display:block;font:400 13px Barlow;letter-spacing:0;text-transform:none;color:var(--muted)}
-.filters{display:flex;gap:12px;flex-wrap:wrap}.filters label{display:block;font:600 11px "Barlow Condensed";letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.brand{font:700 16px "IBM Plex Sans";letter-spacing:.06em;text-transform:uppercase}.brand span{display:block;font:400 13px "IBM Plex Sans";letter-spacing:0;text-transform:none;color:var(--muted)}
+.filters{display:flex;gap:12px;flex-wrap:wrap}.filters label{display:block;font:600 11px "IBM Plex Sans";letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
 select,button{font:inherit;font-size:15px}
 select{background:#fff;color:var(--ink);border:1px solid var(--line2);border-radius:3px;padding:8px 10px;min-height:40px;min-width:230px}
 .scope{padding:22px 0 6px;display:flex;gap:16px;align-items:center}.scope .kitsq{width:14px;align-self:stretch;border-radius:2px;background:var(--team)}
 .scope .meta{color:var(--muted);font-size:14px;margin-top:4px}
 nav.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line2);margin-top:12px}
-nav.tabs a{flex:none;text-decoration:none;color:var(--muted);padding:10px 12px;font:600 14px "Barlow Condensed";letter-spacing:.08em;text-transform:uppercase;border-bottom:3px solid transparent;min-height:44px}
+nav.tabs a{flex:none;text-decoration:none;color:var(--muted);padding:10px 12px;font:600 14px "IBM Plex Sans";letter-spacing:.08em;text-transform:uppercase;border-bottom:3px solid transparent;min-height:44px}
 nav.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--team)}
 :focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 main{padding:4px 0 56px}main section{display:none}main section.on{display:block}
 .card{border-top:2px solid var(--ink);padding:14px 0 6px;margin-top:30px}
 .card>h2{margin-bottom:2px}.sub{color:var(--muted);font-size:14px;margin-bottom:14px;max-width:90ch}
 .kpis{display:flex;flex-wrap:wrap;gap:18px 40px;margin-top:22px}
-.kpi{border-left:3px solid var(--team);padding:0 0 0 12px}.kpi .l{font-size:13px;color:var(--muted)}.kpi .v{font:700 32px/1.1 "Barlow Condensed"}.kpi .c{font-size:13px;color:var(--muted)}
+.kpi{border-left:3px solid var(--team);padding:0 0 0 12px}.kpi .l{font-size:13px;color:var(--muted)}.kpi .v{font:700 32px/1.1 "IBM Plex Sans"}.kpi .c{font-size:13px;color:var(--muted)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:24px 36px;align-items:start}
-.tag{display:inline-block;font:600 11px/1.6 "Barlow Condensed";letter-spacing:.08em;text-transform:uppercase;padding:0 7px;border-radius:2px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
+.tag{display:inline-block;font:600 11px/1.6 "IBM Plex Sans";letter-spacing:.08em;text-transform:uppercase;padding:0 7px;border-radius:2px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
 .tag.p{background:var(--ink);color:#fff;border-color:var(--ink)}
-.st{display:inline-block;font:600 12px/1.7 "Barlow Condensed";letter-spacing:.1em;text-transform:uppercase;padding:0 8px;border-radius:2px;white-space:nowrap}
+.st{display:inline-block;font:600 12px/1.7 "IBM Plex Sans";letter-spacing:.1em;text-transform:uppercase;padding:0 8px;border-radius:2px;white-space:nowrap}
 .st.bad{background:#fbe4e1;color:var(--bad)}.st.warn{background:#fbefd9;color:var(--warn)}.st.good{background:#dff1e6;color:var(--good)}.st.neu{background:#eeece7;color:var(--muted)}
 .bad{color:var(--bad);font-weight:600}.good{color:var(--good);font-weight:600}.neu{color:var(--muted)}
 table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;background:#fff;border:1px solid var(--line)}
-th{font:600 12px/1.3 "Barlow Condensed";letter-spacing:.08em;text-transform:uppercase;color:var(--ink);text-align:left;padding:9px 10px;background:#f3f1ec;border-bottom:2px solid var(--ink);border-right:1px solid var(--line);vertical-align:bottom}
+th{font:600 12px/1.3 "IBM Plex Sans";letter-spacing:.08em;text-transform:uppercase;color:var(--ink);text-align:left;padding:9px 10px;background:#f3f1ec;border-bottom:2px solid var(--ink);border-right:1px solid var(--line);vertical-align:bottom}
 td{padding:8px 10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:top}
 th:last-child,td:last-child{border-right:0}
 tbody tr:nth-child(even){background:#faf9f6}tbody tr:hover{background:#f2efe8}
@@ -53,7 +53,7 @@ figure{margin:0}svg.pitch{width:100%;height:auto;display:block}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin-top:10px;align-items:center}.legend span{display:inline-flex;align-items:center;gap:6px}.legend svg{flex:none}
 .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
 .ctrl{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
-.btn{background:var(--ink);color:#fff;border:0;border-radius:3px;padding:8px 14px;min-height:40px;cursor:pointer;font:600 14px "Barlow Condensed";letter-spacing:.08em;text-transform:uppercase}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:3px;padding:8px 14px;min-height:40px;cursor:pointer;font:600 14px "IBM Plex Sans";letter-spacing:.08em;text-transform:uppercase}
 .btn.ghost{background:none;color:var(--ink);border:1px solid var(--ink)}
 input[type=range]{flex:1;min-width:140px;accent-color:var(--ink)}
 .list{display:flex;flex-direction:column;border-top:1px solid var(--line)}
@@ -62,46 +62,63 @@ input[type=range]{flex:1;min-width:140px;accent-color:var(--ink)}
 .bars .r{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.4em;gap:10px;align-items:center;margin:7px 0;font-size:14px}
 .bars .t{height:14px;background:#ebe8e1;position:relative}.bars .f{height:100%;background:var(--team)}.bars .f.bad{background:var(--bad)}
 .bars .lg{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
-.stack{display:flex;height:24px;overflow:hidden;font:600 13px "Barlow Condensed"}
+.stack{display:flex;height:24px;overflow:hidden;font:600 13px "IBM Plex Sans"}
 .stack span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
 .s-press{background:var(--team);color:var(--teamOn)}.s-prot{background:color-mix(in srgb,var(--team) 28%,#fff);color:var(--ink)}
 .s-out{background:repeating-linear-gradient(135deg,#fff 0 4px,color-mix(in srgb,var(--team) 35%,#fff) 4px 6px);color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--team) 50%,#fff)}
 .heat{display:grid;grid-template-columns:7em repeat(3,minmax(0,1fr));gap:3px;font-size:13px}
-.heat .h{color:var(--muted);font:600 12px "Barlow Condensed";letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:end;padding:4px}
+.heat .h{color:var(--muted);font:600 12px "IBM Plex Sans";letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:end;padding:4px}
 .heat button{border:2px solid transparent;border-radius:2px;padding:10px;text-align:left;cursor:pointer;color:var(--ink);min-height:76px;font:inherit;font-size:13px}
 .heat button[aria-pressed=true]{border-color:var(--ink)}.heat .press{background:#d6ecdd}.heat .protect{background:#f6d7d2}.heat .hold{background:#ebe8e1}
-.heat b{display:block;font:600 15px "Barlow Condensed";margin-bottom:2px}
+.heat b{display:block;font:600 15px "IBM Plex Sans";margin-bottom:2px}
 .note{font-size:13px;color:var(--muted)}
 .method ol{padding-left:20px}.method li{margin:6px 0}
 pre{background:#f3f1ec;border:1px solid var(--line);padding:14px;overflow-x:auto;font:13px/1.5 ui-monospace,Menlo,monospace}
 .cellbar{display:inline-block;position:relative;width:64px;height:8px;background:#ebe8e1;margin-left:8px;vertical-align:1px}.cellbar i{position:absolute;left:0;top:0;bottom:0;background:var(--team)}.cellbar i.bad{background:var(--bad)}.cellbar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
 .pri{border-top:1px solid var(--line)}
 .pri .row{display:grid;grid-template-columns:44px minmax(0,1fr) 150px;gap:6px 20px;padding:16px 0;border-bottom:1px solid var(--line);align-items:start}
-.pri .no{font:700 40px/0.9 "Barlow Condensed";color:var(--teamInk)}
-.pri h3{font-size:20px;margin:2px 0 4px}.pri .meta{font-size:14px;color:var(--muted)}.pri .gain{font-size:15px;margin-top:6px}.pri .gain b{font:700 18px "Barlow Condensed"}
+.pri .no{font:700 40px/0.9 "IBM Plex Sans";color:var(--teamInk)}
+.pri h3{font-size:20px;margin:2px 0 4px}.pri .meta{font-size:14px;color:var(--muted)}.pri .gain{font-size:15px;margin-top:6px}.pri .gain b{font:700 18px "IBM Plex Sans"}
 .pri .side{display:flex;flex-direction:column;gap:8px;align-items:stretch}
 @media (max-width:640px){.pri .row{grid-template-columns:36px minmax(0,1fr)}.pri .side{grid-column:2;flex-direction:row;align-items:center}.pri .side svg{width:120px;flex:none}.pri .side .btn{flex:1}}
-details.card summary{cursor:pointer;font:600 18px "Barlow Condensed";list-style:none}details.card summary::before{content:"+ ";color:var(--muted)}details[open].card summary::before{content:"– "}
+details.card summary{cursor:pointer;font:600 18px "IBM Plex Sans";list-style:none}details.card summary::before{content:"+ ";color:var(--muted)}details[open].card summary::before{content:"– "}
 .strips{display:flex;flex-direction:column;gap:6px}
 .toc{margin:6px 0 0;padding-left:22px}.toc li{margin:6px 0;font-size:16px}.toc button{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
-.brief{border-top:2px solid var(--ink);margin-top:34px;padding-top:14px}.brief h2{font-size:27px;max-width:40ch}.brief .status{font:600 12px "Barlow Condensed";letter-spacing:.12em;text-transform:uppercase}
+.brief{border-top:2px solid var(--ink);margin-top:34px;padding-top:14px}.brief h2{font-size:27px;max-width:40ch}.brief .status{font:600 12px "IBM Plex Sans";letter-spacing:.12em;text-transform:uppercase}
 .status.bad{color:var(--bad)}.status.warn{color:var(--warn)}
 .step{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 12px;padding:13px 0;border-top:1px solid var(--line)}.step:first-of-type{margin-top:12px}
-.step .k{font:700 18px/1.2 "Barlow Condensed";color:var(--muted)}.step h4{margin:0 0 3px;font:600 15px Barlow}.step p{margin:0;max-width:78ch;color:#3a3732}
-.seg{display:flex;gap:0;margin:10px 0 0;flex-wrap:wrap}.seg button{background:#fff;border:1px solid var(--ink);color:var(--ink);padding:7px 12px;min-height:38px;cursor:pointer;font:600 13px "Barlow Condensed";letter-spacing:.08em;text-transform:uppercase;margin-right:-1px}
+.step .k{font:700 18px/1.2 "IBM Plex Sans";color:var(--muted)}.step h4{margin:0 0 3px;font:600 15px "IBM Plex Sans"}.step p{margin:0;max-width:78ch;color:#3a3732}
+.seg{display:flex;gap:0;margin:10px 0 0;flex-wrap:wrap}.seg button{background:#fff;border:1px solid var(--ink);color:var(--ink);padding:7px 12px;min-height:38px;cursor:pointer;font:600 13px "IBM Plex Sans";letter-spacing:.08em;text-transform:uppercase;margin-right:-1px}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}.seg .play{margin-left:12px;border-color:var(--line2)}
 .clipwrap{max-width:620px}.keep{margin:8px 0 0;padding-left:18px}.keep li{margin:6px 0}
 
-details.more{margin-top:34px;border-top:2px solid var(--ink);padding-top:12px}details.more>summary{cursor:pointer;font:600 18px "Barlow Condensed";list-style:none;min-height:32px}
+details.more{margin-top:34px;border-top:2px solid var(--ink);padding-top:12px}details.more>summary{cursor:pointer;font:600 18px "IBM Plex Sans";list-style:none;min-height:32px}
 details.more>summary::before{content:"+ ";color:var(--muted)}details[open].more>summary::before{content:"– "}details.more .card{border-top:1px solid var(--line2);margin-top:18px}
 .foot{display:flex;gap:10px 24px;flex-wrap:wrap;border-top:1px solid var(--line2);padding-top:16px;padding-bottom:32px;font-size:14px;color:var(--muted)}.foot a{color:var(--ink)}
+
+h1{font-size:26px!important;font-weight:600!important}h2{font-size:19px!important;font-weight:600!important}h3{font-size:16px!important}
+.eyebrow{font:400 13px/1.3 "IBM Plex Sans",system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+.brand{font:600 15px "IBM Plex Sans",system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+.filters label,nav.tabs a,th,.tag,.st,.status,.btn,.seg button,.heat .h{letter-spacing:0!important;text-transform:none!important}
+.filters label{font:500 12px "IBM Plex Sans",sans-serif!important}
+nav.tabs a{font:500 15px "IBM Plex Sans",sans-serif!important;padding:10px 14px!important;border-bottom-width:2px!important}
+th{font:600 13px/1.3 "IBM Plex Sans",sans-serif!important;border-bottom:1px solid var(--line2)!important;background:#f5f3ee!important}
+.btn,.seg button{font:500 14px "IBM Plex Sans",sans-serif!important}
+.card,.brief,details.more{border-top:1px solid var(--line2)!important;margin-top:26px!important}
+.brief h2{font-size:20px!important}.status{font:500 13px "IBM Plex Sans",sans-serif!important}
+.step{padding:11px 0!important}.step .k{font:500 14px "IBM Plex Sans",sans-serif!important}.step h4{font:600 14px "IBM Plex Sans",sans-serif!important}
+.kpi .v{font:600 24px "IBM Plex Sans",sans-serif!important}
+details.more>summary,details.card summary{font:500 15px "IBM Plex Sans",sans-serif!important}
+.heat b{font:600 14px "IBM Plex Sans",sans-serif!important}.stack{font:500 12px "IBM Plex Sans",sans-serif!important}
+.scope{padding:18px 0 4px!important}.scope .kitsq{width:10px!important}
+.facts{max-width:720px;margin-top:12px}.facts td:first-child{color:var(--muted);width:46%}
+.about p{max-width:80ch}.headline{margin-top:12px}.headline p{margin:6px 0}
 </style>
 </head>
 <body>
 
-<div class="stripe" aria-hidden="true"><i id="st1"></i><i id="st2"></i></div>
 <div class="top"><div class="wrap">
- <div class="brand">The First Rule of Losing the Ball<span>Defending after a turnover · A-League 2024/25 · SkillCorner tracking data</span></div>
+ <div class="brand">Defending after losing the ball: team reports<span>A-League 2024/25 · SkillCorner open tracking data · project: The First Rule of Losing the Ball</span></div>
  <div class="filters"><div><label for="team">Team</label><select id="team"></select></div><div><label for="match">Match</label><select id="match"></select></div></div>
 </div></div>
 <div class="wrap">
@@ -112,9 +129,10 @@ details.more>summary::before{content:"+ ";color:var(--muted)}details[open].more>
 <main><div class="wrap">
 
 <section id="summary">
- <div class="card"><div class="eyebrow">Coaching plan</div><h2 id="plan-title"></h2><div class="sub" id="pri-sub"></div><ol class="toc" id="plan-toc"></ol></div>
+ <div class="card about"><h2>About this report</h2><p id="about-text"></p><table class="facts"><tbody id="facts"></tbody></table><div class="headline" id="headline"></div></div>
+ <div class="card"><h2 id="plan-title"></h2><div class="sub" id="pri-sub"></div><ol class="toc" id="plan-toc"></ol></div>
  <div id="briefs"></div>
- <div class="card" id="keep-card"><div class="eyebrow">What's working</div><h2>Keep doing</h2><ul class="keep" id="keep"></ul></div>
+ <div class="card" id="keep-card"><h2>Strengths</h2><ul class="keep" id="keep"></ul></div>
  <details class="more"><summary>League position on all six measures</summary><div class="sub" id="lp-sub" style="margin-top:10px"></div><div class="strips" id="strips" style="max-width:720px"></div></details>
  <details class="more"><summary>How the numbers are made: Transition Role Value (TRV)</summary>
    <ol class="small" style="margin-top:10px">
@@ -245,7 +263,7 @@ function marker(p) {
   const r = p.r || 1.6, c = p.c || '#8a857b';
   const body = p.hollow ? `<circle r="${r - .2}" fill="#fff" stroke="${c}" stroke-width=".45"/>` : p.gk ? `<rect x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" rx=".3" fill="${c}" stroke="${edge(c)}" stroke-width=".3"/>` : `<circle r="${r}" fill="${c}" stroke="${p.ring || edge(c)}" stroke-width="${p.ring ? .6 : .3}"/>`;
   const tc = p.hollow ? c : onC(c);
-  return `<g ${p.id ? `id="${p.id}"` : ''} transform="translate(${p.x},${-p.y})">${body}${p.n != null ? `<text y="${(r * .36).toFixed(2)}" text-anchor="middle" font-size="${(r * .95).toFixed(2)}" font-family="Barlow Condensed,sans-serif" font-weight="700" fill="${tc}">${esc(p.n)}</text>` : ''}</g>`;
+  return `<g ${p.id ? `id="${p.id}"` : ''} transform="translate(${p.x},${-p.y})">${body}${p.n != null ? `<text y="${(r * .36).toFixed(2)}" text-anchor="middle" font-size="${(r * .95).toFixed(2)}" font-family="IBM Plex Sans,sans-serif" font-weight="600" fill="${tc}">${esc(p.n)}</text>` : ''}</g>`;
 }
 const LEG_TO = (cT, cO, lc, lost, won) => `<div class="legend"><span>${dotSVG(cT)}${esc(lost)} (lost the ball)</span><span>${dotSVG(cO)}${esc(won)} (attack →)</span>
  <span><svg width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="${lc}" stroke-width="2.6"/></svg>Pressing: line to the ball</span>
@@ -310,7 +328,7 @@ function renderScope() {
   if (!v) {
     const ms = teamMatches(team);
     $('scope-kind').textContent = 'Team report';
-    $('scope-title').textContent = `${team.name}: all matches`;
+    $('scope-title').textContent = team.name;
     $('scope-meta').textContent = `${ms.length} match${ms.length > 1 ? 'es' : ''} in the data (${ms.map(m => `${m.venue === 'home' ? 'v' : '@'} ${m.opp_name} ${m.gf}-${m.ga}`).join(', ')}) · ${team.n_turnovers} turnovers analysed`;
   } else {
     $('scope-kind').textContent = 'Match report';
@@ -336,15 +354,15 @@ function strip(M, val, isMatch) {
   const teams = allT(), lg = M.lg(), all = [...teams.map(M.t), val, lg].filter(x => x != null);
   let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo) * .08 || 1; lo -= pad; hi += pad;
   const W = 560, X = v => 16 + (v - lo) / (hi - lo) * (W - 32), [rk, n] = rankOf(M, val), few = !isMatch && team.matches.length < 3, c = kit(team.name)[0];
-  let s = `<svg viewBox="0 0 ${W} 66" style="width:100%;display:block" role="img" aria-label="${esc(M.l)}"><text x="0" y="14" font-size="15" font-family="Barlow,sans-serif" fill="#1c1b19">${M.l}</text>`;
-  s += `<text x="${W}" y="14" font-size="13" text-anchor="end" font-family="Barlow,sans-serif" fill="#6f6b63">${isMatch ? `better than ${allT().map(M.t).filter(x => x != null && (M.hi ? x < val - 1e-9 : x > val + 1e-9)).length} of ${n} team averages` : `${ord(rk)} of ${n}${few ? ' (few matches)' : ''}`} · ${M.hi ? 'higher' : 'lower'} is better</text>`;
+  let s = `<svg viewBox="0 0 ${W} 66" style="width:100%;display:block" role="img" aria-label="${esc(M.l)}"><text x="0" y="14" font-size="15" font-family="IBM Plex Sans,sans-serif" fill="#1c1b19">${M.l}</text>`;
+  s += `<text x="${W}" y="14" font-size="13" text-anchor="end" font-family="IBM Plex Sans,sans-serif" fill="#6f6b63">${isMatch ? `better than ${allT().map(M.t).filter(x => x != null && (M.hi ? x < val - 1e-9 : x > val + 1e-9)).length} of ${n} team averages` : `${ord(rk)} of ${n}${few ? ' (few matches)' : ''}`} · ${M.hi ? 'higher' : 'lower'} is better</text>`;
   s += `<line x1="16" y1="40" x2="${W - 16}" y2="40" stroke="#d8d2c6"/><line x1="${X(lg)}" y1="30" x2="${X(lg)}" y2="50" stroke="#6f6b63" stroke-dasharray="3 2"/>`;
   teams.forEach(t => { const v = M.t(t); if (v == null || (!isMatch && t.id === team.id)) return; s += `<circle cx="${X(v).toFixed(1)}" cy="40" r="5.5" fill="${kit(t.name)[0]}" fill-opacity=".3" stroke="${kit(t.name)[0]}" stroke-opacity=".45"><title>${esc(t.name)}: ${f(v, M.d)}${M.u}</title></circle>`; });
   const vx = X(val);
   s += isMatch ? `<rect x="${vx - 6}" y="34" width="12" height="12" transform="rotate(45 ${vx} 40)" fill="${c}" stroke="${edge(c)}" stroke-width="1.2"/>` : `<circle cx="${vx}" cy="40" r="8" fill="${c}" stroke="${edge(c)}" stroke-width="1.3" ${few ? 'fill-opacity=".55"' : ''}><title>${esc(team.name)}</title></circle>`;
   const tx = Math.min(W - 28, Math.max(28, vx)), lx = Math.min(W - 44, Math.max(44, X(lg))), clash = Math.abs(tx - lx) < 80;
-  s += `<text x="${tx}" y="64" text-anchor="middle" font-size="15" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="#1c1b19">${f(val, M.d)}${M.u}</text>`;
-  s += `<text x="${lx}" y="${clash ? 27 : 64}" text-anchor="middle" font-size="12" font-family="Barlow,sans-serif" fill="#6f6b63">league ${f(lg, M.d)}${M.u}</text>`;
+  s += `<text x="${tx}" y="64" text-anchor="middle" font-size="15" font-weight="600" font-family="IBM Plex Sans,sans-serif" fill="#1c1b19">${f(val, M.d)}${M.u}</text>`;
+  s += `<text x="${lx}" y="${clash ? 27 : 64}" text-anchor="middle" font-size="12" font-family="IBM Plex Sans,sans-serif" fill="#6f6b63">league ${f(lg, M.d)}${M.u}</text>`;
   return s + '</svg>';
 }
 function pizza(t, isMatch, v) {
@@ -359,8 +377,8 @@ function pizza(t, isMatch, v) {
     s += `<path d="${sector(a0, a1, R)}" fill="#ebe7de"/><path d="${sector(a0, a1, r)}" fill="${c}" fill-opacity="${few ? .5 : 1}"><title>${esc(M.l)}: ${pct}th percentile</title></path>`;
     const ca = Math.cos(am), sa = Math.sin(am), [lx, ly] = P(am, R + 16), anchor = ca > .25 ? 'start' : ca < -.25 ? 'end' : 'middle';
     const y1l = sa < -.25 ? ly - 20 : sa > .25 ? ly + 6 : ly - 6;
-    labels += `<text x="${lx.toFixed(1)}" y="${y1l.toFixed(1)}" text-anchor="${anchor}" font-family="Barlow,sans-serif" font-size="14" fill="#6f6b63">${M.pz}</text>`;
-    labels += `<text x="${lx.toFixed(1)}" y="${(y1l + 19).toFixed(1)}" text-anchor="${anchor}" font-family="Barlow Condensed,sans-serif" font-size="19" font-weight="700" fill="#1c1b19">${pct}<tspan font-size="13" font-weight="500" fill="#6f6b63"> · ${f(raw, M.d)}${M.u}</tspan></text>`;
+    labels += `<text x="${lx.toFixed(1)}" y="${y1l.toFixed(1)}" text-anchor="${anchor}" font-family="IBM Plex Sans,sans-serif" font-size="14" fill="#6f6b63">${M.pz}</text>`;
+    labels += `<text x="${lx.toFixed(1)}" y="${(y1l + 19).toFixed(1)}" text-anchor="${anchor}" font-family="IBM Plex Sans,sans-serif" font-size="19" font-weight="600" fill="#1c1b19">${pct}<tspan font-size="13" font-weight="500" fill="#6f6b63"> · ${f(raw, M.d)}${M.u}</tspan></text>`;
   });
   for (const q of [25, 50, 75]) s += `<circle cx="${cx}" cy="${cy}" r="${r0 + (R - r0) * q / 100}" fill="none" stroke="#fbfaf7" stroke-width="1.2" stroke-opacity=".9"/>`;
   s += labels;
@@ -412,7 +430,7 @@ function gainText(x) {
 }
 function zoneSVG(z) {
   const zone = {deep: [-52.5, 35], mid: [-17.5, 35], high: [17.5, 35], all: [-52.5, 105], settled: [-52.5, 52.5]}[z];
-  return pitchSVG({vb: [-55, -36.5, 110, 73], label: 'Area of the pitch', under: `<rect x="${zone[0]}" y="-34" width="${zone[1]}" height="68" fill="var(--team)" fill-opacity=".28"/>`, over: z === 'settled' ? '' : `<text x="0" y="31" text-anchor="middle" font-size="5" font-family="Barlow,sans-serif" fill="#6f6b63">attack →</text>`});
+  return pitchSVG({vb: [-55, -36.5, 110, 73], label: 'Area of the pitch', under: `<rect x="${zone[0]}" y="-34" width="${zone[1]}" height="68" fill="var(--team)" fill-opacity=".28"/>`, over: z === 'settled' ? '' : `<text x="0" y="31" text-anchor="middle" font-size="5" font-family="IBM Plex Sans,sans-serif" fill="#6f6b63">attack →</text>`});
 }
 function exampleFor(kind, pool) {
   let i = -1;
@@ -422,12 +440,12 @@ function exampleFor(kind, pool) {
 }
 let pendingTO = null;
 const DO = {
- press_mid: 'Send a second player to the ball as soon as you lose it in the middle third. Take him from the players protecting, not from the back line.',
- press_deep: 'When you lose the ball in your own third, send one player to the ball and get everyone else goal-side.',
- out: 'The moment the ball is lost, every player either goes to the ball or gets goal-side. Nobody stays where he was.',
- never: 'If you are caught upfield when the ball is lost, start running back straight away.',
- shape: 'In settled defence, stand goal-side of your man and block the passing lane.'};
-const TITLE = {press_mid: 'Second presser after losing the ball in midfield', press_deep: 'Protect first after losing the ball in your own third', out: 'Every player gets a job when the ball is lost', never: 'Run back when caught upfield', shape: 'Goal-side and in the passing lane in settled defence'};
+ press_mid: 'After losing the ball in the middle third, send a second player to the ball. Take him from the players protecting, not from the back line.',
+ press_deep: 'After losing the ball in your own third, send one player to the ball and keep the others goal-side (between the ball and their own goal).',
+ out: 'After losing the ball, each player should either move towards the ball or get goal-side (between the ball and his own goal).',
+ never: 'A player caught upfield when the ball is lost should start a recovery run immediately.',
+ shape: 'In settled defence, defenders should stay goal-side of their opponent and block passing lanes.'};
+const TITLE = {press_mid: 'Add a second presser after midfield turnovers', press_deep: 'Fewer pressers after turnovers in your own third', out: 'Fewer players out of play after losing the ball', never: 'More recovery runs when caught upfield', shape: 'Better positioning in settled defence'};
 const MEAS_OF = {press_mid: 3, out: 2, never: 4, shape: 5};
 function sawText(x, v) {
   const nm = esc(team.name), scope = v ? ' in this match' : ` over ${team.matches.length} matches`, M = MEAS_OF[x.key] != null ? MEAS[MEAS_OF[x.key]] : null;
@@ -450,7 +468,7 @@ function evidenceText(key) {
 function checkText(key) {
   const T = {press_mid: `At least ${f(L.by_third.mid.press, 1)} players to the ball after a midfield turnover`, press_deep: `No more than ${f(L.by_third.deep.press, 1)} players to the ball after a turnover in your own third`,
     out: `No more than ${f(L.split.out, 1)} players out of play per turnover`, never: `Under ${f(L.runback.never, 0)}% of caught players without a recovery run`, shape: `Shape Gap under ${f(L.positioning.mean_gap, 1)}%`}[key];
-  return `${T} (the league average). Pick a single match in the menu at the top to see this number for that match.`;
+  return `${T} (the league average). Select a single match at the top to see the figure for that match.`;
 }
 function staticTO(ex, sug) {
   const a = ex, S = ex.sug, [cT, cO] = pair(a.team_name, a.opp_name), lc = lineOf(cT), b = a.balls[0], P = a.frames[0][S.i];
@@ -489,24 +507,50 @@ function briefClip(el, key, v) {
   el.querySelector('.seg').onclick = e => { const b = e.target.closest('button[data-m]'); if (b) show(+b.dataset.m); };
   show(0);
 }
+const FIND = {press_mid: x => `fewer players go to the ball after losing it in midfield than the league average (${f(x.value, 2)} vs ${f(x.league, 2)})`,
+ press_deep: x => `more players go to the ball after losing it in their own third than the league average (${f(x.value, 2)} vs ${f(x.league, 2)})`,
+ out: x => `more players are out of play after losing the ball than the league average (${f(x.value, 2)} vs ${f(x.league, 2)} per turnover)`,
+ never: x => `more players caught upfield fail to run back than the league average (${f(x.value, 0)}% vs ${f(x.league, 0)}%)`,
+ shape: x => `settled-defence positioning leaves more danger open than the league average (Shape Gap ${f(x.value, 1)}% vs ${f(x.league, 1)}%)`};
+const STRONG = {press_mid: x => `more players go to the ball after losing it in midfield (${f(x.value, 2)} vs ${f(x.league, 2)})`,
+ press_deep: x => `fewer players go to the ball after losing it in their own third (${f(x.value, 2)} vs ${f(x.league, 2)})`,
+ out: x => `fewer players are out of play after losing the ball (${f(x.value, 2)} vs ${f(x.league, 2)} per turnover)`,
+ never: x => `fewer caught players fail to run back (${f(x.value, 0)}% vs ${f(x.league, 0)}%)`,
+ shape: x => `settled-defence positioning leaves less danger open (Shape Gap ${f(x.value, 1)}% vs ${f(x.league, 1)}%)`};
+function renderAbout(v, act, keep) {
+  const nm = esc(team.name);
+  $('about-text').innerHTML = v
+    ? `This report looks at how ${nm} defended in the 10 seconds after losing the ball, and how well they were positioned when the opponent had settled possession, in one match: <b>${esc(v.match)}</b>. The match is compared with the average of all 20 matches in the data.`
+    : `This report looks at how ${nm} defend in the 10 seconds after losing the ball, and how well they are positioned when the opponent has settled possession. ${nm} are compared with the other 12 teams in the A-League 2024/25 matches published by SkillCorner (${L.n_matches} matches, ${L.n_turnovers.toLocaleString()} turnovers).`;
+  const reg = v ? v.regain_rate : team.regain_rate, box = v ? v.box_rate : team.box_rate;
+  const rows = [[v ? 'Match' : 'Matches analysed', v ? esc(v.match) : String(team.matches.length)], ['Turnovers analysed (ball lost in open play)', String(v ? v.n_turnovers : team.n_turnovers)],
+    ['Ball won back within 5 seconds', `${f(reg, 1)}% <span class="muted">(league ${f(L.regain_rate, 1)}%)</span>`], ['Opponent reached the box within 10 seconds', `${f(box, 1)}% <span class="muted">(league ${f(L.box_rate, 1)}%)</span>`]];
+  $('facts').innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+  const out = [];
+  if (act.length) out.push(`<p><b>Main issue:</b> ${FIND[act[0].key](act[0])}. ${gainText(act[0])}</p>`);
+  else out.push(`<p><b>Main issue:</b> none of the five measures is clearly worse than the league average.</p>`);
+  if (keep.length) out.push(`<p><b>Main strength:</b> ${STRONG[keep[0].key](keep[0])}.</p>`);
+  $('headline').innerHTML = out.join('');
+}
 function renderSummary() {
   const v = view(), all = levers(v), act = all.filter(x => x.st === 'bad' || x.st === 'warn').slice(0, 3), keep = all.filter(x => x.st === 'good');
-  $('plan-title').textContent = act.length ? `${team.name}: ${act.length === 1 ? 'one thing' : act.length === 2 ? 'two things' : 'three things'} to work on${v ? ' from this match' : ''}` : `${team.name}: nothing clearly worse than the league`;
-  $('pri-sub').textContent = v ? 'From this match against the league average. One match is indicative only.' : `From ${team.n_turnovers} turnovers over ${team.matches.length} matches, against the league average${team.matches.length < 3 ? '. Fewer than 3 matches, so nothing is marked as proven.' : '.'} Biggest cost first.`;
+  $('plan-title').textContent = act.length ? `Recommendations (${act.length})` : 'Recommendations';
+  $('pri-sub').textContent = v ? 'Based on this match only, so treat them as indicative.' : `Ordered by expected effect.${team.matches.length < 3 ? ' Based on fewer than 3 matches, so none is marked as a clear difference.' : ''}`;
+  renderAbout(v, act, keep);
   $('plan-toc').innerHTML = act.map((x, i) => `<li><button type="button" data-b="${i}">${TITLE[x.key]}</button></li>`).join('');
   $('plan-toc').onclick = e => { const b = e.target.closest('button[data-b]'); if (b) document.getElementById('brief' + b.dataset.b).scrollIntoView({behavior: 'smooth', block: 'start'}); };
-  $('briefs').innerHTML = act.map((x, i) => `<article class="brief" id="brief${i}"><div class="status ${x.st}">${i + 1} of ${act.length} · ${x.st === 'bad' ? 'Priority' : 'Watch'}</div><h2>${TITLE[x.key]}</h2>
-    <div class="step"><div class="k">1</div><div><h4>What to do</h4><p>${DO[x.key]}</p></div></div>
-    <div class="step"><div class="k">2</div><div><h4>Why</h4><p>${gainText(x)}</p></div></div>
-    <div class="step"><div class="k">3</div><div><h4>What we saw</h4><p>${sawText(x, v)}</p>${MEAS_OF[x.key] != null ? `<div style="max-width:620px;margin-top:6px">${strip(MEAS[MEAS_OF[x.key]], x.value, !!v)}</div>` : ''}</div></div>
-    <div class="step"><div class="k">4</div><div><h4>Evidence</h4><p>${evidenceText(x.key)}</p></div></div>
-    <div class="step"><div class="k">5</div><div><h4>See it in your own ${v ? 'match' : 'matches'}</h4><div class="clipwrap" id="clip${i}"></div></div></div>
-    <div class="step"><div class="k">6</div><div><h4>Check it next match</h4><p>${checkText(x.key)}</p></div></div></article>`).join('');
+  $('briefs').innerHTML = act.map((x, i) => `<article class="brief" id="brief${i}"><div class="status ${x.st}">Recommendation ${i + 1} of ${act.length} · ${x.st === 'bad' ? 'clear difference from the league' : 'worth watching'}</div><h2>${TITLE[x.key]}</h2>
+    <div class="step"><div class="k">1</div><div><h4>Recommendation</h4><p>${DO[x.key]}</p></div></div>
+    <div class="step"><div class="k">2</div><div><h4>Expected effect</h4><p>${gainText(x)}</p></div></div>
+    <div class="step"><div class="k">3</div><div><h4>Team data</h4><p>${sawText(x, v)}</p>${MEAS_OF[x.key] != null ? `<div style="max-width:620px;margin-top:6px">${strip(MEAS[MEAS_OF[x.key]], x.value, !!v)}</div>` : ''}</div></div>
+    <div class="step"><div class="k">4</div><div><h4>Evidence (all 13 teams)</h4><p>${evidenceText(x.key)}</p></div></div>
+    <div class="step"><div class="k">5</div><div><h4>Example from ${v ? 'this match' : 'your matches'}</h4><div class="clipwrap" id="clip${i}"></div></div></div>
+    <div class="step"><div class="k">6</div><div><h4>Target</h4><p>${checkText(x.key)}</p></div></div></article>`).join('');
   act.forEach((x, i) => briefClip($('clip' + i), x.key, v));
   if (!act.length) { const reg = v ? v.regain_rate : team.regain_rate, box = v ? v.box_rate : team.box_rate;
     $('briefs').innerHTML = `<div class="card"><p>None of the five instructions is clearly off for ${esc(team.name)}${v ? ' in this match' : ''}. Outcomes after a turnover: ball won back within 5 s <b>${f(reg, 1)}%</b> (league ${f(L.regain_rate, 1)}%), opponent box entry within 10 s <b>${f(box, 1)}%</b> (league ${f(L.box_rate, 1)}%).</p><p class="muted small">If an outcome is worse than the league but no instruction is, the cause sits outside what this report measures, for example where and how the ball is lost.</p></div>`; }
   $('keep-card').style.display = keep.length ? '' : 'none';
-  $('keep').innerHTML = keep.map(x => `<li><b>${LEVER[x.key].k}.</b> ${sawText(x, v)}</li>`).join('');
+  $('keep').innerHTML = keep.map(x => `<li>${sawText(x, v)}</li>`).join('');
   $('lp-sub').textContent = v ? 'This match (diamond) against all 13 team averages (dots, in club colours). Dashed line: league average.' : 'Each dot is one team\'s average, in its club colour. Dashed line: league average.';
   $('strips').innerHTML = MEAS.map(M => strip(M, v ? M.m(v) : M.t(team), !!v)).join('');
 }
@@ -520,10 +564,10 @@ function renderTurnovers() {
     const col = adv === 'press' ? 'var(--team)' : adv === 'protect' ? 'url(#hatch)' : 'none';
     under += `<rect x="${x0}" y="-34" width="${x1 - x0}" height="68" fill="${col}" fill-opacity="${adv === 'press' ? .25 : 1}"/>`;
     const cx = (x0 + x1) / 2;
-    over += `<rect x="${cx - 15}" y="-9" width="30" height="18" rx="1.5" fill="#fff" stroke="#cfc9bd" stroke-width=".3"/><text x="${cx}" y="-3.2" text-anchor="middle" font-size="3.4" font-weight="700" font-family="Barlow,sans-serif" fill="#111827">${adv === 'hold' ? 'No clear edge' : REC[adv]}</text><text x="${cx}" y="1.4" text-anchor="middle" font-size="2.4" font-family="Barlow,sans-serif" fill="#111827">${sg(p.regain5[0])} regains</text><text x="${cx}" y="5.2" text-anchor="middle" font-size="2.4" font-family="Barlow,sans-serif" fill="#111827">${sg(p.box10[0])} box entries</text>`;
-    over += `<text x="${cx}" y="30" text-anchor="middle" font-size="2.6" font-weight="600" font-family="Barlow Condensed,sans-serif" fill="#1c1b19">${AREA[th]}</text>`;
+    over += `<rect x="${cx - 15}" y="-9" width="30" height="18" rx="1.5" fill="#fff" stroke="#cfc9bd" stroke-width=".3"/><text x="${cx}" y="-3.2" text-anchor="middle" font-size="3.4" font-weight="600" font-family="IBM Plex Sans,sans-serif" fill="#111827">${adv === 'hold' ? 'No clear edge' : REC[adv]}</text><text x="${cx}" y="1.4" text-anchor="middle" font-size="2.4" font-family="IBM Plex Sans,sans-serif" fill="#111827">${sg(p.regain5[0])} regains</text><text x="${cx}" y="5.2" text-anchor="middle" font-size="2.4" font-family="IBM Plex Sans,sans-serif" fill="#111827">${sg(p.box10[0])} box entries</text>`;
+    over += `<text x="${cx}" y="30" text-anchor="middle" font-size="2.6" font-weight="600" font-family="IBM Plex Sans,sans-serif" fill="#1c1b19">${AREA[th]}</text>`;
   }
-  over += `<text x="0" y="-29.5" text-anchor="middle" font-size="2.6" font-weight="600" font-family="Barlow Condensed,sans-serif" fill="#1c1b19">Team that lost the ball attacks →</text>`;
+  over += `<text x="0" y="-29.5" text-anchor="middle" font-size="2.6" font-weight="600" font-family="IBM Plex Sans,sans-serif" fill="#1c1b19">Team that lost the ball attacks →</text>`;
   $('area-pitch').innerHTML = pitchSVG({under, over, label: 'TRV by pitch area'}) + `<figcaption class="cap">Ball lost in each third. Values per 100 turnovers.</figcaption>`;
   const ci = c => `${sg(c[0])} <span class="muted small">(${f(c[1])} to ${f(c[2])})</span>`;
   $('area-table').innerHTML = `<thead><tr><th>Area</th><th class="n">Regains</th><th class="n">Box entries</th><th class="n">Threat</th><th>Reading</th></tr></thead><tbody>` +
@@ -686,7 +730,7 @@ function fillMatches() {
   $('match').value = match;
 }
 function renderAll() { renderScope(); renderSummary(); renderTurnovers(); renderSettled(); renderGame(); renderPlayers(); renderOpp(); }
-function applyKit() { const [a, b] = kit(team.name), r = document.documentElement.style; r.setProperty('--team', a); r.setProperty('--teamInk', inkOf(team.name)); r.setProperty('--teamOn', onC(a)); $('st1').style.background = a; $('st2').style.background = b; }
+function applyKit() { const [a, b] = kit(team.name), r = document.documentElement.style; r.setProperty('--team', a); r.setProperty('--teamInk', inkOf(team.name)); r.setProperty('--teamOn', onC(a)); }
 function setTeam() { team = TEAMS[$('team').value]; applyKit(); match = 'all'; opp = null; try { localStorage.setItem('fr2-team', $('team').value); } catch (e) {} fillMatches(); renderAll(); }
 $('team').addEventListener('change', setTeam);
 $('match').addEventListener('change', () => { match = $('match').value; opp = null; renderAll(); });
