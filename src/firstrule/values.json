@@ -1,0 +1,341 @@
+{
+ "note": "Values are changes in percentage points / 100 (e.g. 0.068 = +6.8 pts). press_steps[k-1] = value of the k-th presser, protect = value of each protector, both relative to a player out of play.",
+ "n_turnovers": 2717,
+ "n_matches": 20,
+ "min_pressers": {
+  "high": 2,
+  "mid": 2,
+  "deep": 1
+ },
+ "max_pressers": {
+  "high": null,
+  "mid": null,
+  "deep": 1
+ },
+ "evidence": {
+  "high": {
+   "presser_1": {
+    "won_back_pts": 8.2,
+    "box_entry_pts": 0.6,
+    "won_back_same_direction_unseen": 0.93,
+    "box_entry_same_direction_unseen": 0.8
+   },
+   "presser_2": {
+    "won_back_pts": 7.0,
+    "box_entry_pts": 0.7,
+    "won_back_same_direction_unseen": 0.96,
+    "box_entry_same_direction_unseen": 0.87
+   },
+   "presser_3": {
+    "won_back_pts": 1.4,
+    "box_entry_pts": 0.3,
+    "won_back_same_direction_unseen": 0.62,
+    "box_entry_same_direction_unseen": 0.62
+   },
+   "presser_4": {
+    "won_back_pts": -4.9,
+    "box_entry_pts": -0.1,
+    "won_back_same_direction_unseen": 0.79,
+    "box_entry_same_direction_unseen": 0.5
+   },
+   "protector": {
+    "box_entry_pts": -1.2,
+    "box_entry_same_direction_unseen": 0.98
+   }
+  },
+  "mid": {
+   "presser_1": {
+    "won_back_pts": 2.8,
+    "box_entry_pts": 4.3,
+    "won_back_same_direction_unseen": 0.7,
+    "box_entry_same_direction_unseen": 0.8
+   },
+   "presser_2": {
+    "won_back_pts": 10.6,
+    "box_entry_pts": -0.5,
+    "won_back_same_direction_unseen": 1.0,
+    "box_entry_same_direction_unseen": 0.56
+   },
+   "presser_3": {
+    "won_back_pts": 4.2,
+    "box_entry_pts": 1.0,
+    "won_back_same_direction_unseen": 0.88,
+    "box_entry_same_direction_unseen": 0.6
+   },
+   "presser_4": {
+    "won_back_pts": 6.6,
+    "box_entry_pts": -2.1,
+    "won_back_same_direction_unseen": 0.78,
+    "box_entry_same_direction_unseen": 0.66
+   },
+   "protector": {
+    "box_entry_pts": -2.6,
+    "box_entry_same_direction_unseen": 0.97
+   }
+  },
+  "deep": {
+   "presser_1": {
+    "won_back_pts": 0.4,
+    "box_entry_pts": 18.1,
+    "won_back_same_direction_unseen": 0.52,
+    "box_entry_same_direction_unseen": 0.8
+   },
+   "presser_2": {
+    "won_back_pts": 9.4,
+    "box_entry_pts": 11.1,
+    "won_back_same_direction_unseen": 0.9,
+    "box_entry_same_direction_unseen": 0.94
+   },
+   "presser_3": {
+    "won_back_pts": -4.9,
+    "box_entry_pts": 2.4,
+    "won_back_same_direction_unseen": 0.87,
+    "box_entry_same_direction_unseen": 0.63
+   },
+   "presser_4": {
+    "won_back_pts": 10.8,
+    "box_entry_pts": 4.8,
+    "won_back_same_direction_unseen": 0.87,
+    "box_entry_same_direction_unseen": 0.67
+   },
+   "protector": {
+    "box_entry_pts": -6.7,
+    "box_entry_same_direction_unseen": 1.0
+   }
+  }
+ },
+ "high": {
+  "regain5": {
+   "press_steps": [
+    0.1288,
+    0.1169,
+    0.0608,
+    -0.0021
+   ],
+   "protect": 0.0466,
+   "ci95": {
+    "p1": [
+     0.0154,
+     0.2422
+    ],
+    "p2": [
+     0.0436,
+     0.1901
+    ],
+    "p3": [
+     -0.0249,
+     0.1466
+    ],
+    "p4": [
+     -0.1121,
+     0.1079
+    ],
+    "prot": [
+     0.0122,
+     0.0809
+    ]
+   },
+   "same_direction_unseen": {
+    "p1": 0.927,
+    "p2": 0.965,
+    "p3": 0.625,
+    "p4": 0.792,
+    "prot": 0.985
+   }
+  },
+  "box10": {
+   "press_steps": [
+    -0.0068,
+    -0.0059,
+    -0.0091,
+    -0.0129
+   ],
+   "protect": -0.0124,
+   "ci95": {
+    "p1": [
+     -0.0232,
+     0.0096
+    ],
+    "p2": [
+     -0.0173,
+     0.0056
+    ],
+    "p3": [
+     -0.0273,
+     0.0091
+    ],
+    "p4": [
+     -0.0597,
+     0.0339
+    ],
+    "prot": [
+     -0.022,
+     -0.0027
+    ]
+   },
+   "same_direction_unseen": {
+    "p1": 0.802,
+    "p2": 0.868,
+    "p3": 0.618,
+    "p4": 0.5,
+    "prot": 0.983
+   }
+  }
+ },
+ "mid": {
+  "regain5": {
+   "press_steps": [
+    0.0067,
+    0.0849,
+    0.0211,
+    0.0452
+   ],
+   "protect": -0.0212,
+   "ci95": {
+    "p1": [
+     -0.1037,
+     0.1172
+    ],
+    "p2": [
+     0.0403,
+     0.1294
+    ],
+    "p3": [
+     -0.0513,
+     0.0936
+    ],
+    "p4": [
+     -0.1086,
+     0.199
+    ],
+    "prot": [
+     -0.0524,
+     0.01
+    ]
+   },
+   "same_direction_unseen": {
+    "p1": 0.7,
+    "p2": 1.0,
+    "p3": 0.877,
+    "p4": 0.775,
+    "prot": 0.897
+   }
+  },
+  "box10": {
+   "press_steps": [
+    0.0175,
+    -0.031,
+    -0.0161,
+    -0.0468
+   ],
+   "protect": -0.0257,
+   "ci95": {
+    "p1": [
+     -0.0639,
+     0.0989
+    ],
+    "p2": [
+     -0.0941,
+     0.0322
+    ],
+    "p3": [
+     -0.0696,
+     0.0374
+    ],
+    "p4": [
+     -0.1566,
+     0.0631
+    ],
+    "prot": [
+     -0.0489,
+     -0.0025
+    ]
+   },
+   "same_direction_unseen": {
+    "p1": 0.8,
+    "p2": 0.565,
+    "p3": 0.6,
+    "p4": 0.655,
+    "prot": 0.975
+   }
+  }
+ },
+ "deep": {
+  "regain5": {
+   "press_steps": [
+    -0.0553,
+    0.035,
+    -0.1081,
+    0.0487
+   ],
+   "protect": -0.0593,
+   "ci95": {
+    "p1": [
+     -0.3391,
+     0.2285
+    ],
+    "p2": [
+     -0.1018,
+     0.1719
+    ],
+    "p3": [
+     -0.2243,
+     0.0081
+    ],
+    "p4": [
+     -0.1274,
+     0.2247
+    ],
+    "prot": [
+     -0.0976,
+     -0.021
+    ]
+   },
+   "same_direction_unseen": {
+    "p1": 0.52,
+    "p2": 0.9,
+    "p3": 0.868,
+    "p4": 0.873,
+    "prot": 1.0
+   }
+  },
+  "box10": {
+   "press_steps": [
+    0.1139,
+    0.0437,
+    -0.0431,
+    -0.0195
+   ],
+   "protect": -0.0673,
+   "ci95": {
+    "p1": [
+     -0.3029,
+     0.5306
+    ],
+    "p2": [
+     -0.1209,
+     0.2084
+    ],
+    "p3": [
+     -0.1868,
+     0.1006
+    ],
+    "p4": [
+     -0.2133,
+     0.1742
+    ],
+    "prot": [
+     -0.1112,
+     -0.0233
+    ]
+   },
+   "same_direction_unseen": {
+    "p1": 0.797,
+    "p2": 0.935,
+    "p3": 0.627,
+    "p4": 0.667,
+    "prot": 0.998
+   }
+  }
+ }
+}

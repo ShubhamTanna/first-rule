@@ -58,7 +58,7 @@ unless stated.
 5. Know your habit: players out of the game per turnover, 1.0 to 1.6 by team, stable (reliability 0.67). PROVEN.
 6. First defender, lost high or midfield: square-on 33% regains vs side-on 22%; side-on +5 m ground; turned away -22 regains. BODY DATA. Deep: too few cases (34).
 7. The deeper you lose it, the fewer run back: caught players (upfield of the ball, not pressing; locked F2 definition) who never start a recovery run within 4 s: 38% overall; 31% high, 35% mid, 53% own half. PROVEN. (Corrected 2026-12-14: the earlier 41% and 31/38/61 came from a different sample.)
-8. Striker: 54% never run back (+23 points vs wingers). PROVEN. One who stayed up is used as an outlet after a regain 7% vs 13% for those who ran back: STRONG SIGNAL only (the difference is not significant; corrected 2026-12-14).
+8. Striker: 54% never run back (+19 points vs wingers, 54% vs 35%; corrected 2026-12-16, re-checked on unseen half-splits: same direction 100%). PROVEN. One who stayed up is used as an outlet after a regain 7% vs 13% for those who ran back: STRONG SIGNAL only (the difference is not significant; corrected 2026-12-14).
 9. Wingers start late: 1.3 s vs 0.7 s for midfielders. PROVEN.
 
 ### Act 2: Didn't win it back
@@ -165,3 +165,21 @@ measure, own press distance, any SkillCorner league); automatic checks pinning e
 - The first tab is a coaching plan: up to 3 briefs (cost first), each in six steps: what to do, why, what we saw, evidence, see it in your own match (actual vs suggested), check it next match. Strengths are listed under "Keep doing".
 - A measure only becomes "Watch" if it is worth at least 0.1 regains or box entries per match, 1 recovery run per match or 0.5 pts of Shape Gap. In a single-match view a measure needs at least 10 cases.
 - scripts/interim/build_briefs.py finds the clearest real example for each instruction per team and per team-match (build/briefs_v3.json, merged into the results as "briefs"). The suggested view applies the instruction to the real frame; it is not a simulation.
+
+## Scope change (2026-12-16): one moment in, the ideal out
+- The product is a moment tool, like last year's winner: input a match and a moment, output what happened next to the ideal.
+  Mode 1 = turnover (who should press, who should protect). Mode 2 = settled defence (Shape Gap positions). A whole-team
+  view is the same engine over every moment of a team, as one extra page at the end. The team report, tabs and briefs are dropped.
+- Checks behind the change (scripts/checks): the "value missed" in a single turnover does not predict that turnover's outcome
+  once the situation is controlled for (failed), so the tool never says what one turnover cost. Every TRV recommendation
+  re-estimated on 200 random half-splits of the 20 matches points the same way on the unseen half 94-100% of the time.
+- Presser-by-presser values (scripts/fit_values.py -> src/firstrule/values.json, 2,717 turnovers from minute 2):
+  attacking third 1st +8.2 / 2nd +7.0 balls won back per 100, 3rd no clear effect; middle third 2nd presser +10.6 (100% of
+  unseen halves); own third 2nd presser +11.1 opponent box entries (94%). Each protector instead of a player out of play:
+  -1.2 / -2.6 / -6.7 box entries by third (97-100%).
+- Ideal jobs rule: add the nearest players who can reach the carrier within 2.0 s up to min_pressers (2 / 2 / 1); remove
+  pressers only above max_pressers (own third: 1); every out-of-play player who can get goal-side within 5 s protects.
+  Expected changes are shown only when every value behind them held on at least 90% of unseen halves.
+- Rules read 2026-12-16 (pysport.org): repo holds everything except the data, works out of the box, LICENSE.md;
+  README <= 1,000 words and <= 2 figures/tables; video <= 3 min voiced by the entrant; only the provided data. Hosted demos
+  are not mentioned: asked on Discord. Default delivery: pip install + a notebook that streams the data at run time.
