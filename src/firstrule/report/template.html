@@ -83,6 +83,9 @@ pre{background:#f3f1ec;border:1px solid var(--line);padding:14px;overflow-x:auto
 @media (max-width:640px){.pri .row{grid-template-columns:36px minmax(0,1fr)}.pri .side{grid-column:2;flex-direction:row;align-items:center}.pri .side svg{width:120px;flex:none}.pri .side .btn{flex:1}}
 details.card summary{cursor:pointer;font:600 18px "Barlow Condensed";list-style:none}details.card summary::before{content:"+ ";color:var(--muted)}details[open].card summary::before{content:"– "}
 .strips{display:flex;flex-direction:column;gap:6px}
+details.more{margin-top:34px;border-top:2px solid var(--ink);padding-top:12px}details.more>summary{cursor:pointer;font:600 18px "Barlow Condensed";list-style:none;min-height:32px}
+details.more>summary::before{content:"+ ";color:var(--muted)}details[open].more>summary::before{content:"– "}details.more .card{border-top:1px solid var(--line2);margin-top:18px}
+.foot{display:flex;gap:10px 24px;flex-wrap:wrap;border-top:1px solid var(--line2);padding-top:16px;padding-bottom:32px;font-size:14px;color:var(--muted)}.foot a{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -102,8 +105,7 @@ details.card summary{cursor:pointer;font:600 18px "Barlow Condensed";list-style:
 <section id="summary">
  <div class="card"><div class="eyebrow">What to work on</div><h2>Coaching priorities</h2><div class="sub" id="pri-sub"></div><div class="pri" id="priorities"></div></div>
  <div class="card"><div class="eyebrow">Where you sit</div><h2>League position</h2><div class="sub" id="lp-sub"></div>
-  <div class="two"><div class="strips" id="strips"></div><figure id="pizza"></figure></div></div>
- <div class="card"><div class="eyebrow">One real turnover</div><h2 id="feat-title">Example turnover</h2><div class="sub" id="feat-sub"></div><div class="two"><div id="feat-pitch"></div><div id="feat-text"></div></div></div>
+  <div class="strips" id="strips" style="max-width:720px"></div></div>
  <details class="card"><summary>How the numbers are made: Transition Role Value (TRV)</summary>
    <ol class="small" style="margin-top:10px">
     <li>At the moment of the turnover, every outfield player gets one job from his speed and distance: <b>press</b> (can reach the ball carrier within 1.5 s), <b>protect</b> (goal-side, or can get there before the ball does) or <b>out of play</b> (neither).</li>
@@ -115,29 +117,37 @@ details.card summary{cursor:pointer;font:600 18px "Barlow Condensed";list-style:
 <section id="turnovers">
  <div class="card"><h2>TRV by pitch area: value of adding one presser</h2>
   <div class="sub">Change per 100 turnovers when one player moves from protect to press. Regains are the team's; box entries and threat are the opponent's.</div>
-  <div class="two"><figure id="area-pitch"></figure><div class="scroll"><table id="area-table"></table></div></div>
+  <figure id="area-pitch" style="max-width:860px"></figure>
  </div>
- <div class="card"><h2>Role mix after losing the ball</h2><div class="sub" id="mix-sub"></div><div id="mix"></div>
-  <div class="legend"><span><i class="dot s-press"></i>Press</span><span><i class="dot s-prot"></i>Protect</span><span><i class="dot s-out"></i>Out of play</span></div></div>
  <div class="card"><h2>Turnovers in detail</h2><div class="sub">Select a turnover. The animation runs from the moment the ball is lost to 5 seconds later.</div>
   <div class="two"><div class="list" id="to-list"></div><div id="to-pitch"></div></div></div>
  <div class="card"><h2>Recovery runs by position</h2><div class="sub">Players caught upfield of the ball and not pressing: share who do not start a recovery run within 4 seconds. Black line: league average for the position.</div>
-  <div class="two"><div class="bars" id="rb"></div><div id="rb-notes"></div></div></div>
+  <div class="bars" id="rb" style="max-width:860px"></div></div>
+ <details class="more"><summary>More detail</summary>
+ <div class="card"><h2>TRV by pitch area: values with 95% ranges</h2><div class="scroll"><table id="area-table"></table></div></div>
+ <div class="card"><h2>Role mix after losing the ball</h2><div class="sub" id="mix-sub"></div><div id="mix"></div>
+  <div class="legend"><span><i class="dot s-press"></i>Press</span><span><i class="dot s-prot"></i>Protect</span><span><i class="dot s-out"></i>Out of play</span></div></div>
+ <div class="card"><h2>Recovery runs: league reference</h2><div id="rb-notes"></div></div>
  <div class="card" id="stance-card"><h2>First defender's body position</h2><div class="sub">Body tracking, available for 2 of the 20 matches. Turnovers lost in the attacking and middle thirds.</div><div id="stance"></div></div>
+ </details>
 </section>
 
 <section id="settled">
  <div class="kpis" id="sg-kpis"></div>
  <div class="card"><h2>Suggested defender positions</h2><div class="sub">For each moment, the model tests realistic moves (1.75 m and 3.5 m in 8 directions) for the five defenders nearest the ball and keeps the one that lowers attacking danger most. Danger is the expected goals the attack creates in the next 15 seconds (model estimate).</div>
   <div class="two"><div class="list" id="mo-list"></div><div id="mo-pitch"></div></div></div>
+ <details class="more"><summary>More detail</summary>
  <div class="card"><h2>Principles supported by the data</h2><div class="scroll"><table id="principles"></table></div></div>
+ </details>
 </section>
 
 <section id="gamestate">
  <div class="card"><h2>TRV by pitch area and score</h2><div class="sub">Value of adding one presser in each situation, per 100 turnovers. Green: pressing helps. Red: pressing lets the opponent into the box more often. Grey: no clear difference. Select a cell for details.</div>
   <div class="two"><div class="heat" id="heat"></div><div id="heat-detail"></div></div></div>
+ <details class="more"><summary>More detail</summary>
  <div class="card"><h2>Role mix by score</h2><div class="sub" id="bs-sub"></div><div id="byscore"></div></div>
  <div class="card"><h2>Recovery effort over the match</h2><div class="scroll"><table id="effort"></table></div></div>
+ </details>
 </section>
 
 <section id="players">
@@ -147,13 +157,9 @@ details.card summary{cursor:pointer;font:600 18px "Barlow Condensed";list-style:
 <section id="opponent">
  <div class="card"><h2>Opponent profile</h2><div class="sub">The same measures for another team, with what they suggest for your plan.</div>
   <label class="small muted" for="opp">Opponent</label><br><select id="opp"></select>
-  <div class="scroll" style="margin-top:14px"><table id="opp-t"></table></div></div>
+  <div class="two" style="margin-top:16px"><figure id="opp-pizza"></figure><div class="scroll"><table id="opp-t"></table></div></div></div>
 </section>
 
-<section id="league">
- <div class="card"><h2>League comparison</h2><div class="sub">Team averages across their matches in this data. ▲ worse than the league, ✓ better, only when the difference holds across at least 3 matches.</div>
-  <div class="scroll"><table id="lt"></table></div></div>
-</section>
 
 <section id="method" class="method">
  <div class="card"><h2>Transition Role Value (TRV)</h2>
@@ -165,16 +171,19 @@ details.card summary{cursor:pointer;font:600 18px "Barlow Condensed";list-style:
   </ol></div>
  <div class="card"><h2>Shape Gap</h2>
   <p>A pass-option model (reach, completion, receiver choice and danger), trained only on the provided data, scores every settled-defence moment. Shape Gap is the share of danger the best single realistic defender move removes. Validation: the model names the real receiver first 47% of the time (10% by chance); in matched real moments, better-placed defences conceded fewer box entries (15.7 vs 18.2 per 100).</p></div>
+ <details class="more"><summary>All recommendations, coach's notes, tested-not-shown and corrections</summary>
  <div class="card"><h2>All recommendations and evidence</h2><div class="sub">Proven: passes the test set before it was run, on held-out matches or matched real moments. Signal: consistent direction, below the bar. Body data: 2 matches. No effect / no harm: a tested negative result.</div><div class="scroll"><table id="recs"></table></div></div>
  <div class="two">
   <div class="card"><h2>Coach's notes</h2><div class="sub">Views of the author, not data findings.</div><ul id="coach" class="small"></ul></div>
   <div class="card"><h2>Tested, not shown</h2><ul id="notshown" class="small"></ul></div>
  </div>
  <div class="card"><h2>Corrections in this version</h2><ul id="fixes" class="small"></ul></div>
+ </details>
  <div class="card"><h2>Data and code</h2><p class="small" id="meta-note"></p><pre id="code"></pre></div>
 </section>
 
 </div></main>
+<footer class="wrap foot"><a href="#method">Method and evidence</a><span>SkillCorner open data, A-League 2024/25</span><a href="https://github.com/ShubhamTanna/first-rule">Code on GitHub</a></footer>
 
 <script type="application/json" id="data">__DATA__</script>
 <script>
@@ -191,7 +200,7 @@ const GRP = {'Center Forward': 'Striker', 'Wide Attacker': 'Winger', 'Midfield':
 const TAG = {P: ['p', 'Proven'], S: ['', 'Signal'], B: ['', 'Body data'], N: ['', 'No effect / no harm'], C: ['', "Coach's note"]};
 const tags = s => s.split('').map(k => `<span class="tag ${TAG[k][0]}">${TAG[k][1]}</span>`).join(' ');
 const REC = {press: 'Press', protect: 'Protect', hold: 'No clear difference'};
-const SECTIONS = [['summary', 'Summary'], ['turnovers', 'Turnovers'], ['settled', 'Settled defence'], ['gamestate', 'Game state'], ['players', 'Players'], ['opponent', 'Opponent'], ['league', 'League'], ['method', 'Method']];
+const SECTIONS = [['summary', 'Summary'], ['turnovers', 'Turnovers'], ['settled', 'Settled defence'], ['gamestate', 'Game state'], ['players', 'Players'], ['opponent', 'Opponent']];
 $('tabs').innerHTML = SECTIONS.map(([id, t]) => `<a href="#${id}" data-id="${id}">${t}</a>`).join('');
 
 // ---------------- kit colours (approximate club colours; colours only, no badges)
@@ -328,15 +337,15 @@ function strip(M, val, isMatch) {
   s += `<text x="${lx}" y="${clash ? 27 : 64}" text-anchor="middle" font-size="12" font-family="Barlow,sans-serif" fill="#6f6b63">league ${f(lg, M.d)}${M.u}</text>`;
   return s + '</svg>';
 }
-function pizza(isMatch, v) {
-  const W = 470, H = 340, cx = 235, cy = 170, R = 100, n = MEAS.length, c = kit(team.name)[0], few = !isMatch && team.matches.length < 3;
+function pizza(t, isMatch, v) {
+  const W = 470, H = 340, cx = 235, cy = 170, R = 100, n = MEAS.length, c = kit(t.name)[0], few = !isMatch && t.matches.length < 3;
   let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:500px;display:block;margin:0 auto" role="img" aria-label="Team profile as percentiles">`;
   const r0 = 14, P = (a, rr) => [cx + rr * Math.cos(a), cy + rr * Math.sin(a)];
   const sector = (a0, a1, r) => { const [x0, y0] = P(a0, r0), [x1, y1] = P(a0, r), [x2, y2] = P(a1, r), [x3, y3] = P(a1, r0); return `M${x0.toFixed(1)},${y0.toFixed(1)} L${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 0 1 ${x2.toFixed(1)},${y2.toFixed(1)} L${x3.toFixed(1)},${y3.toFixed(1)} A${r0},${r0} 0 0 0 ${x0.toFixed(1)},${y0.toFixed(1)} Z`; };
   let labels = '';
   MEAS.forEach((M, i) => {
-    const raw = isMatch ? M.m(v) : M.t(team); if (raw == null) return;
-    const pct = pctVal(M, raw, isMatch ? null : team.id), a0 = -Math.PI / 2 + i * 2 * Math.PI / n + .045, a1 = a0 + 2 * Math.PI / n - .09, am = (a0 + a1) / 2, r = r0 + (R - r0) * Math.max(.03, pct / 100);
+    const raw = isMatch ? M.m(v) : M.t(t); if (raw == null) return;
+    const pct = pctVal(M, raw, isMatch ? null : t.id), a0 = -Math.PI / 2 + i * 2 * Math.PI / n + .045, a1 = a0 + 2 * Math.PI / n - .09, am = (a0 + a1) / 2, r = r0 + (R - r0) * Math.max(.03, pct / 100);
     s += `<path d="${sector(a0, a1, R)}" fill="#ebe7de"/><path d="${sector(a0, a1, r)}" fill="${c}" fill-opacity="${few ? .5 : 1}"><title>${esc(M.l)}: ${pct}th percentile</title></path>`;
     const ca = Math.cos(am), sa = Math.sin(am), [lx, ly] = P(am, R + 16), anchor = ca > .25 ? 'start' : ca < -.25 ? 'end' : 'middle';
     const y1l = sa < -.25 ? ly - 20 : sa > .25 ? ly + 6 : ly - 6;
@@ -411,10 +420,6 @@ function renderSummary() {
   $('priorities').onclick = e => { const b = e.target.closest('button[data-go]'); if (!b) return; const [tab, idx] = b.dataset.go.split(':'); if (tab === 'turnovers') pendingTO = +idx; if (location.hash === '#' + tab) route(); else location.hash = '#' + tab; };
   $('lp-sub').textContent = v ? 'This match (diamond) against all 13 team averages (dots, in club colours). Dashed line: league average.' : 'Each dot is one team\'s average, in its club colour. Dashed line: league average.';
   $('strips').innerHTML = MEAS.map(M => strip(M, v ? M.m(v) : M.t(team), !!v)).join('');
-  $('pizza').innerHTML = pizza(!!v, v);
-  const a = (!v && String(R.example.team) === String(team.id)) ? R.example : (pool.find(x => x.kind === 'conceded') || pool[0] || R.example);
-  $('feat-sub').textContent = toLabel(a);
-  turnoverPlayer($('feat-pitch'), a); $('feat-text').innerHTML = toText(a);
 }
 
 function renderTurnovers() {
@@ -522,7 +527,9 @@ function renderOpp() {
   const sel = $('opp'), others = Object.values(TEAMS).filter(o => o.id !== team.id).sort((a, b) => a.name.localeCompare(b.name));
   const v = view(); if (!opp || opp === team.id) opp = v ? v.opp : others[0].id;
   sel.innerHTML = others.map(o => `<option value="${o.id}" ${o.id === opp ? 'selected' : ''}>${esc(o.name)}${o.matches.length < 3 ? ' (few matches)' : ''}</option>`).join('');
-  const o = TEAMS[opp], cf = o.runback.by_group['Center Forward'], lcf = L.runback.by_group['Center Forward'];
+  const o = TEAMS[opp];
+  $('opp-pizza').innerHTML = pizza(o, false);
+  const cf = o.runback.by_group['Center Forward'], lcf = L.runback.by_group['Center Forward'];
   const row = (m, val, lg, imp) => `<tr><td>${m}</td><td class="n">${val}</td><td class="n muted">${lg}</td><td>${imp}</td></tr>`;
   const near = (x, l, tol) => x == null || Math.abs(x - l) <= tol;
   const CLOSE = '<span class="muted">Close to the league average.</span>';
@@ -532,12 +539,6 @@ function renderOpp() {
     row('Strikers not starting a recovery run', cf ? f(cf.never, 0) + '%' : '–', f(lcf.never, 0) + '%', !cf || near(cf.never, lcf.never, 5) ? CLOSE : cf.never > lcf.never ? 'Their striker often stays up: one fewer defender to beat after winning the ball.' : 'Their striker usually recovers.') +
     row('Shape Gap in settled defence', f(o.positioning.gap, 1) + '%', f(L.positioning.mean_gap, 1) + '%', near(o.positioning.gap, L.positioning.mean_gap, 0.5) ? CLOSE : o.positioning.gap > L.positioning.mean_gap ? 'Their settled shape leaves more danger than average: look for gaps behind defenders who are not goal-side.' : 'Well-organised settled shape: expect to need patience in possession.') +
     `</tbody><caption class="small muted" style="caption-side:bottom;text-align:left;padding-top:8px">${o.matches.length} match${o.matches.length > 1 ? 'es' : ''} of data for ${esc(o.name)}.</caption>`;
-}
-
-function renderLeague() {
-  const cols = [['out', 'Out of play per turnover', 2], ['press_mid', 'Pressers, middle third', 2], ['press_deep', 'Pressers, defensive third', 2], ['never', 'No recovery run %', 0], ['shape', 'Shape Gap %', 1]];
-  const rows = Object.values(TEAMS).sort((a, b) => a.name.localeCompare(b.name));
-  $('lt').innerHTML = `<thead><tr><th>Team</th><th class="n">Matches</th>${cols.map(c => `<th class="n">${c[1]}</th>`).join('')}</tr></thead><tbody>` + rows.map(o => `<tr ${o.id === team.id ? 'style="background:light-dark(#f3f4f6,#232833)"' : ''}><td><b>${esc(o.name)}</b></td><td class="n">${o.matches.length}</td>${cols.map(([k, , d]) => { const b = o.bill.find(x => x.key === k); return `<td class="n ${b.verdict === 'bad' ? 'bad' : b.verdict === 'good' ? 'good' : ''}">${f(b.value, d)}${b.verdict === 'bad' ? ' ▲' : b.verdict === 'good' ? ' ✓' : ''}</td>`; }).join('')}</tr>`).join('') + `<tr><td><b>League</b></td><td class="n">${L.n_matches}</td>${cols.map(([k, , d]) => `<td class="n">${f(rows[0].bill.find(x => x.key === k).league, d)}</td>`).join('')}</tr></tbody>`;
 }
 
 // ---------------- method page
@@ -594,14 +595,14 @@ function fillMatches() {
   $('match').innerHTML = `<option value="all">All matches (${ms.length})</option>` + ms.map(m => `<option value="${m.mid}">${m.date}: ${m.venue === 'home' ? 'v' : '@'} ${esc(m.opp_name)} ${m.gf}-${m.ga}</option>`).join('');
   $('match').value = match;
 }
-function renderAll() { renderScope(); renderSummary(); renderTurnovers(); renderSettled(); renderGame(); renderPlayers(); renderOpp(); renderLeague(); }
+function renderAll() { renderScope(); renderSummary(); renderTurnovers(); renderSettled(); renderGame(); renderPlayers(); renderOpp(); }
 function applyKit() { const [a, b] = kit(team.name), r = document.documentElement.style; r.setProperty('--team', a); r.setProperty('--teamInk', inkOf(team.name)); r.setProperty('--teamOn', onC(a)); $('st1').style.background = a; $('st2').style.background = b; }
 function setTeam() { team = TEAMS[$('team').value]; applyKit(); match = 'all'; opp = null; try { localStorage.setItem('fr2-team', $('team').value); } catch (e) {} fillMatches(); renderAll(); }
 $('team').addEventListener('change', setTeam);
 $('match').addEventListener('change', () => { match = $('match').value; opp = null; renderAll(); });
 $('opp').addEventListener('change', () => { opp = +$('opp').value; renderOpp(); });
 function route() {
-  const id = (location.hash || '#summary').slice(1), ok = SECTIONS.some(s => s[0] === id) ? id : 'summary';
+  const id = (location.hash || '#summary').slice(1), ok = (SECTIONS.some(s => s[0] === id) || id === 'method') ? id : 'summary';
   document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === ok));
   document.querySelectorAll('#tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.id === ok ? 'page' : 'false'));
   if (ok === 'summary') renderSummary();
