@@ -193,3 +193,16 @@ measure, own press distance, any SkillCorner league); automatic checks pinning e
   package danger with the exploration models identical to the stored values (max difference 0). Shipped model vs the
   out-of-match models used for validation: danger correlation 0.97, Shape Gap correlation 0.90, same defender 68%, same
   exact move 61%. The ideal move is not unique: several moves can be about as good.
+
+## Step 4-5: moment picker and the tool page (2026-12-16)
+- list_moments(match, team, kind): every turnover (from minute 2) and settled-defence moment in a match, 0.2 s per match.
+- Organiser answers (Discord, 2026-12-16): a hosted demo page showing player positions for selected moments is fine;
+  derived result files in the repo are fine; a GIF can be one of the two README figures if it shows exactly one thing; no MP4s
+  or external videos in the README; panels (a, b) count as separate figures. Deadline: Saturday 19 December 2026, 08:00 UTC.
+- site/: one page (pick a match, a moment type, a team; list of moments; one pitch that moves from what happened to the ideal;
+  effect and evidence). Data: site/data/<match>.json from scripts/build_site_data.py (all 20 matches). Published to GitHub Pages
+  by .github/workflows/pages.yml (enable once: Settings > Pages > Source: GitHub Actions).
+- analyse_moment now reports the runner-up defender and flags "several moves do about as well" when another defender's best
+  move is within 2 points of danger cut.
+- README figures: docs/fig1_turnover.gif and docs/fig2_settled.gif (scripts/make_gifs.py), one pitch each, actual -> ideal.
+- notebooks/try_it.ipynb: pip install from GitHub, list moments, both modes, one team's biggest improvements. Clean install checked.

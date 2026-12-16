@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Rule: moment tool</title>
+<meta name="claude:search" content="A football analysis tool: pick a moment from 20 A-League matches and see what the defending team did next to the ideal. Turnovers show who should press and who should protect; settled defence shows the one defender move that removes the most danger. A pitch diagram animates from actual to ideal beside a list of moments, with the expected effect and its evidence.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#141414);--panel:light-dark(#ffffff,#1d1d1d);--ink:light-dark(#1c1b19,#ecebe7);--muted:light-dark(#66625a,#a8a49c);--line:light-dark(#e2ded6,#33312e);--line2:light-dark(#cbc5ba,#4a4743);--good:light-dark(#1f7a4a,#5cc48a);--bad:light-dark(#b42318,#f08a7e);--pitch:light-dark(#efede8,#232322);--pl:light-dark(#c2bbad,#57534d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.2;font-weight:600}h1{font-size:clamp(24px,3vw,32px)}h2{font-size:19px}h3{font-size:16px}
+p{margin:.4em 0;max-width:72ch}.muted{color:var(--muted)}.small{font-size:13px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw)}
+button,select{font:inherit;font-size:15px;color:var(--ink)}
+:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+header .wrap{padding-top:18px;padding-bottom:16px}
+header p{margin:.35em 0 0}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;margin-top:16px}
+.ctrl label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:500}
+select{background:var(--panel);border:1px solid var(--line2);border-radius:4px;padding:9px 10px;min-height:44px;min-width:220px}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:4px;overflow:hidden}
+.seg button{background:var(--panel);border:0;padding:0 14px;min-height:42px;cursor:pointer;font-weight:500}
+.seg button+button{border-left:1px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<header><div class="wrap">
+ <h1>Defending after losing the ball</h1>
+ <p class="muted">Pick a moment from any of the 20 A-League 2024/25 matches in SkillCorner's open data. See what the defending team did, then the ideal, and what the evidence says the difference is worth.</p>
+ <div class="ctrl">
+  <div><label for="match">Match</label><select id="match"></select></div>
+  <div><label>Moment type</label><div class="seg" id="mode" role="group" aria-label="Moment type"><button type="button" data-m="turnovers" aria-pressed="true">Just lost the ball</button><button type="button" data-m="settled" aria-pressed="false">Settled defence</button></div></div>
+  <div><label for="team">Defending team</label><select id="team" style="min-width:170px"></select></div>
+  <div><label for="sort">Order</label><select id="sort" style="min-width:170px"><option value="time">Match time</option><option value="gain">Biggest improvement first</option></select></div>
+ </div>
+</div></header>
+
+<style>
+main .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:24px;padding-top:20px;padding-bottom:28px}
+@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}#listbox{order:2}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:6px}
+#listbox{display:flex;flex-direction:column;max-height:760px}
+#listhead{padding:12px 14px;border-bottom:1px solid var(--line);font-size:14px}
+#list{overflow-y:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line2)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#f3f1ec,#262523)}
+tbody tr[aria-selected=true]{background:light-dark(#ebe7df,#2e2c29);box-shadow:inset 3px 0 0 var(--ink)}
+td.n{text-align:right;white-space:nowrap}.good{color:var(--good);font-weight:600}.bad{color:var(--bad);font-weight:600}
+#view{padding:16px 18px}
+#vtitle{font-size:17px;font-weight:600}
+#pitch svg{width:100%;height:auto;display:block;border-radius:4px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:12px}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:4px;padding:0 16px;min-height:42px;cursor:pointer;font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-top:10px}.legend span{display:inline-flex;gap:6px;align-items:center}
+.facts{margin-top:14px;border-top:1px solid var(--line)}
+.facts div{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.facts b{font-weight:600}.facts .k{color:var(--muted)}
+</style>
+<main><div class="wrap">
+ <section class="box" id="listbox" aria-label="Moments"><div id="listhead"></div><div id="list"></div></section>
+ <section class="box" id="view" aria-live="polite">
+  <div id="vtitle">Loading the match…</div><div class="small muted" id="vsub"></div>
+  <div id="pitch"></div>
+  <div class="row"><div class="seg" id="state" role="group" aria-label="View"><button type="button" data-s="0" aria-pressed="true">What happened</button><button type="button" data-s="1" aria-pressed="false">Ideal</button></div><button class="btn" id="play" type="button">Play</button></div>
+  <div class="legend" id="legend"></div>
+  <div class="facts" id="facts"></div>
+ </section>
+</div></main>
+
+<style>
+.how .wrap{padding-bottom:40px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px;margin-top:12px}
+.how h3{margin-bottom:4px}.how p{font-size:14px}
+.ev{margin-top:20px}.ev td,.ev th{position:static}
+.scroll{overflow-x:auto}
+footer{border-top:1px solid var(--line);font-size:13px;color:var(--muted)}footer .wrap{padding-top:14px;padding-bottom:28px;display:flex;flex-wrap:wrap;gap:8px 24px}
+footer a{color:var(--ink)}
+</style>
+<section class="how"><div class="wrap">
+ <h2>How the ideal is worked out</h2>
+ <div class="cols">
+  <div><h3>Just lost the ball</h3><p>At the moment of the turnover every outfield player of the team that lost the ball has one job, from his speed and distance: <b>press</b> (can reach the ball carrier within 1.5 s), <b>protect</b> (goal-side, or can get there before the ball) or <b>out of play</b>. The ideal adds the nearest players who can still reach the carrier, up to the number of pressers the data shows helps in that area of the pitch, removes pressers only where extra pressers are shown to hurt, and sends every out-of-play player who can get back goal-side.</p></div>
+  <div><h3>Settled defence</h3><p>For a pass against an organised defence, a pass model built from the 20 matches scores the danger: for every possible receiver, the chance he is picked, times the chance the pass arrives, times the threat he would then have. The tool tries 16 realistic moves (1.75 m or 3.5 m, 8 directions) for each of the five defenders nearest the ball and keeps the one that removes the most danger. Shape Gap is that cut minus what a tiny 0.3 to 0.6 m move would achieve.</p></div>
+ </div>
+ <div class="ev"><h3>Evidence behind the turnover values</h3><p class="small muted">Change per 100 turnovers (percentage points), from 2,717 turnovers in 20 matches. "Held" is how often the value pointed the same way when re-estimated on half the matches it was not fitted on (200 random splits). The tool only quotes values that held at least 90% of the time.</p>
+  <div class="scroll"><table id="evt"></table></div></div>
+</div></section>
+<footer><div class="wrap"><span>Data: SkillCorner open data, A-League 2024/25 (20 matches), used under the competition rules.</span><a href="https://github.com/ShubhamTanna/first-rule">Code and method: github.com/ShubhamTanna/first-rule</a><span>Analytics Cup 2.0 entry: The First Rule of Losing the Ball</span></div></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const f1 = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
+const KIT = {'Adelaide United': ['#d71920', '#1c1b19'], 'Wellington P FC': ['#ffc72c', '#1c1b19'], 'Melbourne V FC': ['#0b2b5c', '#8fb3e0'], 'Sydney FC': ['#6cace4', '#0a2240'], 'CC Mariners': ['#f7d117', '#0b2a5b'], 'Perth Glory': ['#4b2e83', '#f58220'], 'Brisbane FC': ['#f26b1d', '#1d2a4d'], 'Western United': ['#1e7b3c', '#1c1b19'], 'Macarthur FC': ['#1c1b19', '#c9a227'], 'Newcastle': ['#0d2c6c', '#d71920'], 'Melbourne City': ['#6caddf', '#1c2c5b'], 'Western Sydney': ['#c8102e', '#1c1b19'], 'Auckland FC': ['#1f4fa3', '#9bb7e0']};
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const lum = h => { const [r, g, b] = rgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+const dist = (a, b) => { const A = rgb(a), B = rgb(b); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); };
+const kit = n => KIT[n] || ['#475569', '#94a3b8'];
+const onC = c => lum(c) > .4 ? '#1c1b19' : '#ffffff';
+const shade = (c, k) => '#' + rgb(c).map(v => Math.round(v * k).toString(16).padStart(2, '0')).join('');
+const lineOf = c => lum(c) > .4 ? shade(c, .62) : c;
+function pair(a, b) { const A = kit(a)[0]; let B = kit(b)[0]; if (dist(A, B) < 130) B = kit(b)[1]; if (dist(A, B) < 130) B = '#8a857b'; return [A, B]; }
+
+let IDX = [], DOC = null, mode = 'turnovers', sel = 0, rows = [], anim = null;
+const store = {get: k => { try { return localStorage.getItem('fr-' + k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem('fr-' + k, v); } catch (e) {} }};
+
+// ---------------- pitch
+function pitch(inner, vb) {
+  const L = 'var(--pl)', st = `fill="none" stroke="${L}" stroke-width=".35"`;
+  let s = `<svg viewBox="${vb.join(' ')}" role="img" aria-label="Pitch"><rect x="-60" y="-40" width="120" height="80" fill="var(--pitch)"/>`;
+  s += `<rect x="-52.5" y="-34" width="105" height="68" ${st}/><line x1="0" y1="-34" x2="0" y2="34" stroke="${L}" stroke-width=".35"/><circle r="9.15" ${st}/>`;
+  for (const x of [-52.5, 36]) s += `<rect x="${x}" y="-20.16" width="16.5" height="40.32" ${st}/>`;
+  for (const x of [-52.5, 47]) s += `<rect x="${x}" y="-9.16" width="5.5" height="18.32" ${st}/>`;
+  s += `<rect x="52.5" y="-3.66" width="1.4" height="7.32" ${st}/><rect x="-53.9" y="-3.66" width="1.4" height="7.32" ${st}/>`;
+  s += `<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>`;
+  return s + inner + '</svg>';
+}
+const dot = (c, hollow) => `<svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="${hollow ? 5.2 : 6}" fill="${hollow ? '#fff' : c}" stroke="${hollow ? c : 'rgba(0,0,0,.25)'}" stroke-width="${hollow ? 1.6 : 1}"/></svg>`;
+const ln = (c, dash) => `<svg width="24" height="10" aria-hidden="true"><line x1="1" y1="5" x2="23" y2="5" stroke="${c}" stroke-width="${dash ? 1.6 : 2.4}" ${dash ? 'stroke-dasharray="3 2"' : ''}/></svg>`;
+
+// draw a moment at interpolation k (0 = what happened, 1 = ideal)
+function drawTurnover(m, k) {
+  const [cT, cO] = pair(m.d, m.a), lc = lineOf(cT), [bx, by] = m.ball, Y = y => -y;
+  let under = '', over = '';
+  for (const p of m.pl) {
+    const [n, att, , gk, x, y, job, ideal, mv, far] = p;
+    if (att) { over += `<g transform="translate(${x},${Y(y)})"><circle r="1.6" fill="${cO}" stroke="rgba(0,0,0,.2)" stroke-width=".25"/><text y=".55" text-anchor="middle" font-size="1.45" font-weight="600" fill="${onC(cO)}">${esc(n ?? '')}</text></g>`; continue; }
+    if (gk) { over += `<rect x="${x - 1.4}" y="${Y(y) - 1.4}" width="2.8" height="2.8" fill="${cT}"/>`; continue; }
+    const moves = mv && ideal !== job, tx = moves ? (ideal === 'press' ? bx + (x - bx) * .14 : mv[0]) : x, ty = moves ? (ideal === 'press' ? by + (y - by) * .14 : mv[1]) : y;
+    const px = x + (tx - x) * k, py = y + (ty - y) * k, j = k > .5 ? ideal : job;
+    if (moves && k > 0) { under += `<circle cx="${x}" cy="${Y(y)}" r="1.45" fill="none" stroke="${lc}" stroke-width=".35" stroke-dasharray=".7 .5"/>`; under += `<line x1="${x}" y1="${Y(y)}" x2="${px}" y2="${Y(py)}" stroke="currentColor" stroke-width=".32" marker-end="url(#ar)" style="color:var(--ink)" opacity=".85"/>`; }
+    if (j === 'press') under += `<line x1="${px}" y1="${Y(py)}" x2="${bx}" y2="${Y(by)}" stroke="${lc}" stroke-width=".7" stroke-linecap="round"/>`;
+    if (j === 'protect') { const dx = 52.5 - px, dy = -py, d = Math.hypot(dx, dy) || 1; under += `<line x1="${px}" y1="${Y(py)}" x2="${px + dx / d * 5}" y2="${Y(py + dy / d * 5)}" stroke="${lc}" stroke-width=".45" stroke-dasharray="1.1 .8"/>`; }
+    const hollow = j === 'out';
+    over += `<g transform="translate(${px},${Y(py)})" ${far && k > .5 ? 'opacity=".35"' : ''}><circle r="${hollow ? 1.45 : 1.6}" fill="${hollow ? 'var(--panel)' : cT}" stroke="${hollow ? lc : (moves ? 'var(--ink)' : 'rgba(0,0,0,.2)')}" stroke-width="${hollow ? .5 : moves ? .5 : .25}"/><text y=".55" text-anchor="middle" font-size="1.45" font-weight="600" fill="${hollow ? lc : onC(cT)}">${esc(n ?? '')}</text></g>`;
+  }
+  over += `<circle cx="${bx}" cy="${Y(by)}" r=".8" fill="#fff" stroke="#1c1b19" stroke-width=".35"/>`;
+  $('pitch').innerHTML = pitch(under + over, [-55, -36.5, 110, 73]);
+}
+function drawSettled(m, k) {
+  const [cT, cO] = pair(m.d, m.a), lc = lineOf(cT), [bx, by] = m.ball, Y = y => -y;
+  let under = '', over = '';
+  for (const p of m.pl) {
+    const [n, att, , gk, x, y, mv] = p;
+    if (att) { over += `<g transform="translate(${x},${Y(y)})"><circle r="1.6" fill="${cO}" stroke="rgba(0,0,0,.2)" stroke-width=".25"/><text y=".55" text-anchor="middle" font-size="1.45" font-weight="600" fill="${onC(cO)}">${esc(n ?? '')}</text></g>`; continue; }
+    if (gk) { over += `<rect x="${x - 1.4}" y="${Y(y) - 1.4}" width="2.8" height="2.8" fill="${cT}"/>`; continue; }
+    const px = mv ? x + (mv[0] - x) * k : x, py = mv ? y + (mv[1] - y) * k : y;
+    if (mv && k > 0) { under += `<circle cx="${x}" cy="${Y(y)}" r="1.45" fill="none" stroke="${lc}" stroke-width=".35" stroke-dasharray=".7 .5"/><line x1="${x}" y1="${Y(y)}" x2="${px}" y2="${Y(py)}" stroke="currentColor" stroke-width=".32" marker-end="url(#ar)" style="color:var(--ink)" opacity=".85"/>`; }
+    over += `<g transform="translate(${px},${Y(py)})"><circle r="1.6" fill="${cT}" stroke="${mv ? 'var(--ink)' : 'rgba(0,0,0,.2)'}" stroke-width="${mv ? .55 : .25}"/><text y=".55" text-anchor="middle" font-size="1.45" font-weight="600" fill="${onC(cT)}">${esc(n ?? '')}</text></g>`;
+  }
+  over += `<circle cx="${bx}" cy="${Y(by)}" r=".8" fill="#fff" stroke="#1c1b19" stroke-width=".35"/>`;
+  const W = 72, H = 50, cx = Math.min(55 - W / 2, Math.max(-55 + W / 2, bx + 8)), cy = Math.min(36.5 - H / 2, Math.max(-36.5 + H / 2, by));
+  $('pitch').innerHTML = pitch(under + over, [cx - W / 2, -(cy + H / 2), W, H]);
+}
+const draw = (m, k) => mode === 'turnovers' ? drawTurnover(m, k) : drawSettled(m, k);
+
+// ---------------- text for one moment
+const jobsTxt = j => `${j.press} pressing, ${j.protect} protecting, ${j.out} out of play`;
+function facts(m) {
+  const [cT, cO] = pair(m.d, m.a), lc = lineOf(cT);
+  if (mode === 'turnovers') {
+    $('vtitle').textContent = `${m.d} lose the ball in the ${m.w}, ${m.t}`;
+    $('vsub').textContent = `${m.a} attack to the right. Positions at the moment the ball was lost.`;
+    $('legend').innerHTML = `<span>${dot(cT)}${esc(m.d)}</span><span>${dot(cO)}${esc(m.a)}</span><span>${ln(lc)}pressing: line to the ball</span><span>${ln(lc, 1)}protecting: line towards own goal</span><span>${dot(lc, 1)}out of play</span><span>${ln('currentColor')}job change (Ideal)</span><span style="opacity:.45">${dot(lc, 1)}faded: too far to get back</span>`;
+    const ch = m.pl.filter(p => !p[1] && p[6] && p[6] !== p[7]).map(p => `${esc(p[2])} (#${esc(p[0])}): ${p[6] === 'out' ? 'out of play' : p[6]} → ${p[7]}`);
+    const far = m.pl.filter(p => !p[1] && p[9]).length;
+    const same = !ch.length;
+    const eff = same ? 'These were already the ideal jobs.' : [m.wb == null ? 'Ball won back within 5 s: no clear effect' : `Ball won back within 5 s: <b class="${m.wb > 0 ? 'good' : 'bad'}">${f1(m.wb)} pts</b>`, m.bx == null ? 'Opponent box entry within 10 s: no clear effect' : `Opponent box entry within 10 s: <b class="${m.bx < 0 ? 'good' : 'bad'}">${f1(m.bx)} pts</b>`].join('<br>');
+    $('facts').innerHTML = `<div><span class="k">What happened</span><span>${jobsTxt(m.jobs)}</span></div><div><span class="k">Ideal</span><span>${jobsTxt(m.ideal)}</span></div>` +
+      (same ? '' : `<div><span class="k">Changes</span><span>${ch.join('<br>')}${far ? `<br><span class="muted">${far} out-of-play player${far > 1 ? 's were' : ' was'} too far to get back within 5 s.</span>` : ''}</span></div>`) +
+      `<div><span class="k">Expected effect</span><span>${eff}${same ? '' : '<br><span class="small muted">Average change for moments like this, from 2,717 turnovers. Not a prediction for this one.</span>'}</span></div>`;
+  } else {
+    $('vtitle').textContent = `${m.d} defending in a ${m.w}, ${m.t}`;
+    $('vsub').textContent = `${m.a} attack to the right. Positions at the moment of the pass.`;
+    $('legend').innerHTML = `<span>${dot(cT)}${esc(m.d)}</span><span>${dot(cO)}${esc(m.a)}</span><span>${ln('currentColor')}suggested move</span>`;
+    $('facts').innerHTML = `<div><span class="k">Ideal</span><span><b>${esc(m.mv.name)} (#${esc(m.mv.number)})</b> moves ${m.mv.metres.toFixed(1)} m</span></div>` +
+      `<div><span class="k">Effect</span><span>Cuts the attack's danger by <b class="good">${m.cut.toFixed(0)}%</b> (Shape Gap ${m.gap.toFixed(1)}%)</span></div>` +
+      (m.sim && m.ru ? `<div><span class="k">Note</span><span>Several moves do about as well: moving ${esc(m.ru.name)} (#${esc(m.ru.number)}) instead would cut it by ${m.ru.danger_cut_pct.toFixed(0)}%.</span></div>` : '') +
+      `<div><span class="k">Danger</span><span class="small muted">Expected goals the attack creates from this pass, from a pass model built only from the 20 matches. Better-placed defences conceded fewer box entries in matched real moments (15.7 vs 18.2 per 100).</span></div>`;
+  }
+}
+
+// ---------------- the list
+const effCell = m => { const a = m.wb != null ? `<div>won back <span class="${m.wb > 0 ? 'good' : 'bad'}">${f1(m.wb)}</span></div>` : '', b = m.bx != null ? `<div>box entries <span class="${m.bx < 0 ? 'good' : 'bad'}">${f1(m.bx)}</span></div>` : '';
+  return a || b ? a + b : '<span class="muted">' + (m.jobs.press === m.ideal.press && m.jobs.protect === m.ideal.protect ? 'already ideal' : 'no clear effect') + '</span>'; };
+const gainOf = m => mode === 'turnovers' ? -((m.bx ?? 0) * -1 + (m.wb ?? 0)) : -m.gap;
+function renderList() {
+  const t = $('team').value, srt = $('sort').value;
+  rows = (DOC[mode] || []).filter(m => !t || m.d === t);
+  if (srt === 'gain') rows = [...rows].sort((a, b) => gainOf(a) - gainOf(b));
+  const n = rows.length;
+  $('listhead').textContent = `${n} ${mode === 'turnovers' ? 'turnovers' : 'settled-defence moments'}${t ? ` with ${t} defending` : ''}`;
+  const cell = m => mode === 'turnovers'
+    ? `<td>${esc(m.t)}</td><td>${esc(m.d)}<div class="small muted">${esc(m.w)}</div></td><td>${m.jobs.press}-${m.jobs.protect}-${m.jobs.out} → ${m.ideal.press}-${m.ideal.protect}-${m.ideal.out}</td><td class="n small">${effCell(m)}</td>`
+    : `<td>${esc(m.t)}</td><td>${esc(m.d)}<div class="small muted">${esc(m.w)}</div></td><td>${esc(m.mv.name)}, ${m.mv.metres.toFixed(1)} m</td><td class="n">${m.cut.toFixed(0)}%</td>`;
+  const head = mode === 'turnovers' ? '<th>Time</th><th>Defending</th><th>Jobs → ideal<div style="font-weight:400">press-protect-out</div></th><th class="n">Expected effect<div style="font-weight:400">pts per 100</div></th>' : '<th>Time</th><th>Defending</th><th>Ideal move</th><th class="n">Danger cut</th>';
+  $('list').innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${rows.map((m, i) => `<tr data-i="${i}" aria-selected="${i === sel}" tabindex="0">${cell(m)}</tr>`).join('')}</tbody></table>`;
+}
+function choose(i, scroll) {
+  sel = Math.max(0, Math.min(i, rows.length - 1));
+  document.querySelectorAll('#list tbody tr').forEach(r => r.setAttribute('aria-selected', +r.dataset.i === sel));
+  if (scroll) document.querySelector(`#list tr[data-i="${sel}"]`)?.scrollIntoView({block: 'nearest'});
+  const m = rows[sel]; if (!m) { $('pitch').innerHTML = ''; $('facts').innerHTML = ''; return; }
+  stop(); setState(0); facts(m);
+}
+function setState(s) { document.querySelectorAll('#state button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.s === s)); if (rows[sel]) draw(rows[sel], s); }
+function stop() { if (anim) cancelAnimationFrame(anim); anim = null; $('play').textContent = 'Play'; }
+function play() {
+  if (anim) { stop(); return; }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setState(1); return; }
+  $('play').textContent = 'Stop'; let t0 = null;
+  const ease = x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
+  const loop = ts => { if (t0 == null) t0 = ts; const t = ((ts - t0) / 1000) % 4.2; const k = t < 1.2 ? 0 : t < 2.2 ? ease(t - 1.2) : 1;
+    document.querySelectorAll('#state button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.s === (k > .5 ? 1 : 0))); draw(rows[sel], k); anim = requestAnimationFrame(loop); };
+  anim = requestAnimationFrame(loop);
+}
+
+// ---------------- loading
+async function loadMatch(id) {
+  $('vtitle').textContent = 'Loading the match…'; $('facts').innerHTML = ''; $('pitch').innerHTML = '';
+  try { DOC = await fetch(`data/${id}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  catch (e) { $('vtitle').textContent = 'This match could not be loaded.'; return; }
+  const mt = DOC.match;
+  $('team').innerHTML = `<option value="">Both teams</option><option>${esc(mt.home)}</option><option>${esc(mt.away)}</option>`;
+  store.set('match', id); sel = 0; renderList(); choose(0);
+}
+function setMode(m) { mode = m; document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); sel = 0; renderList(); choose(0); }
+
+$('mode').onclick = e => { const b = e.target.closest('button[data-m]'); if (b) setMode(b.dataset.m); };
+$('state').onclick = e => { const b = e.target.closest('button[data-s]'); if (b) { stop(); setState(+b.dataset.s); } };
+$('play').onclick = play;
+$('team').onchange = () => { sel = 0; renderList(); choose(0); };
+$('sort').onchange = () => { sel = 0; renderList(); choose(0, true); };
+$('match').onchange = () => loadMatch($('match').value);
+$('list').onclick = e => { const r = e.target.closest('tr[data-i]'); if (r) choose(+r.dataset.i); };
+$('list').onkeydown = e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); choose(sel + (e.key === 'ArrowDown' ? 1 : -1), true); document.querySelector(`#list tr[data-i="${sel}"]`)?.focus(); } if (e.key === 'Enter') play(); };
+
+// evidence table (the values shipped with the tool)
+const AREA = {high: 'Attacking third', mid: 'Middle third', deep: 'Own third'};
+fetch('data/values.json').then(r => r.json()).then(EV => {
+  const c = (v, h, goodIfUp) => `<td class="n ${h >= .9 ? ((v > 0) === goodIfUp ? 'good' : 'bad') : 'muted'}">${f1(v)}</td><td class="n muted">${Math.round(h * 100)}%</td>`;
+  const steps = [['presser_1', '1st presser'], ['presser_2', '2nd presser'], ['presser_3', '3rd presser']];
+  $('evt').innerHTML = '<thead><tr><th>Pitch area</th><th>Change</th><th class="n">Ball won back</th><th class="n">Held</th><th class="n">Opponent box entry</th><th class="n">Held</th></tr></thead><tbody>' +
+    ['high', 'mid', 'deep'].map(th => steps.map(([k, lab]) => { const e = EV.evidence[th][k];
+      return `<tr><td>${AREA[th]}</td><td>${lab}, instead of a protector</td>${c(e.won_back_pts, e.won_back_same_direction_unseen, true)}${c(e.box_entry_pts, e.box_entry_same_direction_unseen, false)}</tr>`; }).join('') +
+      `<tr><td>${AREA[th]}</td><td>One more protector, instead of out of play</td><td class="n muted">–</td><td class="n muted"></td>${c(EV.evidence[th].protector.box_entry_pts, EV.evidence[th].protector.box_entry_same_direction_unseen, false)}</tr>`).join('') + '</tbody>';
+}).catch(() => {});
+
+fetch('data/index.json').then(r => r.json()).then(idx => {
+  IDX = idx;
+  $('match').innerHTML = idx.map(m => `<option value="${m.id}">${esc(m.date)}: ${esc(m.home)} ${m.score[0]}-${m.score[1]} ${esc(m.away)}</option>`).join('');
+  const saved = store.get('match'); const first = idx.some(m => String(m.id) === saved) ? saved : String(idx[0].id);
+  $('match').value = first; loadMatch(first);
+}).catch(() => { $('vtitle').textContent = 'The match list could not be loaded.'; });
+}
+</script>
+</body>
+</html>

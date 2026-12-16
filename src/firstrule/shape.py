@@ -263,16 +263,24 @@ def load_model() -> dict:
 
 
 def analyse_moment(match: Match, when: str | None = None, event_id: str | None = None, model: dict | None = None) -> dict:
-    """Best single realistic move for the five defenders nearest the ball, and the Shape Gap."""
-    M = model or load_model()
+    """Best single realistic move for the five defenders nearest the ball, and the Shape Gap.
+
+    Pick the moment by match time (``when="37:00"``, the nearest settled moment at or before it) or ``event_id``.
+    """
     P = {p["event_id"]: p for p in passes(match)}
-    S = settled_moments(match)
     if event_id is None:
+        S = settled_moments(match)
         mm, ss = (int(x) for x in str(when).split(":"))
         sec = S.minute * 60 + S.second
         before = sec[sec <= mm * 60 + ss + 2]
         event_id = S.loc[before.idxmax() if len(before) else (sec - (mm * 60 + ss)).abs().idxmin(), "event_id"]
-    p = P[str(event_id)]
+    return _analyse_moment(match, P[str(event_id)], model or load_model())
+
+
+NEAR_EQUAL_PTS = 2.0  # another defender's best move within 2 points of danger cut counts as "about as good"
+
+
+def _analyse_moment(match: Match, p: dict, M: dict) -> dict:
     att, cands = candidates(match, p)
     pos, vel, passer = p["pos"], p["vel"], p["passer"]
     ball = pos[passer]
@@ -281,19 +289,23 @@ def analyse_moment(match: Match, when: str | None = None, event_id: str | None =
     base, dz, tag = single_best(M, pos, vel, att, passer, cands, defs, 1.0)
     _, dzp, _ = single_best(M, pos, vel, att, passer, cands, defs, PLACEBO)
     k = int(np.argmin(dz)); mover = int(tag[k]); to = pos[mover] + OFF[k % len(OFF)]
+    cut = lambda v: float(100 * (base - v) / base)
+    per_def = sorted(((cut(dz[tag == d].min()), int(d)) for d in defs), reverse=True)
+    runner = per_def[1] if len(per_def) > 1 else (None, None)
     meta = {int(q["id"]): q for q in match.meta["players"]}
     name = lambda pid: meta[pid].get("short_name") or f'{meta[pid].get("first_name", "")} {meta[pid].get("last_name", "")}'.strip()
     att_team = match.meta["home_team"] if p["team"] == match.home_team_id else match.meta["away_team"]
     def_team = match.meta["away_team"] if p["team"] == match.home_team_id else match.meta["home_team"]
-    players = [{"id": int(match.player_ids[i]), "name": name(int(match.player_ids[i])), "number": meta[int(match.player_ids[i])].get("number"),
-                "attacking": bool(att[i]), "role": str(match.roles[i]), "x": round(float(pos[i, 0]), 2), "y": round(float(pos[i, 1]), 2),
-                "checked": int(i) in set(map(int, defs)), "move_to": [round(float(to[0]), 2), round(float(to[1]), 2)] if int(i) == mover else None}
+    pid = lambda i: int(match.player_ids[i])
+    players = [{"id": pid(i), "name": name(pid(i)), "number": meta[pid(i)].get("number"), "attacking": bool(att[i]), "role": str(match.roles[i]),
+                "x": round(float(pos[i, 0]), 2), "y": round(float(pos[i, 1]), 2), "checked": int(i) in set(map(int, defs)),
+                "move_to": [round(float(to[0]), 2), round(float(to[1]), 2)] if int(i) == mover else None}
                for i in range(len(pos)) if np.isfinite(pos[i, 0])]
-    return {"match_id": match.match_id, "event_id": str(event_id), "time": f"{p['minute']}:{p['second']:02d}", "period": p["period"],
+    return {"match_id": match.match_id, "event_id": p["event_id"], "time": f"{p['minute']}:{p['second']:02d}", "period": p["period"],
             "defending": def_team["short_name"], "attacking": att_team["short_name"], "block": p["oop"].replace("_", " "),
             "ball": [round(float(c), 2) for c in ball], "players": players,
-            "mover": {"name": name(int(match.player_ids[mover])), "number": meta[int(match.player_ids[mover])].get("number"),
-                      "metres": round(float(np.linalg.norm(OFF[k % len(OFF)])), 2)},
+            "mover": {"name": name(pid(mover)), "number": meta[pid(mover)].get("number"), "metres": round(float(np.linalg.norm(OFF[k % len(OFF)])), 2)},
+            "runner_up": None if runner[1] is None else {"name": name(pid(runner[1])), "number": meta[pid(runner[1])].get("number"), "danger_cut_pct": round(runner[0], 1)},
+            "several_moves_similar": runner[0] is not None and per_def[0][0] - runner[0] < NEAR_EQUAL_PTS,
             "danger_actual": round(float(base), 5), "danger_ideal": round(float(dz.min()), 5),
-            "danger_cut_pct": round(float(100 * (base - dz.min()) / base), 1),
-            "shape_gap_pct": round(float(100 * (dzp.min() - dz.min()) / base), 1)}
+            "danger_cut_pct": round(cut(dz.min()), 1), "shape_gap_pct": round(float(100 * (dzp.min() - dz.min()) / base), 1)}
