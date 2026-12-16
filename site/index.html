@@ -21,83 +21,115 @@ button,select{font:inherit;font-size:15px;color:var(--ink)}
 </style>
 </head>
 <body>
-
 <style>
 header{border-bottom:1px solid var(--line);background:var(--panel)}
 header .wrap{padding-top:18px;padding-bottom:16px}
 header p{margin:.35em 0 0}
-.ctrl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;margin-top:16px}
-.ctrl label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:500}
-select{background:var(--panel);border:1px solid var(--line2);border-radius:4px;padding:9px 10px;min-height:44px;min-width:220px;max-width:calc(100vw - 32px)}
+.flow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:12px;font-size:14px}
+.flow span.st{display:inline-flex;align-items:center;gap:7px;font-weight:500}
+.flow .ar{color:var(--muted)}
+.num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;font-weight:600;flex:none}
+select{background:var(--panel);border:1px solid var(--line2);border-radius:4px;padding:9px 10px;min-height:44px;width:100%;max-width:calc(100vw - 32px)}
 .seg{display:inline-flex;border:1px solid var(--ink);border-radius:4px;overflow:hidden}
 .seg button{background:var(--panel);border:0;padding:0 14px;min-height:42px;cursor:pointer;font-weight:500}
 .seg button+button{border-left:1px solid var(--ink)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-</style>
-<header><div class="wrap">
- <h1>Defending after losing the ball</h1>
- <p class="muted">Pick a moment from any of the 20 A-League 2024/25 matches in SkillCorner's open data. See what the defending team did, then the ideal, and what the evidence says the difference is worth.</p>
- <div class="ctrl">
-  <div><label for="match">Match</label><select id="match"></select></div>
-  <div><label>Moment type</label><div class="seg" id="mode" role="group" aria-label="Moment type"><button type="button" data-m="turnovers" aria-pressed="true">Just lost the ball</button><button type="button" data-m="settled" aria-pressed="false">Settled defence</button></div></div>
-  <div><label for="team">Defending team</label><select id="team" style="min-width:170px"></select></div>
-  <div><label for="sort">Order</label><select id="sort" style="min-width:170px"><option value="time">Match time</option><option value="gain">Biggest improvement first</option></select></div>
- </div>
-</div></header>
-
-<style>
-main .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:24px;padding-top:20px;padding-bottom:28px}
-@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}#listbox{order:2}}
+main .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);grid-template-rows:auto 1fr;gap:20px 24px;padding-top:20px;padding-bottom:28px}
+#s1{grid-row:1/3}
+@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}#s1{grid-row:auto}#list{max-height:340px}}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:6px}
-#listbox{display:flex;flex-direction:column;max-height:760px}
-#listhead{padding:12px 14px;border-bottom:1px solid var(--line);font-size:14px}
-#list{overflow-y:auto}
+.sh{display:flex;align-items:baseline;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.sh h2{font-size:16px;display:flex;align-items:center;gap:9px}.sh .muted{font-size:13px}
+#s1{display:flex;flex-direction:column;max-height:900px}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.ctrl .full{grid-column:1/-1}
+.ctrl label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:500}
+.ctrl .seg{display:flex}.ctrl .seg button{flex:1}
+#listhead{padding:9px 16px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line)}
+#list{overflow-y:auto;flex:1}
 table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
 th{position:sticky;top:0;background:var(--panel);text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line2)}
 td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#f3f1ec,#262523)}
-tbody tr[aria-selected=true]{background:light-dark(#ebe7df,#2e2c29);box-shadow:inset 3px 0 0 var(--ink)}
-td.n{text-align:right;white-space:nowrap}.good{color:var(--good);font-weight:600}.bad{color:var(--bad);font-weight:600}
-#view{padding:16px 18px}
-#vtitle{font-size:17px;font-weight:600}
-#pitch svg{width:100%;height:auto;display:block;border-radius:4px;margin-top:12px}
-.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:12px}
-.btn{background:var(--ink);color:var(--bg);border:0;border-radius:4px;padding:0 16px;min-height:42px;cursor:pointer;font-weight:500}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-top:10px}.legend span{display:inline-flex;gap:6px;align-items:center}
-.facts{margin-top:14px;border-top:1px solid var(--line)}
-.facts div{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
-.facts b{font-weight:600}.facts .k{color:var(--muted)}
-</style>
-<main><div class="wrap">
- <section class="box" id="listbox" aria-label="Moments"><div id="listhead"></div><div id="list"></div></section>
- <section class="box" id="view" aria-live="polite">
-  <div id="vtitle">Loading the match…</div><div class="small muted" id="vsub"></div>
-  <div id="pitch"></div>
-  <div class="row"><div class="seg" id="state" role="group" aria-label="View"><button type="button" data-s="0" aria-pressed="true">What happened</button><button type="button" data-s="1" aria-pressed="false">Ideal</button></div><button class="btn" id="play" type="button">Play</button></div>
-  <div class="legend" id="legend"></div>
-  <div class="facts" id="facts"></div>
- </section>
-</div></main>
-
-<style>
-.how .wrap{padding-bottom:40px}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px;margin-top:12px}
-.how h3{margin-bottom:4px}.how p{font-size:14px}
-.ev{margin-top:20px}.ev td,.ev th{position:static}
-.scroll{overflow-x:auto}
+#list tbody tr{cursor:pointer}#list tbody tr:hover{background:light-dark(#f3f1ec,#262523)}
+#list tbody tr[aria-selected=true]{background:light-dark(#ebe7df,#2e2c29);box-shadow:inset 3px 0 0 var(--ink)}
+td.n,th.n{text-align:right;white-space:nowrap}.good{color:var(--good);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.proc{list-style:none;margin:0;padding:6px 16px 10px}
+.proc li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.proc li:last-child{border-bottom:0}.proc .k{color:var(--muted)}
+#out{padding:0 0 14px}
+#vtitle{font-size:17px;font-weight:600;padding:14px 16px 0}#vsub{padding:2px 16px 0}
+.pw{position:relative;margin:12px 16px 0}
+#pitch svg{width:100%;height:auto;display:block;border-radius:4px}
+.still{margin:12px 16px 0;padding:10px 14px;border:1px solid var(--line2);border-left:3px solid var(--good);border-radius:4px;font-size:14px}.still[hidden],.scrub[hidden]{display:none}
+#oldbanner{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line2);border-radius:4px;padding:8px 14px;font-size:14px;font-weight:500;box-shadow:0 1px 6px rgba(0,0,0,.08);max-width:calc(100% - 24px);text-align:center}
+#banner[hidden]{display:none}
+.scrub{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;margin:12px 16px 0}
+.end{background:none;border:0;padding:6px 0;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+.end[aria-current=true]{color:var(--ink)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ink) var(--p,0%),var(--line2) var(--p,0%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ink) var(--p,0%),var(--line2) var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--panel);border:2px solid var(--ink);margin-top:-6px}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--panel);border:2px solid var(--ink)}
+input[type=range]:disabled{cursor:default;opacity:.4}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:4px;padding:0 16px;min-height:40px;min-width:76px;cursor:pointer;font-weight:500}
+.btn:disabled{opacity:.35;cursor:default}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:10px 16px 0}.legend span{display:inline-flex;gap:6px;align-items:center}
+.facts{margin:12px 16px 0;border-top:1px solid var(--line)}
+.facts div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.facts .k{color:var(--muted)}
+.ev .wrap{padding-bottom:36px}.ev h2{font-size:17px}.ev p{font-size:14px}
+.scroll{overflow-x:auto}.ev table{margin-top:8px}.ev th{position:static}
 footer{border-top:1px solid var(--line);font-size:13px;color:var(--muted)}footer .wrap{padding-top:14px;padding-bottom:28px;display:flex;flex-wrap:wrap;gap:8px 24px}
 footer a{color:var(--ink)}
 </style>
-<section class="how"><div class="wrap">
- <h2>How the ideal is worked out</h2>
- <div class="cols">
-  <div><h3>Just lost the ball</h3><p>At the moment of the turnover every outfield player of the team that lost the ball has one job, from his speed and distance: <b>press</b> (can reach the ball carrier within 1.5 s), <b>protect</b> (goal-side, or can get there before the ball) or <b>out of play</b>. The ideal adds the nearest players who can still reach the carrier, up to the number of pressers the data shows helps in that area of the pitch, removes pressers only where extra pressers are shown to hurt, and sends every out-of-play player who can get back goal-side.</p></div>
-  <div><h3>Settled defence</h3><p>For a pass against an organised defence, a pass model built from the 20 matches scores the danger: for every possible receiver, the chance he is picked, times the chance the pass arrives, times the threat he would then have. The tool tries 16 realistic moves (1.75 m or 3.5 m, 8 directions) for each of the five defenders nearest the ball and keeps the one that removes the most danger. Shape Gap is that cut minus what a tiny 0.3 to 0.6 m move would achieve.</p></div>
- </div>
- <div class="ev"><h3>Evidence behind the turnover values</h3><p class="small muted">Change per 100 turnovers (percentage points), from 2,717 turnovers in 20 matches. "Held" is how often the value pointed the same way when re-estimated on half the matches it was not fitted on (200 random splits). The tool only quotes values that held at least 90% of the time.</p>
-  <div class="scroll"><table id="evt"></table></div></div>
+<header><div class="wrap">
+ <h1>Defending after losing the ball</h1>
+ <p class="muted">Pick a moment from the 20 A-League 2024/25 matches in SkillCorner's open data. The tool checks every defender and shows the ideal positions, and what the evidence says the difference is worth.</p>
+ <div class="flow" aria-label="How the tool works"><span class="st"><span class="num">1</span>Input: a moment</span><span class="ar">→</span><span class="st"><span class="num">2</span>Process: the tool checks every defender</span><span class="ar">→</span><span class="st"><span class="num">3</span>Output: the ideal and what it is worth</span></div>
+</div></header>
+
+<main><div class="wrap">
+ <section class="box" id="s1" aria-labelledby="h1s">
+  <div class="sh"><h2 id="h1s"><span class="num">1</span>Input</h2><span class="muted">pick a moment</span></div>
+  <div class="ctrl">
+   <div class="full"><label for="match">Match</label><select id="match"></select></div>
+   <div class="full"><label>Moment type</label><div class="seg" id="mode" role="group" aria-label="Moment type"><button type="button" data-m="turnovers" aria-pressed="true">Just lost the ball</button><button type="button" data-m="settled" aria-pressed="false">Settled defence</button></div></div>
+   <div><label for="team">Defending team</label><select id="team"></select></div>
+   <div><label for="sort">Order</label><select id="sort"><option value="gain">Biggest improvement</option><option value="time">Match time</option></select></div>
+  </div>
+  <div id="listhead"></div><div id="list"></div>
+ </section>
+
+ <section class="box" id="s2" aria-labelledby="h2s">
+  <div class="sh"><h2 id="h2s"><span class="num">2</span>Process</h2><span class="muted">what the tool checked for this moment</span></div>
+  <ol class="proc" id="proc"></ol>
+ </section>
+
+ <section class="box" id="s3" aria-labelledby="h3s" aria-live="polite">
+  <div class="sh"><h2 id="h3s"><span class="num">3</span>Output</h2><span class="muted">what happened, moving to the ideal</span></div>
+  <div id="out">
+   <div id="vtitle">Loading the match…</div><div class="small muted" id="vsub"></div>
+   <div class="pw"><div id="pitch"></div></div>
+   <div class="still" id="still" hidden><b>Already ideal.</b> Every player was in the right job, so there is nothing to move.</div>
+   <div class="scrub" id="scrub">
+    <button class="end" id="e0" type="button">What happened</button>
+    <input type="range" id="k" min="0" max="1000" value="0" aria-label="From what happened to the ideal">
+    <button class="end" id="e1" type="button">Ideal</button>
+    <button class="btn" id="play" type="button">Play</button>
+   </div>
+   <div class="legend" id="legend"></div>
+   <div class="facts" id="facts"></div>
+  </div>
+ </section>
+</div></main>
+
+<section class="ev"><div class="wrap">
+ <h2>Evidence behind the turnover values</h2>
+ <p class="muted">Change per 100 turnovers (percentage points), from 2,717 turnovers in 20 matches. "Held" is how often the value pointed the same way when re-estimated on matches it was not fitted on (200 random half-splits). The tool only quotes values that held at least 90% of the time; the rest show as "no clear effect".</p>
+ <div class="scroll"><table id="evt"></table></div>
 </div></section>
-<footer><div class="wrap"><span>Data: SkillCorner open data, A-League 2024/25 (20 matches), used under the competition rules.</span><a href="https://github.com/ShubhamTanna/first-rule">Code and method: github.com/ShubhamTanna/first-rule</a><span>Analytics Cup 2.0 entry: The First Rule of Losing the Ball</span></div></footer>
+<footer><div class="wrap"><span>Data: SkillCorner open data, A-League 2024/25 (20 matches), used under the competition rules.</span><a href="https://github.com/ShubhamTanna/first-rule">Code and full method: github.com/ShubhamTanna/first-rule</a><span>Analytics Cup 2.0 entry: The First Rule of Losing the Ball</span></div></footer>
 
 <script>
 {
@@ -167,70 +199,108 @@ function drawSettled(m, k) {
 }
 const draw = (m, k) => mode === 'turnovers' ? drawTurnover(m, k) : drawSettled(m, k);
 
-// ---------------- text for one moment
+// ---------------- step 2 and step 3 text for one moment
+let EV = null;
+const AREA_KEY = {'attacking third': 'high', 'middle third': 'mid', 'own third': 'deep'};
+const RULE = {
+  high: 'At least 2 pressers. In the attacking third the 1st and the 2nd presser each won the ball back more often; a 3rd showed no clear effect.',
+  mid: 'At least 2 pressers. In the middle third the 2nd presser won the ball back more often.',
+  deep: 'Exactly 1 presser. In your own third a 2nd presser led to more box entries for the opponent.'};
 const jobsTxt = j => `${j.press} pressing, ${j.protect} protecting, ${j.out} out of play`;
-function facts(m) {
+const nameOf = p => `${esc(p[2])} (#${esc(p[0])})`;
+const isIdeal = m => mode === 'turnovers' && !m.pl.some(p => !p[1] && p[6] && p[6] !== p[7]);
+const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+
+function describe(m) {
   const [cT, cO] = pair(m.d, m.a), lc = lineOf(cT);
+  let proc = '', fx = '';
   if (mode === 'turnovers') {
+    const outfield = m.pl.filter(p => !p[1] && !p[3]);
+    const ch = outfield.filter(p => p[6] && p[6] !== p[7]);
+    const addP = ch.filter(p => p[7] === 'press').length, addR = ch.filter(p => p[6] === 'out' && p[7] === 'protect').length, cutP = ch.filter(p => p[6] === 'press' && p[7] !== 'press').length;
+    const far = outfield.filter(p => p[9]).length;
+    const need = [addP && `${plural(addP, 'more presser', 'more pressers')}`, cutP && `${plural(cutP, 'presser', 'pressers')} fewer`, addR && `${plural(addR, 'more player', 'more players')} back goal-side`].filter(Boolean);
+    proc = `<li><span class="k">Moment</span><span>${esc(m.d)} lose the ball in the ${esc(m.w)} at ${esc(m.t)}. ${outfield.length} outfield players checked (the goalkeeper is left out).</span></li>` +
+      `<li><span class="k">Rule here</span><span>${RULE[AREA_KEY[m.w]] || ''}</span></li>` +
+      `<li><span class="k">Each player</span><span>Can he reach the ball carrier within 2 s? Then he can press. If not, can he get goal-side within 5 s? Then he can protect. If neither, he is too far.</span></li>` +
+      `<li><span class="k">Found</span><span>${jobsTxt(m.jobs)}. ${need.length ? '<b>Needs ' + need.join(', ') + '.</b>' : '<b>Already matches the rule.</b>'}${far ? ` ${plural(far, 'player was', 'players were')} too far to get back in time.` : ''}</span></li>`;
     $('vtitle').textContent = `${m.d} lose the ball in the ${m.w}, ${m.t}`;
     $('vsub').textContent = `${m.a} attack to the right. Positions at the moment the ball was lost.`;
-    $('legend').innerHTML = `<span>${dot(cT)}${esc(m.d)}</span><span>${dot(cO)}${esc(m.a)}</span><span>${ln(lc)}pressing: line to the ball</span><span>${ln(lc, 1)}protecting: line towards own goal</span><span>${dot(lc, 1)}out of play</span><span>${ln('currentColor')}job change (Ideal)</span><span style="opacity:.45">${dot(lc, 1)}faded: too far to get back</span>`;
-    const ch = m.pl.filter(p => !p[1] && p[6] && p[6] !== p[7]).map(p => `${esc(p[2])} (#${esc(p[0])}): ${p[6] === 'out' ? 'out of play' : p[6]} → ${p[7]}`);
-    const far = m.pl.filter(p => !p[1] && p[9]).length;
-    const same = !ch.length;
-    const eff = same ? 'These were already the ideal jobs.' : [m.wb == null ? 'Ball won back within 5 s: no clear effect' : `Ball won back within 5 s: <b class="${m.wb > 0 ? 'good' : 'bad'}">${f1(m.wb)} pts</b>`, m.bx == null ? 'Opponent box entry within 10 s: no clear effect' : `Opponent box entry within 10 s: <b class="${m.bx < 0 ? 'good' : 'bad'}">${f1(m.bx)} pts</b>`].join('<br>');
-    $('facts').innerHTML = `<div><span class="k">What happened</span><span>${jobsTxt(m.jobs)}</span></div><div><span class="k">Ideal</span><span>${jobsTxt(m.ideal)}</span></div>` +
-      (same ? '' : `<div><span class="k">Changes</span><span>${ch.join('<br>')}${far ? `<br><span class="muted">${far} out-of-play player${far > 1 ? 's were' : ' was'} too far to get back within 5 s.</span>` : ''}</span></div>`) +
-      `<div><span class="k">Expected effect</span><span>${eff}${same ? '' : '<br><span class="small muted">Average change for moments like this, from 2,717 turnovers. Not a prediction for this one.</span>'}</span></div>`;
+    $('legend').innerHTML = `<span>${dot(cT)}${esc(m.d)}</span><span>${dot(cO)}${esc(m.a)}</span><span>${ln(lc)}pressing: line to the ball</span><span>${ln(lc, 1)}protecting: line towards own goal</span><span>${dot(lc, 1)}out of play</span><span>${ln('currentColor')}move to the ideal job</span>${far ? `<span style="opacity:.45">${dot(lc, 1)}faded: too far to get back</span>` : ''}`;
+    if (!ch.length) fx = `<div><span class="k">Ideal</span><span>Same as what happened: ${jobsTxt(m.jobs)}.</span></div>`;
+    else {
+      const eff = [m.wb == null ? 'Ball won back within 5 s: <span class="muted">no clear effect</span>' : `Ball won back within 5 s: <b class="${m.wb > 0 ? 'good' : 'bad'}">${f1(m.wb)} pts</b>`,
+        m.bx == null ? 'Opponent box entry within 10 s: <span class="muted">no clear effect</span>' : `Opponent box entry within 10 s: <b class="${m.bx < 0 ? 'good' : 'bad'}">${f1(m.bx)} pts</b>`].join('<br>');
+      fx = `<div><span class="k">Ideal</span><span>${jobsTxt(m.ideal)}</span></div>` +
+        `<div><span class="k">Changes</span><span>${ch.map(p => `${nameOf(p)}: ${p[6] === 'out' ? 'out of play' : p[6]} → ${p[7]}`).join('<br>')}</span></div>` +
+        `<div><span class="k">Worth</span><span>${eff}<br><span class="small muted">Average change for moments like this, per 100 turnovers. Not a prediction for this one.</span></span></div>`;
+    }
   } else {
+    proc = `<li><span class="k">Moment</span><span>${esc(m.a)} pass against ${esc(m.d)}'s ${esc(m.w)} at ${esc(m.t)}.</span></li>` +
+      `<li><span class="k">Danger</span><span>A pass model built from the 20 matches scores the danger of the pass: for every possible receiver, the chance he is picked, times the chance the pass arrives, times the threat he would then have.</span></li>` +
+      `<li><span class="k">Moves tried</span><span>80 moves: each of the 5 defenders nearest the ball, 1.75 m or 3.5 m, in 8 directions. Each one is scored for danger.</span></li>` +
+      `<li><span class="k">Found</span><span><b>Best move: ${esc(m.mv.name)} (#${esc(m.mv.number)}), ${m.mv.metres.toFixed(1)} m, cuts the danger by ${m.cut.toFixed(0)}%.</b>${m.sim && m.ru ? ` Another move does about as well: ${esc(m.ru.name)} (#${esc(m.ru.number)}), ${m.ru.danger_cut_pct.toFixed(0)}%.` : ''}</span></li>`;
     $('vtitle').textContent = `${m.d} defending in a ${m.w}, ${m.t}`;
     $('vsub').textContent = `${m.a} attack to the right. Positions at the moment of the pass.`;
-    $('legend').innerHTML = `<span>${dot(cT)}${esc(m.d)}</span><span>${dot(cO)}${esc(m.a)}</span><span>${ln('currentColor')}suggested move</span>`;
-    $('facts').innerHTML = `<div><span class="k">Ideal</span><span><b>${esc(m.mv.name)} (#${esc(m.mv.number)})</b> moves ${m.mv.metres.toFixed(1)} m</span></div>` +
-      `<div><span class="k">Effect</span><span>Cuts the attack's danger by <b class="good">${m.cut.toFixed(0)}%</b> (Shape Gap ${m.gap.toFixed(1)}%)</span></div>` +
-      (m.sim && m.ru ? `<div><span class="k">Note</span><span>Several moves do about as well: moving ${esc(m.ru.name)} (#${esc(m.ru.number)}) instead would cut it by ${m.ru.danger_cut_pct.toFixed(0)}%.</span></div>` : '') +
-      `<div><span class="k">Danger</span><span class="small muted">Expected goals the attack creates from this pass, from a pass model built only from the 20 matches. Better-placed defences conceded fewer box entries in matched real moments (15.7 vs 18.2 per 100).</span></div>`;
+    $('legend').innerHTML = `<span>${dot(cT)}${esc(m.d)}</span><span>${dot(cO)}${esc(m.a)}</span><span>${ln('currentColor')}the one suggested move</span>`;
+    fx = `<div><span class="k">Ideal</span><span><b>${esc(m.mv.name)} (#${esc(m.mv.number)})</b> moves ${m.mv.metres.toFixed(1)} m</span></div>` +
+      `<div><span class="k">Worth</span><span>Cuts the danger of this pass by <b class="good">${m.cut.toFixed(0)}%</b>. Shape Gap ${m.gap.toFixed(1)}% (the cut minus what a tiny 0.3 to 0.6 m move would do).<br><span class="small muted">Across the 20 matches, better-placed defences conceded fewer box entries (15.7 vs 18.2 per 100).</span></span></div>`;
   }
+  $('proc').innerHTML = proc; $('facts').innerHTML = fx;
 }
 
 // ---------------- the list
 const effCell = m => { const a = m.wb != null ? `<div>won back <span class="${m.wb > 0 ? 'good' : 'bad'}">${f1(m.wb)}</span></div>` : '', b = m.bx != null ? `<div>box entries <span class="${m.bx < 0 ? 'good' : 'bad'}">${f1(m.bx)}</span></div>` : '';
-  return a || b ? a + b : '<span class="muted">' + (m.jobs.press === m.ideal.press && m.jobs.protect === m.ideal.protect ? 'already ideal' : 'no clear effect') + '</span>'; };
+  return a || b ? a + b : '<span class="muted">' + (isIdeal(m) ? 'already ideal' : 'no clear effect') + '</span>'; };
 const gainOf = m => mode === 'turnovers' ? -((m.bx ?? 0) * -1 + (m.wb ?? 0)) : -m.cut;
 function renderList() {
   const t = $('team').value, srt = $('sort').value;
   rows = (DOC[mode] || []).filter(m => !t || m.d === t);
   if (srt === 'gain') rows = [...rows].sort((a, b) => gainOf(a) - gainOf(b));
-  const n = rows.length;
-  $('listhead').textContent = `${n} ${mode === 'turnovers' ? 'turnovers' : 'settled-defence moments'}${t ? ` with ${t} defending` : ''}`;
+  const n = rows.length, ideal = mode === 'turnovers' ? rows.filter(isIdeal).length : 0;
+  $('listhead').textContent = `${n} ${mode === 'turnovers' ? 'turnovers' : 'settled-defence moments'}${t ? ` with ${t} defending` : ''}${ideal ? `, ${ideal} already ideal` : ''}`;
   const cell = m => mode === 'turnovers'
     ? `<td>${esc(m.t)}</td><td>${esc(m.d)}<div class="small muted">${esc(m.w)}</div></td><td>${m.jobs.press}-${m.jobs.protect}-${m.jobs.out} → ${m.ideal.press}-${m.ideal.protect}-${m.ideal.out}</td><td class="n small">${effCell(m)}</td>`
     : `<td>${esc(m.t)}</td><td>${esc(m.d)}<div class="small muted">${esc(m.w)}</div></td><td>${esc(m.mv.name)}, ${m.mv.metres.toFixed(1)} m</td><td class="n">${m.cut.toFixed(0)}%</td>`;
-  const head = mode === 'turnovers' ? '<th>Time</th><th>Defending</th><th>Jobs → ideal<div style="font-weight:400">press-protect-out</div></th><th class="n">Expected effect<div style="font-weight:400">pts per 100</div></th>' : '<th>Time</th><th>Defending</th><th>Ideal move</th><th class="n">Danger cut</th>';
+  const head = mode === 'turnovers' ? '<th>Time</th><th>Defending</th><th>Jobs → ideal<div style="font-weight:400">press-protect-out</div></th><th class="n">Worth<div style="font-weight:400">pts per 100</div></th>' : '<th>Time</th><th>Defending</th><th>Ideal move</th><th class="n">Danger cut</th>';
   $('list').innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${rows.map((m, i) => `<tr data-i="${i}" aria-selected="${i === sel}" tabindex="0">${cell(m)}</tr>`).join('')}</tbody></table>`;
+}
+
+// ---------------- step 3: the progress bar from what happened (0) to ideal (1)
+let K = 0, still = false;
+function setK(k) {
+  K = k; const r = $('k'); r.value = Math.round(k * 1000); r.style.setProperty('--p', (k * 100).toFixed(1) + '%');
+  $('e0').setAttribute('aria-current', k < .5); $('e1').setAttribute('aria-current', k >= .5);
+  if (rows[sel]) draw(rows[sel], k);
+}
+function stop() { if (anim) cancelAnimationFrame(anim); anim = null; $('play').textContent = 'Play'; }
+function play() {
+  if (still) return;
+  if (anim) { stop(); return; }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setK(K < .5 ? 1 : 0); return; }
+  $('play').textContent = 'Pause';
+  const ease = x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2, HOLD0 = .8, MOVE = 1.8, HOLD1 = 1.4, T = HOLD0 + MOVE + HOLD1;
+  let t0 = null;
+  const start = K >= .999 ? 0 : HOLD0 + MOVE * K; // resume from where the bar is
+  const loop = ts => { if (t0 == null) t0 = ts - start * 1000; const t = ((ts - t0) / 1000) % T;
+    setK(t < HOLD0 ? 0 : t < HOLD0 + MOVE ? ease((t - HOLD0) / MOVE) : 1); anim = requestAnimationFrame(loop); };
+  anim = requestAnimationFrame(loop);
 }
 function choose(i, scroll) {
   sel = Math.max(0, Math.min(i, rows.length - 1));
   document.querySelectorAll('#list tbody tr').forEach(r => r.setAttribute('aria-selected', +r.dataset.i === sel));
   if (scroll) document.querySelector(`#list tr[data-i="${sel}"]`)?.scrollIntoView({block: 'nearest'});
-  const m = rows[sel]; if (!m) { $('pitch').innerHTML = ''; $('facts').innerHTML = ''; return; }
-  stop(); setState(0); facts(m);
-}
-function setState(s) { document.querySelectorAll('#state button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.s === s)); if (rows[sel]) draw(rows[sel], s); }
-function stop() { if (anim) cancelAnimationFrame(anim); anim = null; $('play').textContent = 'Play'; }
-function play() {
-  if (anim) { stop(); return; }
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setState(1); return; }
-  $('play').textContent = 'Stop'; let t0 = null;
-  const ease = x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
-  const loop = ts => { if (t0 == null) t0 = ts; const t = ((ts - t0) / 1000) % 4.2; const k = t < 1.2 ? 0 : t < 2.2 ? ease(t - 1.2) : 1;
-    document.querySelectorAll('#state button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.s === (k > .5 ? 1 : 0))); draw(rows[sel], k); anim = requestAnimationFrame(loop); };
-  anim = requestAnimationFrame(loop);
+  const m = rows[sel]; stop();
+  if (!m) { $('pitch').innerHTML = ''; $('facts').innerHTML = ''; $('proc').innerHTML = ''; return; }
+  still = isIdeal(m);
+  $('still').hidden = !still; $('scrub').hidden = still;
+  describe(m); setK(0);
+  if (!still) play();
 }
 
 // ---------------- loading
 async function loadMatch(id) {
-  $('vtitle').textContent = 'Loading the match…'; $('facts').innerHTML = ''; $('pitch').innerHTML = '';
+  stop(); $('vtitle').textContent = 'Loading the match…'; $('facts').innerHTML = ''; $('pitch').innerHTML = ''; $('proc').innerHTML = '';
   try { DOC = await fetch(`data/${id}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   catch (e) { $('vtitle').textContent = 'This match could not be loaded.'; return; }
   const mt = DOC.match;
@@ -240,7 +310,9 @@ async function loadMatch(id) {
 function setMode(m) { mode = m; document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); sel = 0; renderList(); choose(0); }
 
 $('mode').onclick = e => { const b = e.target.closest('button[data-m]'); if (b) setMode(b.dataset.m); };
-$('state').onclick = e => { const b = e.target.closest('button[data-s]'); if (b) { stop(); setState(+b.dataset.s); } };
+$('k').oninput = () => { stop(); setK($('k').value / 1000); };
+$('e0').onclick = () => { stop(); setK(0); };
+$('e1').onclick = () => { stop(); setK(1); };
 $('play').onclick = play;
 $('team').onchange = () => { sel = 0; renderList(); choose(0); };
 $('sort').onchange = () => { sel = 0; renderList(); choose(0, true); };
@@ -250,13 +322,14 @@ $('list').onkeydown = e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
 
 // evidence table (the values shipped with the tool)
 const AREA = {high: 'Attacking third', mid: 'Middle third', deep: 'Own third'};
-fetch('data/values.json').then(r => r.json()).then(EV => {
+fetch('data/values.json').then(r => r.json()).then(V => {
+  EV = V;
   const c = (v, h, goodIfUp) => `<td class="n ${h >= .9 ? ((v > 0) === goodIfUp ? 'good' : 'bad') : 'muted'}">${f1(v)}</td><td class="n muted">${Math.round(h * 100)}%</td>`;
   const steps = [['presser_1', '1st presser'], ['presser_2', '2nd presser'], ['presser_3', '3rd presser']];
   $('evt').innerHTML = '<thead><tr><th>Pitch area</th><th>Change</th><th class="n">Ball won back</th><th class="n">Held</th><th class="n">Opponent box entry</th><th class="n">Held</th></tr></thead><tbody>' +
-    ['high', 'mid', 'deep'].map(th => steps.map(([k, lab]) => { const e = EV.evidence[th][k];
+    ['high', 'mid', 'deep'].map(th => steps.map(([k, lab]) => { const e = V.evidence[th][k];
       return `<tr><td>${AREA[th]}</td><td>${lab}, instead of a protector</td>${c(e.won_back_pts, e.won_back_same_direction_unseen, true)}${c(e.box_entry_pts, e.box_entry_same_direction_unseen, false)}</tr>`; }).join('') +
-      `<tr><td>${AREA[th]}</td><td>One more protector, instead of out of play</td><td class="n muted">–</td><td class="n muted"></td>${c(EV.evidence[th].protector.box_entry_pts, EV.evidence[th].protector.box_entry_same_direction_unseen, false)}</tr>`).join('') + '</tbody>';
+      `<tr><td>${AREA[th]}</td><td>One more protector, instead of out of play</td><td class="n muted">–</td><td class="n muted"></td>${c(V.evidence[th].protector.box_entry_pts, V.evidence[th].protector.box_entry_same_direction_unseen, false)}</tr>`).join('') + '</tbody>';
 }).catch(() => {});
 
 fetch('data/index.json').then(r => r.json()).then(idx => {
