@@ -165,13 +165,7 @@ def _setup_value(v: dict, press: int, prot: int) -> float:
     return sum(v["press_steps"][: min(press, len(v["press_steps"]))]) + v["protect"] * prot
 
 
-def analyse_turnover(match: Match, when: str | int | None = None, event_id: str | None = None) -> dict:
-    """Analyse one turnover: who did which job, the ideal jobs, and the expected difference.
-
-    Pick the turnover by match time (``when="37:12"``, the nearest turnover at or before it),
-    by tracking frame (``when=52310``) or by ``event_id``.
-    """
-    T = find_turnovers(match)
+def _pick(T: pd.DataFrame, when=None, event_id=None) -> dict:
     if event_id is not None:
         t = T[T.event_id == str(event_id)]
     elif isinstance(when, (int, np.integer)):
@@ -184,9 +178,21 @@ def analyse_turnover(match: Match, when: str | int | None = None, event_id: str 
         t = T.loc[[before.idxmax() if len(before) else (sec - goal).abs().idxmin()]]
     if not len(t):
         raise ValueError("no turnover found for that moment")
-    t = t.iloc[0].to_dict()
+    return t.iloc[0].to_dict()
+
+
+def analyse_turnover(match: Match, when: str | int | None = None, event_id: str | None = None) -> dict:
+    """Analyse one turnover: who did which job, the ideal jobs, and the expected difference.
+
+    Pick the turnover by match time (``when="37:12"``, the nearest turnover at or before it),
+    by tracking frame (``when=52310``) or by ``event_id``.
+    """
+    return _analyse(match, _pick(find_turnovers(match), when, event_id))
+
+
+def _analyse(match: Match, t: dict, V: dict | None = None) -> dict:
     st = _state(match, t)
-    V = values()
+    V = V or values()
     th = t["third"]
     target, cap = V["min_pressers"][th], V["max_pressers"][th]
     job, ideal, move = st["job"], st["job"].copy(), [None] * len(st["ai"])
@@ -226,7 +232,8 @@ def analyse_turnover(match: Match, when: str | int | None = None, event_id: str 
                         "x": round(float(st["pos"][i, 0]), 2), "y": round(float(st["pos"][i, 1]), 2),
                         "job": None if k is None else str(job[k]), "ideal": None if k is None else str(ideal[k]),
                         "move_to": None if k is None or move[k] is None or ideal[k] == job[k] else [round(float(c), 2) for c in move[k]],
-                        "secs_to_ball": None if k is None else round(float(st["tp"][k]), 2)})
+                        "secs_to_ball": None if k is None else round(float(st["tp"][k]), 2),
+                        "too_far": k is not None and ideal[k] == "out"})
     cnt = lambda j: {"press": int((j == "press").sum()), "protect": int((j == "protect").sum()), "out": int((j == "out").sum())}
     a, b = cnt(job), cnt(ideal)
     eff, clear = {}, {}

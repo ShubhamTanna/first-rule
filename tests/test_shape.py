@@ -23,3 +23,12 @@ def test_moment():
     r = analyse_moment(M, "37:00")
     assert r["defending"] == "Perth Glory" and r["mover"]["number"] == 12
     assert r["danger_cut_pct"] == pytest.approx(43.7, abs=0.1) and r["shape_gap_pct"] == pytest.approx(35.6, abs=0.1)
+
+
+@pytest.mark.network
+def test_moment_list():
+    from firstrule import load_match, list_moments
+    L = list_moments(load_match(1925299))
+    assert L.kind.value_counts().to_dict() == {"settled": 477, "turnover": 137}
+    b = list_moments(load_match(1925299), team="Brisbane FC", kind="turnover")
+    assert set(b.defending) == {"Brisbane FC"} and len(b) > 0
