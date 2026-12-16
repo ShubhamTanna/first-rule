@@ -28,7 +28,7 @@ header .wrap{padding-top:18px;padding-bottom:16px}
 header p{margin:.35em 0 0}
 .ctrl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;margin-top:16px}
 .ctrl label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:500}
-select{background:var(--panel);border:1px solid var(--line2);border-radius:4px;padding:9px 10px;min-height:44px;min-width:220px}
+select{background:var(--panel);border:1px solid var(--line2);border-radius:4px;padding:9px 10px;min-height:44px;min-width:220px;max-width:calc(100vw - 32px)}
 .seg{display:inline-flex;border:1px solid var(--ink);border-radius:4px;overflow:hidden}
 .seg button{background:var(--panel);border:0;padding:0 14px;min-height:42px;cursor:pointer;font-weight:500}
 .seg button+button{border-left:1px solid var(--ink)}
@@ -196,7 +196,7 @@ function facts(m) {
 // ---------------- the list
 const effCell = m => { const a = m.wb != null ? `<div>won back <span class="${m.wb > 0 ? 'good' : 'bad'}">${f1(m.wb)}</span></div>` : '', b = m.bx != null ? `<div>box entries <span class="${m.bx < 0 ? 'good' : 'bad'}">${f1(m.bx)}</span></div>` : '';
   return a || b ? a + b : '<span class="muted">' + (m.jobs.press === m.ideal.press && m.jobs.protect === m.ideal.protect ? 'already ideal' : 'no clear effect') + '</span>'; };
-const gainOf = m => mode === 'turnovers' ? -((m.bx ?? 0) * -1 + (m.wb ?? 0)) : -m.gap;
+const gainOf = m => mode === 'turnovers' ? -((m.bx ?? 0) * -1 + (m.wb ?? 0)) : -m.cut;
 function renderList() {
   const t = $('team').value, srt = $('sort').value;
   rows = (DOC[mode] || []).filter(m => !t || m.d === t);
