@@ -78,6 +78,7 @@ input[type=range]:disabled{cursor:default;opacity:.4}
 .facts{margin:12px 16px 0;border-top:1px solid var(--line)}
 .facts div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
 .facts .k{color:var(--muted)}
+.tag{display:inline-block;margin-top:3px;padding:0 6px;border:1px solid var(--line2);border-radius:3px;font-size:12px;color:var(--muted);font-weight:500}
 .ev .wrap{padding-bottom:36px}.ev h2{font-size:17px}.ev p{font-size:14px}
 .scroll{overflow-x:auto}.ev table{margin-top:8px}.ev th{position:static}
 footer{border-top:1px solid var(--line);font-size:13px;color:var(--muted)}footer .wrap{padding-top:14px;padding-bottom:28px;display:flex;flex-wrap:wrap;gap:8px 24px}
@@ -87,6 +88,7 @@ footer a{color:var(--ink)}
  <h1>Defending after losing the ball</h1>
  <p class="muted">Pick a moment from the 20 A-League 2024/25 matches in SkillCorner's open data. The tool checks every defender and shows the ideal positions, and what the evidence says the difference is worth.</p>
  <div class="flow" aria-label="How the tool works"><span class="st"><span class="num">1</span>Input: a moment</span><span class="ar">→</span><span class="st"><span class="num">2</span>Process: the tool checks every defender</span><span class="ar">→</span><span class="st"><span class="num">3</span>Output: the ideal and what it is worth</span></div>
+ <p class="small" style="margin-top:10px"><a href="team.html" style="color:var(--ink);font-weight:500">Extra: the whole-team view →</a> <span class="muted">the same tool, run over every moment of one team</span></p>
 </div></header>
 
 <main><div class="wrap">
@@ -96,7 +98,7 @@ footer a{color:var(--ink)}
    <div class="full"><label for="match">Match</label><select id="match"></select></div>
    <div class="full"><label>Moment type</label><div class="seg" id="mode" role="group" aria-label="Moment type"><button type="button" data-m="turnovers" aria-pressed="true">Just lost the ball</button><button type="button" data-m="settled" aria-pressed="false">Settled defence</button></div></div>
    <div><label for="team">Defending team</label><select id="team"></select></div>
-   <div><label for="sort">Order</label><select id="sort"><option value="gain">Biggest improvement</option><option value="time">Match time</option></select></div>
+   <div><label for="sort">Order</label><select id="sort"></select></div>
   </div>
   <div id="listhead"></div><div id="list"></div>
  </section>
@@ -129,7 +131,7 @@ footer a{color:var(--ink)}
  <p class="muted">Change per 100 turnovers (percentage points), from 2,717 turnovers in 20 matches. "Held" is how often the value pointed the same way when re-estimated on matches it was not fitted on (200 random half-splits). The tool only quotes values that held at least 90% of the time; the rest show as "no clear effect".</p>
  <div class="scroll"><table id="evt"></table></div>
 </div></section>
-<footer><div class="wrap"><span>Data: SkillCorner open data, A-League 2024/25 (20 matches), used under the competition rules.</span><a href="https://github.com/ShubhamTanna/first-rule">Code and full method: github.com/ShubhamTanna/first-rule</a><span>Analytics Cup 2.0 entry: The First Rule of Losing the Ball</span></div></footer>
+<footer><div class="wrap"><span>Data: SkillCorner open data, A-League 2024/25 (20 matches), used under the competition rules.</span><a href="https://github.com/ShubhamTanna/first-rule">Code and full method: github.com/ShubhamTanna/first-rule</a><a href="team.html">Whole-team view</a><span>Analytics Cup 2.0 entry: The First Rule of Losing the Ball</span></div></footer>
 
 <script>
 {
@@ -205,10 +207,13 @@ const AREA_KEY = {'attacking third': 'high', 'middle third': 'mid', 'own third':
 const RULE = {
   high: 'At least 2 pressers. In the attacking third the 1st and the 2nd presser each won the ball back more often; a 3rd showed no clear effect.',
   mid: 'At least 2 pressers. In the middle third the 2nd presser won the ball back more often.',
-  deep: 'Exactly 1 presser. In your own third a 2nd presser led to more box entries for the opponent.'};
+  deep: 'Exactly 1 presser. In your own third a 2nd presser won the ball back more often, but let the opponent into the box more often too. The tool puts stopping box entries first here, so this is a trade-off.'};
 const jobsTxt = j => `${j.press} pressing, ${j.protect} protecting, ${j.out} out of play`;
 const nameOf = p => `${esc(p[2])} (#${esc(p[0])})`;
 const isIdeal = m => mode === 'turnovers' && !m.pl.some(p => !p[1] && p[6] && p[6] !== p[7]);
+const isTrade = m => m.wb != null && m.bx != null && (m.wb > 0) === (m.bx > 0);
+const SORTS = {turnovers: [['gain', 'Biggest improvement (both outcomes)'], ['wb', 'Most balls won back'], ['bx', 'Fewest opponent box entries'], ['time', 'Match time']], settled: [['gain', 'Biggest danger cut'], ['time', 'Match time']]};
+function fillSort() { const cur = $('sort').value; $('sort').innerHTML = SORTS[mode].map(([v, l]) => `<option value="${v}">${l}</option>`).join(''); if (SORTS[mode].some(o => o[0] === cur)) $('sort').value = cur; }
 const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 
 function describe(m) {
@@ -233,7 +238,8 @@ function describe(m) {
         m.bx == null ? 'Opponent box entry within 10 s: <span class="muted">no clear effect</span>' : `Opponent box entry within 10 s: <b class="${m.bx < 0 ? 'good' : 'bad'}">${f1(m.bx)} pts</b>`].join('<br>');
       fx = `<div><span class="k">Ideal</span><span>${jobsTxt(m.ideal)}</span></div>` +
         `<div><span class="k">Changes</span><span>${ch.map(p => `${nameOf(p)}: ${p[6] === 'out' ? 'out of play' : p[6]} → ${p[7]}`).join('<br>')}</span></div>` +
-        `<div><span class="k">Worth</span><span>${eff}<br><span class="small muted">Average change for moments like this, per 100 turnovers. Not a prediction for this one.</span></span></div>`;
+        `<div><span class="k">Worth</span><span>${eff}<br><span class="small muted">Average change for moments like this, per 100 turnovers. Not a prediction for this one.</span></span></div>` +
+        (isTrade(m) ? `<div><span class="k">Trade-off</span><span><b>Better on one outcome, worse on the other.</b> ${m.wb < 0 ? `The ideal wins the ball back less often (${f1(m.wb)}) but the opponent gets into the box less often (${f1(m.bx)}).` : `The ideal wins the ball back more often (${f1(m.wb)}) but the opponent gets into the box more often (${f1(m.bx)}).`} Which matters more is the coach's call: to rank by one outcome only, change Order in step 1.</span></div>` : '');
     }
   } else {
     proc = `<li><span class="k">Moment</span><span>${esc(m.a)} pass against ${esc(m.d)}'s ${esc(m.w)} at ${esc(m.t)}.</span></li>` +
@@ -251,14 +257,14 @@ function describe(m) {
 
 // ---------------- the list
 const effCell = m => { const a = m.wb != null ? `<div>won back <span class="${m.wb > 0 ? 'good' : 'bad'}">${f1(m.wb)}</span></div>` : '', b = m.bx != null ? `<div>box entries <span class="${m.bx < 0 ? 'good' : 'bad'}">${f1(m.bx)}</span></div>` : '';
-  return a || b ? a + b : '<span class="muted">' + (isIdeal(m) ? 'already ideal' : 'no clear effect') + '</span>'; };
-const gainOf = m => mode === 'turnovers' ? -((m.bx ?? 0) * -1 + (m.wb ?? 0)) : -m.cut;
+  return a || b ? a + b + (isTrade(m) ? '<span class="tag">trade-off</span>' : '') : '<span class="muted">' + (isIdeal(m) ? 'already ideal' : 'no clear effect') + '</span>'; };
+const keyOf = (m, srt) => mode !== 'turnovers' ? -m.cut : srt === 'wb' ? -(m.wb ?? 0) : srt === 'bx' ? (m.bx ?? 0) : -((m.wb ?? 0) - (m.bx ?? 0));
 function renderList() {
   const t = $('team').value, srt = $('sort').value;
   rows = (DOC[mode] || []).filter(m => !t || m.d === t);
-  if (srt === 'gain') rows = [...rows].sort((a, b) => gainOf(a) - gainOf(b));
-  const n = rows.length, ideal = mode === 'turnovers' ? rows.filter(isIdeal).length : 0;
-  $('listhead').textContent = `${n} ${mode === 'turnovers' ? 'turnovers' : 'settled-defence moments'}${t ? ` with ${t} defending` : ''}${ideal ? `, ${ideal} already ideal` : ''}`;
+  if (srt !== 'time') rows = [...rows].sort((a, b) => keyOf(a, srt) - keyOf(b, srt));
+  const n = rows.length, ideal = mode === 'turnovers' ? rows.filter(isIdeal).length : 0, trade = mode === 'turnovers' ? rows.filter(isTrade).length : 0;
+  $('listhead').textContent = `${n} ${mode === 'turnovers' ? 'turnovers' : 'settled-defence moments'}${t ? ` with ${t} defending` : ''}${ideal ? `, ${ideal} already ideal` : ''}${trade ? `, ${trade} trade-off${trade > 1 ? 's' : ''}` : ''}`;
   const cell = m => mode === 'turnovers'
     ? `<td>${esc(m.t)}</td><td>${esc(m.d)}<div class="small muted">${esc(m.w)}</div></td><td>${m.jobs.press}-${m.jobs.protect}-${m.jobs.out} → ${m.ideal.press}-${m.ideal.protect}-${m.ideal.out}</td><td class="n small">${effCell(m)}</td>`
     : `<td>${esc(m.t)}</td><td>${esc(m.d)}<div class="small muted">${esc(m.w)}</div></td><td>${esc(m.mv.name)}, ${m.mv.metres.toFixed(1)} m</td><td class="n">${m.cut.toFixed(0)}%</td>`;
@@ -307,7 +313,7 @@ async function loadMatch(id) {
   $('team').innerHTML = `<option value="">Both teams</option><option>${esc(mt.home)}</option><option>${esc(mt.away)}</option>`;
   store.set('match', id); sel = 0; renderList(); choose(0);
 }
-function setMode(m) { mode = m; document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); sel = 0; renderList(); choose(0); }
+function setMode(m) { mode = m; fillSort(); document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); sel = 0; renderList(); choose(0); }
 
 $('mode').onclick = e => { const b = e.target.closest('button[data-m]'); if (b) setMode(b.dataset.m); };
 $('k').oninput = () => { stop(); setK($('k').value / 1000); };
@@ -332,6 +338,7 @@ fetch('data/values.json').then(r => r.json()).then(V => {
       `<tr><td>${AREA[th]}</td><td>One more protector, instead of out of play</td><td class="n muted">–</td><td class="n muted"></td>${c(V.evidence[th].protector.box_entry_pts, V.evidence[th].protector.box_entry_same_direction_unseen, false)}</tr>`).join('') + '</tbody>';
 }).catch(() => {});
 
+fillSort();
 fetch('data/index.json').then(r => r.json()).then(idx => {
   IDX = idx;
   $('match').innerHTML = idx.map(m => `<option value="${m.id}">${esc(m.date)}: ${esc(m.home)} ${m.score[0]}-${m.score[1]} ${esc(m.away)}</option>`).join('');

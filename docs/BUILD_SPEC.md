@@ -206,3 +206,15 @@ measure, own press distance, any SkillCorner league); automatic checks pinning e
   move is within 2 points of danger cut.
 - README figures: docs/fig1_turnover.gif and docs/fig2_settled.gif (scripts/make_gifs.py), one pitch each, actual -> ideal.
 - notebooks/try_it.ipynb: pip install from GitHub, list moments, both modes, one team's biggest improvements. Clean install checked.
+
+## Step 6: whole-team view, trade-offs (2026-12-17)
+- Trade-offs: 174 of 2,717 turnovers (6.4%), all in the own third, where the ideal drops the 2nd presser: fewer balls won
+  back, fewer box entries. The page tags them, explains them in Output, and lets coaches sort by either outcome alone.
+- site/team.html + site/data/teams.json (scripts/build_team_data.py, run after build_site_data.py). Counts of the moment
+  results per defending team, by pitch third, beside the league: already ideal, short of pressers, too many pressers,
+  players not getting back, trade-offs; average pressers actual -> ideal; average worth if every turnover were ideal;
+  players most often asked to change (20+ turnovers on the pitch); settled-defence median cut and most frequent movers.
+- A team cell is called different from the league only with 50+ turnovers and a gap of 2+ standard errors (league rate).
+  Result: only Melbourne City (attacking third, players not getting back 19% vs 31%) and Auckland FC (middle third, short of
+  pressers 23% vs 30%) differ beyond chance; for the rest the common fixes are league-wide. League: already ideal 37.3%;
+  own third too many pressers 68.8%; players not getting back 45.5% of turnovers.

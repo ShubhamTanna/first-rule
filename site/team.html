@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Rule: whole-team view</title>
+<meta name="claude:search" content="Whole-team view of the First Rule moment tool: for one A-League team, how often its defending after losing the ball was already ideal, which fixes it needed most by pitch third compared with the league, which players were most often asked to change job, and its settled-defence summary.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#141414);--panel:light-dark(#ffffff,#1d1d1d);--ink:light-dark(#1c1b19,#ecebe7);--muted:light-dark(#66625a,#a8a49c);--line:light-dark(#e2ded6,#33312e);--line2:light-dark(#cbc5ba,#4a4743);--good:light-dark(#1f7a4a,#5cc48a);--bad:light-dark(#b42318,#f08a7e);--pitch:light-dark(#efede8,#232322);--pl:light-dark(#c2bbad,#57534d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.2;font-weight:600}h1{font-size:clamp(24px,3vw,32px)}h2{font-size:19px}h3{font-size:16px}
+p{margin:.4em 0;max-width:72ch}.muted{color:var(--muted)}.small{font-size:13px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw)}
+button,select{font:inherit;font-size:15px;color:var(--ink)}
+:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+header .wrap{padding-top:18px;padding-bottom:16px;max-width:1000px}
+header p{margin:.35em 0 0}
+.back{font-size:14px;color:var(--ink)}
+.flow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:12px;font-size:14px}
+.flow span.st{display:inline-flex;align-items:center;gap:7px;font-weight:500}.flow .ar{color:var(--muted)}
+.num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;font-weight:600;flex:none}
+main .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding-top:20px;padding-bottom:36px;max-width:1000px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.sh{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.sh h2{font-size:16px;display:flex;align-items:center;gap:9px}.sh .muted{font-size:13px}
+.in{padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end}
+.in label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:500}
+select{background:var(--panel);border:1px solid var(--line2);border-radius:4px;padding:9px 10px;min-height:44px;min-width:240px;max-width:calc(100vw - 32px)}
+.body{padding:4px 16px 16px}
+.proc{list-style:none;margin:0;padding:6px 16px 10px}
+.proc li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.proc li:last-child{border-bottom:0}.proc .k{color:var(--muted)}
+.key{margin:14px 16px 4px;padding:10px 14px;border:1px solid var(--line2);border-left:3px solid var(--ink);border-radius:4px;font-size:15px}
+h3{font-size:15px;margin:22px 0 4px}
+.note{font-size:13px;color:var(--muted);margin:4px 0 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;margin-top:8px}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+td .lg{display:block;font-size:12px;color:var(--muted);font-weight:400}
+td .tv{font-weight:600}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:8px}
+.stat{border:1px solid var(--line);border-radius:4px;padding:10px 12px}
+.stat .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}.stat .l{font-size:13px;color:var(--muted)}
+footer{border-top:1px solid var(--line);font-size:13px;color:var(--muted)}footer .wrap{max-width:1000px;padding-top:14px;padding-bottom:28px;display:flex;flex-wrap:wrap;gap:8px 24px}
+footer a{color:var(--ink)}
+</style>
+<header><div class="wrap">
+ <a class="back" href="index.html">← Back to the moment tool</a>
+ <h1 style="margin-top:10px">Whole-team view</h1>
+ <p class="muted">The same tool, run over every moment of one team: how often its defending was already ideal, which fixes it needed most, and who was asked to change. Every number is a count of the moment results you can open one by one in the moment tool.</p>
+ <div class="flow" aria-label="How this page works"><span class="st"><span class="num">1</span>Input: a team</span><span class="ar">→</span><span class="st"><span class="num">2</span>Process: every moment of that team</span><span class="ar">→</span><span class="st"><span class="num">3</span>Output: its patterns against the league</span></div>
+</div></header>
+
+<main><div class="wrap">
+ <section class="box" aria-labelledby="h1s">
+  <div class="sh"><h2 id="h1s"><span class="num">1</span>Input</h2><span class="muted">pick a team</span></div>
+  <div class="in"><div><label for="team">Defending team</label><select id="team"></select></div></div>
+ </section>
+
+ <section class="box" aria-labelledby="h2s">
+  <div class="sh"><h2 id="h2s"><span class="num">2</span>Process</h2><span class="muted">what the tool ran</span></div>
+  <ol class="proc" id="proc"></ol>
+ </section>
+
+ <section class="box" aria-labelledby="h3s" aria-live="polite">
+  <div class="sh"><h2 id="h3s"><span class="num">3</span>Output</h2><span class="muted">this team's patterns, with the league average under each number</span></div>
+  <div class="key" id="key"></div>
+  <div class="body">
+   <h3>After losing the ball: how often each fix was needed</h3>
+   <p class="note">Share of the team's turnovers in each pitch area. One turnover can need more than one fix, so a column does not add up to 100%. Coloured only where the gap to the league is bigger than chance would usually give (2 standard errors), on 50+ turnovers.</p>
+   <div class="scroll"><table id="fixes"></table></div>
+
+   <h3>If every turnover had been ideal</h3>
+   <div class="pair" id="worth"></div>
+   <p class="note">Average of the expected changes the moment tool shows, per 100 turnovers ("no clear effect" counts as 0). An estimate from the same evidence values, not a prediction.</p>
+
+   <h3>Players most often asked to change job</h3>
+   <p class="note">Out of the turnovers they were on the pitch for (players with 20 or more).</p>
+   <div class="scroll"><table id="players"></table></div>
+
+   <h3>Settled defence</h3>
+   <div class="pair" id="settled"></div>
+  </div>
+ </section>
+</div></main>
+<footer><div class="wrap"><span>Data: SkillCorner open data, A-League 2024/25 (20 matches), used under the competition rules.</span><a href="https://github.com/ShubhamTanna/first-rule">Code and full method: github.com/ShubhamTanna/first-rule</a><a href="index.html">Moment tool</a></div></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const f1 = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
+const pc = v => v == null ? '–' : `${Math.round(v)}%`;
+const store = {get: k => { try { return localStorage.getItem('fr-' + k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem('fr-' + k, v); } catch (e) {} }};
+const TH = ['attacking third', 'middle third', 'own third', 'all'], THL = ['Attacking third', 'Middle third', 'Own third', 'All turnovers'];
+const FIX = [
+  ['ideal', 'Already ideal', 'every player was in the right job', true],
+  ['short', 'Short of pressers', 'the ideal adds a presser', false],
+  ['over', 'Too many pressers', 'the ideal sends a presser back (own third only)', false],
+  ['back', 'Players not getting back', 'a player out of play could have got goal-side', false],
+  ['trade', 'Trade-off', 'better on one outcome, worse on the other (own third only)', null]];
+let T = null;
+// gap bigger than chance would usually give: at least 2 standard errors from the league rate
+const zOf = (v, lv, n) => { const p = lv / 100; return p > 0 && p < 1 ? (v - lv) / 100 / Math.sqrt(p * (1 - p) / n) : 0; };
+
+function render(name) {
+  const t = T.teams[name], L = T.league, A = t.by_third.all;
+  store.set('team', name);
+  $('proc').innerHTML =
+    `<li><span class="k">Moments</span><span>Every moment with ${esc(name)} defending in the 20 matches: <b>${t.turnovers} turnovers</b> and <b>${t.settled.toLocaleString()} settled-defence moments</b>, from ${t.matches} match${t.matches > 1 ? 'es' : ''}.</span></li>` +
+    `<li><span class="k">Each moment</span><span>Exactly what the moment tool does: each turnover is checked against the press-and-protect rule for its pitch area; each settled moment gets the one defender move that cuts danger most.</span></li>` +
+    `<li><span class="k">Added up</span><span>Counted how often each fix was needed, by pitch area, and set it beside the same count for all ${T.n_teams} teams.</span></li>` +
+    (t.matches < 3 ? `<li><span class="k">Sample</span><span><b>Only ${t.matches} match${t.matches > 1 ? 'es' : ''}.</b> Read these as examples from those games, not as how the team always defends.</span></li>` : '');
+
+  // headline: the fix where the team is furthest above the league (enough turnovers only)
+  // worse: a fix needed more often than the league; better: needed less often, or already ideal more often
+  let worse = null, better = null, top = null;
+  for (const [k] of FIX.slice(0, 4)) for (const th of TH.slice(0, 3)) {
+    const c = t.by_third[th], l = L.by_third[th]; if (c.n < 50 || c[k] == null) continue;
+    if ((k === 'over') && th !== 'own third') continue;
+    const z = zOf(c[k], l[k], c.n), bad = k === 'ideal' ? -z : z, r = {k, th, v: c[k], lv: l[k], s: Math.abs(z)};
+    if (bad >= 2 && (!worse || r.s > worse.s)) worse = r;
+    if (bad <= -2 && (!better || r.s > better.s)) better = r;
+    if (k !== 'ideal' && (!top || c[k] > top.v)) top = r;
+  }
+  const phrase = r => r.k === 'ideal' ? `they were already ideal in ${pc(r.v)} of turnovers, against ${pc(r.lv)} for the league` : `they ${fixName[r.k]} in ${pc(r.v)} of turnovers, against ${pc(r.lv)} for the league`;
+  const fixName = {short: 'were short of pressers', over: 'had too many pressers', back: 'had players not getting back'};
+  $('key').innerHTML = `<b>Already ideal in ${pc(A.ideal)} of turnovers</b> (league ${pc(L.by_third.all.ideal)}; ${ordinal(t.ideal_rank)} of ${T.n_teams} teams).` +
+    (worse || better
+      ? [worse && `<br><b>Worse than the league:</b> in the ${worse.th} ${phrase(worse)}.`, better && `<br><b>Better than the league:</b> in the ${better.th} ${phrase(better)}.`].filter(Boolean).join('')
+      : top ? ` No gap to the league is bigger than chance. Their most common fix is the league's too: in the ${top.th} they ${fixName[top.k]} in ${pc(top.v)} of turnovers (league ${pc(top.lv)}).`
+      : ' Too few turnovers in any one pitch area (under 50) to compare with the league.');
+
+  const cell = (k, th, goodUp) => { const c = t.by_third[th], l = L.by_third[th]; if (c[k] == null) return '<td class="n">–</td>';
+    const na = (k === 'over' || k === 'trade') && th !== 'own third' && th !== 'all';
+    if (na) return '<td class="n muted">–</td>';
+    const z = zOf(c[k], l[k], c.n), cls = goodUp == null || c.n < 50 || Math.abs(z) < 2 ? '' : ((z > 0) === goodUp ? 'good' : 'bad');
+    return `<td class="n"><span class="tv ${cls}">${pc(c[k])}</span><span class="lg">league ${pc(l[k])}</span></td>`; };
+  $('fixes').innerHTML = `<thead><tr><th>Fix</th>${THL.map((l, i) => `<th class="n">${l}<div style="font-weight:400">${t.by_third[TH[i]].n} turnovers</div></th>`).join('')}</tr></thead><tbody>` +
+    FIX.map(([k, lab, d, up]) => `<tr><td><b>${lab}</b><span class="lg">${d}</span></td>${TH.map(th => cell(k, th, up)).join('')}</tr>`).join('') +
+    `<tr><td><b>Pressers, on average</b><span class="lg">what happened → ideal</span></td>${TH.map(th => { const c = t.by_third[th]; return `<td class="n">${c.press_actual.toFixed(1)} → ${c.press_ideal.toFixed(1)}<span class="lg">league ${L.by_third[th].press_actual.toFixed(1)} → ${L.by_third[th].press_ideal.toFixed(1)}</span></td>`; }).join('')}</tr></tbody>`;
+
+  const w = (v, lv, goodUp, lab) => `<div class="stat"><div class="v ${(v > 0) === goodUp ? 'good' : 'bad'}">${f1(v)} pts</div><div class="l">${lab}<br>league ${f1(lv)} pts</div></div>`;
+  $('worth').innerHTML = w(t.worth.won_back, L.worth.won_back, true, 'balls won back within 5 s') + w(t.worth.box, L.worth.box, false, 'opponent box entries within 10 s');
+
+  $('players').innerHTML = t.players.length ? `<thead><tr><th>Player</th><th class="n">Turnovers on the pitch</th><th class="n">Asked to change</th><th>Most common change</th></tr></thead><tbody>` +
+    t.players.map(p => `<tr><td>${esc(p.name)} (#${esc(p.number)})</td><td class="n">${p.on}</td><td class="n"><b>${pc(p.pct)}</b> <span class="muted">(${p.changed})</span></td><td>${esc(p.kind || '–')}</td></tr>`).join('') + '</tbody>'
+    : '<tbody><tr><td class="muted">No player has 20 or more turnovers on the pitch.</td></tr></tbody>';
+
+  $('settled').innerHTML = `<div class="stat"><div class="v">${pc(t.settled_cut_median)}</div><div class="l">typical danger cut from the one best move (median)<br>league ${pc(L.settled_cut_median)}</div></div>` +
+    `<div class="stat"><div class="l" style="margin-bottom:4px">Defenders most often given the move</div>${t.movers.map(m => `<div>${esc(m.name)} (#${esc(m.number)}): <b>${pc(m.pct)}</b> <span class="muted">of moments</span></div>`).join('')}</div>`;
+}
+const ordinal = n => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');
+
+fetch('data/teams.json').then(r => r.json()).then(d => {
+  T = d; const names = Object.keys(d.teams).sort();
+  $('team').innerHTML = names.map(n => `<option>${esc(n)}</option>`).join('');
+  const saved = store.get('team'), first = names.includes(saved) ? saved : names[0];
+  $('team').value = first; render(first);
+  $('team').onchange = () => render($('team').value);
+}).catch(() => { $('key').textContent = 'The team data could not be loaded.'; });
+}
+</script>
+</body>
+</html>
