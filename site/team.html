@@ -38,7 +38,7 @@ main .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding-top
 select{background:var(--panel);border:1px solid var(--line2);border-radius:4px;padding:9px 10px;min-height:44px;min-width:240px;max-width:calc(100vw - 32px)}
 .body{padding:4px 16px 16px}
 .proc{list-style:none;margin:0;padding:6px 16px 10px}
-.proc li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.proc li:last-child{border-bottom:0}.proc .k{color:var(--muted)}
+.proc li{display:block;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.proc li:last-child{border-bottom:0}.proc .k{color:var(--muted)}
 .key{margin:14px 16px 4px;padding:10px 14px;border:1px solid var(--line2);border-left:3px solid var(--ink);border-radius:4px;font-size:15px}
 h3{font-size:15px;margin:22px 0 4px}
 .note{font-size:13px;color:var(--muted);margin:4px 0 0}
@@ -80,15 +80,14 @@ footer a{color:var(--ink)}
   <div class="key" id="key"></div>
   <div class="body">
    <h3>After losing the ball: how often each fix was needed</h3>
-   <p class="note">Share of the team's turnovers in each pitch area. One turnover can need more than one fix, so a column does not add up to 100%. Coloured only where the gap to the league is bigger than chance would usually give (2 standard errors), on 50+ turnovers.</p>
+   <p class="note">Share of the team's turnovers in each pitch area. Green or red: clearly better or worse than the league.</p>
    <div class="scroll"><table id="fixes"></table></div>
 
    <h3>If every turnover had been ideal</h3>
    <div class="pair" id="worth"></div>
-   <p class="note">Average of the expected changes the moment tool shows, per 100 turnovers ("no clear effect" counts as 0). An estimate from the same evidence values, not a prediction. Checked on matches the values were not fitted on: balls won back confirmed, at about a third of this size; opponent box entries kept their direction but did not predict single moments, so treat them as not confirmed.</p>
 
    <h3>Players most often asked to change job</h3>
-   <p class="note">Out of the turnovers they were on the pitch for (players with 20 or more).</p>
+   <p class="note">Players with 20 or more turnovers on the pitch.</p>
    <div class="scroll"><table id="players"></table></div>
 
    <h3>Settled defence</h3>
@@ -120,10 +119,7 @@ function render(name) {
   const t = T.teams[name], L = T.league, A = t.by_third.all;
   store.set('team', name);
   $('proc').innerHTML =
-    `<li><span class="k">Moments</span><span>Every moment with ${esc(name)} defending in the 20 matches: <b>${t.turnovers} turnovers</b> and <b>${t.settled.toLocaleString()} settled-defence moments</b>, from ${t.matches} match${t.matches > 1 ? 'es' : ''}.</span></li>` +
-    `<li><span class="k">Each moment</span><span>Exactly what the moment tool does: each turnover is checked with Marginal Presser Value (MPV), the number of pressers that pays in its pitch area; each settled moment gets its Shape Gap, the one defender move that cuts danger most.</span></li>` +
-    `<li><span class="k">Added up</span><span>Counted how often each fix was needed, by pitch area, and set it beside the same count for all ${T.n_teams} teams.</span></li>` +
-    (t.matches < 3 ? `<li><span class="k">Sample</span><span><b>Only ${t.matches} match${t.matches > 1 ? 'es' : ''}.</b> Read these as examples from those games, not as how the team always defends.</span></li>` : '');
+    `<li>Ran the moment tool on every moment with ${esc(name)} defending: <b>${t.turnovers} turnovers</b> and <b>${t.settled.toLocaleString()} settled-defence moments</b> from ${t.matches} match${t.matches > 1 ? 'es' : ''}, then counted each fix beside the league.${t.matches < 3 ? ` <b>Only ${t.matches} match${t.matches > 1 ? 'es' : ''}</b>, so read these as examples, not a pattern.` : ''}</li>`;
 
   // headline: the fix where the team is furthest above the league (enough turnovers only)
   // worse: a fix needed more often than the league; better: needed less often, or already ideal more often
@@ -153,8 +149,8 @@ function render(name) {
     FIX.map(([k, lab, d, up]) => `<tr><td><b>${lab}</b><span class="lg">${d}</span></td>${TH.map(th => cell(k, th, up)).join('')}</tr>`).join('') +
     `<tr><td><b>Pressers, on average</b><span class="lg">what happened → ideal</span></td>${TH.map(th => { const c = t.by_third[th]; return `<td class="n">${c.press_actual.toFixed(1)} → ${c.press_ideal.toFixed(1)}<span class="lg">league ${L.by_third[th].press_actual.toFixed(1)} → ${L.by_third[th].press_ideal.toFixed(1)}</span></td>`; }).join('')}</tr></tbody>`;
 
-  const w = (v, lv, goodUp, lab) => `<div class="stat"><div class="v ${(v > 0) === goodUp ? 'good' : 'bad'}">${f1(v)} pts</div><div class="l">${lab}<br>league ${f1(lv)} pts</div></div>`;
-  $('worth').innerHTML = w(t.worth.won_back, L.worth.won_back, true, 'balls won back within 5 s') + w(t.worth.box, L.worth.box, false, 'opponent box entries within 10 s');
+  const w = (v, lv, goodUp, lab) => `<div class="stat"><div class="v ${(v > 0) === goodUp ? 'good' : 'bad'}">${f1(v)}</div><div class="l">${lab}, per 100 turnovers<br>league ${f1(lv)}</div></div>`;
+  $('worth').innerHTML = w(t.worth.won_back, L.worth.won_back, true, 'balls won back') + w(t.worth.box, L.worth.box, false, 'opponent box entries');
 
   $('players').innerHTML = t.players.length ? `<thead><tr><th>Player</th><th class="n">Turnovers on the pitch</th><th class="n">Asked to change</th><th>Most common change</th></tr></thead><tbody>` +
     t.players.map(p => `<tr><td>${esc(p.name)} (#${esc(p.number)})</td><td class="n">${p.on}</td><td class="n"><b>${pc(p.pct)}</b> <span class="muted">(${p.changed})</span></td><td>${esc(p.kind || '–')}</td></tr>`).join('') + '</tbody>'

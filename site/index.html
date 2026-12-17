@@ -54,7 +54,7 @@ td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 #list tbody tr[aria-selected=true]{background:light-dark(#ebe7df,#2e2c29);box-shadow:inset 3px 0 0 var(--ink)}
 td.n,th.n{text-align:right;white-space:nowrap}.good{color:var(--good);font-weight:600}.bad{color:var(--bad);font-weight:600}
 .proc{list-style:none;margin:0;padding:6px 16px 10px}
-.proc li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.proc li{display:block;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 .proc li:last-child{border-bottom:0}.proc .k{color:var(--muted)}
 #out{padding:0 0 14px}
 #vtitle{font-size:17px;font-weight:600;padding:14px 16px 0}#vsub{padding:2px 16px 0}
@@ -76,7 +76,7 @@ input[type=range]:disabled{cursor:default;opacity:.4}
 .btn:disabled{opacity:.35;cursor:default}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:10px 16px 0}.legend span{display:inline-flex;gap:6px;align-items:center}
 .facts{margin:12px 16px 0;border-top:1px solid var(--line)}
-.facts div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.facts div{display:grid;grid-template-columns:9em minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
 .facts .k{color:var(--muted)}
 .tag{display:inline-block;margin-top:3px;padding:0 6px;border:1px solid var(--line2);border-radius:3px;font-size:12px;color:var(--muted);font-weight:500}
 .ev .wrap{padding-bottom:36px}.ev h2{font-size:17px}.ev p{font-size:14px}
@@ -87,7 +87,7 @@ footer a{color:var(--ink)}
 <header><div class="wrap">
  <div class="small muted" style="font-weight:500;letter-spacing:.02em">Defending after losing the ball</div>
  <h1 style="margin-top:4px">The First Rule of Losing the Ball</h1>
- <p class="muted">Pick a moment from the 20 A-League 2024/25 matches in SkillCorner's open data. The tool checks every defender and shows the ideal positions, and what the evidence says the difference is worth. Two methods: <b>Marginal Presser Value (MPV)</b> for the moment you lose the ball, and <b>Shape Gap</b> for settled defence.</p>
+ <p class="muted">Pick a moment from the 20 A-League 2024/25 matches in SkillCorner's open data. See what the defenders did, what the ideal was, and what it is worth. Two methods: <b>Marginal Presser Value</b> for the moment you lose the ball, and <b>Shape Gap</b> for settled defence.</p>
  <div class="flow" aria-label="How the tool works"><span class="st"><span class="num">1</span>Input: a moment</span><span class="ar">→</span><span class="st"><span class="num">2</span>Process: the tool checks every defender</span><span class="ar">→</span><span class="st"><span class="num">3</span>Output: the ideal and what it is worth</span></div>
  <p class="small" style="margin-top:10px"><a href="team.html" style="color:var(--ink);font-weight:500">Extra: the whole-team view →</a> <span class="muted">the same tool, run over every moment of one team</span></p>
 </div></header>
@@ -105,7 +105,7 @@ footer a{color:var(--ink)}
  </section>
 
  <section class="box" id="s2" aria-labelledby="h2s">
-  <div class="sh"><h2 id="h2s"><span class="num">2</span>Process</h2><span class="muted">what the tool checked for this moment</span></div>
+  <div class="sh"><h2 id="h2s"><span class="num">2</span>Process</h2><span class="muted">what the tool checked</span></div>
   <ol class="proc" id="proc"></ol>
  </section>
 
@@ -127,12 +127,7 @@ footer a{color:var(--ink)}
  </section>
 </div></main>
 
-<section class="ev"><div class="wrap">
- <h2>Evidence: Marginal Presser Value by pitch third</h2>
- <p class="muted">Change per 100 turnovers (percentage points), from 2,717 turnovers in 20 matches. "Held" is how often the value pointed the same way when re-estimated on matches it was not fitted on (200 random half-splits). <b>Sizes:</b> each value is estimated on all 20 matches. On unseen matches, balls won back are confirmed at about a third of the size shown; opponent box entries kept their direction but are not confirmed for single moments. The tool only quotes values that held at least 90% of the time; the rest show as "no clear effect".</p>
- <div class="scroll"><table id="evt"></table></div>
-</div></section>
-<footer><div class="wrap"><span>Data: SkillCorner open data, A-League 2024/25 (20 matches), used under the competition rules.</span><a href="https://github.com/ShubhamTanna/first-rule">Code and full method: github.com/ShubhamTanna/first-rule</a><a href="team.html">Whole-team view</a><span>Analytics Cup 2.0 entry: The First Rule of Losing the Ball</span></div></footer>
+<footer><div class="wrap"><span>Data: SkillCorner open data, A-League 2024/25 (20 matches), used under the competition rules.</span><a href="https://github.com/ShubhamTanna/first-rule">Code: github.com/ShubhamTanna/first-rule</a><a href="https://github.com/ShubhamTanna/first-rule/blob/main/docs/EVIDENCE.md">Evidence and checks</a><a href="team.html">Whole-team view</a><span>Analytics Cup 2.0 entry: The First Rule of Losing the Ball</span></div></footer>
 
 <script>
 {
@@ -203,73 +198,80 @@ function drawSettled(m, k) {
 const draw = (m, k) => mode === 'turnovers' ? drawTurnover(m, k) : drawSettled(m, k);
 
 // ---------------- step 2 and step 3 text for one moment
-let EV = null;
 const AREA_KEY = {'attacking third': 'high', 'middle third': 'mid', 'own third': 'deep'};
-const RULE = {
-  high: 'At least 2 pressers. In the attacking third the 1st and the 2nd presser each won the ball back more often; a 3rd showed no clear effect.',
-  mid: 'At least 2 pressers. In the middle third the 2nd presser won the ball back more often.',
-  deep: 'Exactly 1 presser. In your own third a 2nd presser won the ball back more often, but let the opponent into the box more often too. The tool puts stopping box entries first here, so this is a trade-off.'};
-const jobsTxt = j => `${j.press} pressing, ${j.protect} protecting, ${j.out} out of play`;
 const nameOf = p => `${esc(p[2])} (#${esc(p[0])})`;
+const names = ps => { const n = ps.map(nameOf); return n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]; };
 const isIdeal = m => mode === 'turnovers' && !m.pl.some(p => !p[1] && p[6] && p[6] !== p[7]);
-const isTrade = m => m.wb != null && m.bx != null && (m.wb > 0) === (m.bx > 0);
-const SORTS = {turnovers: [['gain', 'Biggest improvement (both outcomes)'], ['wb', 'Most balls won back'], ['bx', 'Fewest opponent box entries'], ['time', 'Match time']], settled: [['gain', 'Biggest danger cut'], ['time', 'Match time']]};
+const SORTS = {turnovers: [['gain', 'Biggest gain'], ['time', 'Match time']], settled: [['gain', 'Biggest danger cut'], ['time', 'Match time']]};
 function fillSort() { const cur = $('sort').value; $('sort').innerHTML = SORTS[mode].map(([v, l]) => `<option value="${v}">${l}</option>`).join(''); if (SORTS[mode].some(o => o[0] === cur)) $('sort').value = cur; }
-const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const r0 = v => v == null ? 0 : Math.round(Math.abs(v));
+const row = (k, v) => `<div><span class="k">${k}</span><span>${v}</span></div>`;
+const WHY = {
+  high: 'Two pressers this high leave the ball carrier no easy pass out.',
+  mid: 'A second presser in midfield cuts off the easy pass before the counter starts.',
+  deep: 'Near your own goal, a box entry costs more than a lost ball, so one presses and the others drop back.',
+  back: 'A player who can still get goal-side should: he is the cover if the press is beaten.'};
+
+function worthTxt(m) {
+  const wb = r0(m.wb), bx = r0(m.bx), parts = [];
+  if (wb) parts.push(`the ball is won back about <b class="${m.wb > 0 ? 'good' : 'bad'}">${wb} ${m.wb > 0 ? 'more' : 'fewer'} times</b>`);
+  if (bx) parts.push(`the opponent gets into the box about <b class="${m.bx < 0 ? 'good' : 'bad'}">${bx} ${m.bx < 0 ? 'fewer' : 'more'} times</b>`);
+  if (!parts.length) return 'No clear difference either way.';
+  const mixed = parts.length === 2 && (m.wb > 0) === (m.bx > 0);
+  return 'In every 100 turnovers like this, ' + parts.join(mixed ? ', but ' : ', and ') + '.';
+}
 
 function describe(m) {
   const [cT, cO] = pair(m.d, m.a), lc = lineOf(cT);
   let proc = '', fx = '';
   if (mode === 'turnovers') {
     const outfield = m.pl.filter(p => !p[1] && !p[3]);
-    const ch = outfield.filter(p => p[6] && p[6] !== p[7]);
-    const addP = ch.filter(p => p[7] === 'press').length, addR = ch.filter(p => p[6] === 'out' && p[7] === 'protect').length, cutP = ch.filter(p => p[6] === 'press' && p[7] !== 'press').length;
-    const far = outfield.filter(p => p[9]).length;
-    const need = [addP && `${plural(addP, 'more presser', 'more pressers')}`, cutP && `${plural(cutP, 'presser', 'pressers')} fewer`, addR && `${plural(addR, 'more player', 'more players')} back goal-side`].filter(Boolean);
-    proc = `<li><span class="k">Moment</span><span>${esc(m.d)} lose the ball in the ${esc(m.w)} at ${esc(m.t)}. ${outfield.length} outfield players checked (the goalkeeper is left out).</span></li>` +
-      `<li><span class="k">MPV rule</span><span>${RULE[AREA_KEY[m.w]] || ''} <span class="muted">(Marginal Presser Value: the ideal adds pressers while the next one still pays in this area.)</span></span></li>` +
-      `<li><span class="k">Each player</span><span>Can he reach the ball carrier within 2 s? Then he can press. If not, can he get goal-side within 5 s? Then he can protect. If neither, he is too far.</span></li>` +
-      `<li><span class="k">Found</span><span>${jobsTxt(m.jobs)}. ${need.length ? '<b>Needs ' + need.join(', ') + '.</b>' : '<b>Already matches the rule.</b>'}${far ? ` ${plural(far, 'player was', 'players were')} too far to get back in time.` : ''}</span></li>`;
-    $('vtitle').textContent = `${m.d} lose the ball in the ${m.w}, ${m.t}`;
-    $('vsub').textContent = `${m.a} attack to the right. Positions at the moment the ball was lost.`;
-    $('legend').innerHTML = `<span>${dot(cT)}${esc(m.d)}</span><span>${dot(cO)}${esc(m.a)}</span><span>${ln(lc)}pressing: line to the ball</span><span>${ln(lc, 1)}protecting: line towards own goal</span><span>${dot(lc, 1)}out of play</span><span>${ln('currentColor')}move to the ideal job</span>${far ? `<span style="opacity:.45">${dot(lc, 1)}faded: too far to get back</span>` : ''}`;
-    if (!ch.length) fx = `<div><span class="k">Ideal</span><span>Same as what happened: ${jobsTxt(m.jobs)}.</span></div>`;
+    const ch = outfield.filter(p => p[6] && p[6] !== p[7]), far = outfield.some(p => p[9]);
+    const addP = ch.filter(p => p[7] === 'press'), cutP = ch.filter(p => p[6] === 'press' && p[7] !== 'press'), back = ch.filter(p => p[6] === 'out' && p[7] === 'protect');
+    const j = m.jobs, area = AREA_KEY[m.w];
+    proc = `<li>Checked all ${outfield.length} outfield players: who can reach the ball carrier in time to press, and who can get back goal-side in time. <b>Marginal Presser Value</b> then says how many should press in the ${esc(m.w)}.</li>`;
+    $('vtitle').textContent = `${m.t}: ${m.d} lose the ball in the ${m.w}`;
+    $('vsub').textContent = `${m.a} attack to the right.`;
+    $('legend').innerHTML = `<span>${dot(cT)}${esc(m.d)}</span><span>${dot(cO)}${esc(m.a)}</span><span>${ln(lc)}presses</span><span>${ln(lc, 1)}gets back</span><span>${dot(lc, 1)}out of the play</span><span>${ln('currentColor')}moves to the ideal</span>${far ? `<span style="opacity:.45">${dot(lc, 1)}too far to get back</span>` : ''}`;
+    const happened = `${count(j.press, 'player presses', 'players press')}, ${j.protect} ${j.protect === 1 ? 'gets' : 'get'} back, ${j.out} ${j.out === 1 ? 'is' : 'are'} out of the play.`;
+    if (!ch.length) fx = row('What happened', happened) + row('The ideal', '<b>Already ideal.</b> Every player was in the right job.');
     else {
-      const eff = [m.wb == null ? 'Ball won back within 5 s: <span class="muted">no clear effect</span>' : `Ball won back within 5 s: <b class="${m.wb > 0 ? 'good' : 'bad'}">${f1(m.wb)} pts</b>`,
-        m.bx == null ? 'Opponent box entry within 10 s: <span class="muted">no clear effect</span>' : `Opponent box entry within 10 s: <b class="${m.bx < 0 ? 'good' : 'bad'}">${f1(m.bx)} pts</b>`].join('<br>');
-      fx = `<div><span class="k">Ideal</span><span>${jobsTxt(m.ideal)}</span></div>` +
-        `<div><span class="k">Changes</span><span>${ch.map(p => `${nameOf(p)}: ${p[6] === 'out' ? 'out of play' : p[6]} → ${p[7]}`).join('<br>')}</span></div>` +
-        `<div><span class="k">Worth</span><span>${eff}<br><span class="small muted">Average change for moments like this, per 100 turnovers, not a prediction for this one. Checked on matches the values were not fitted on: balls won back confirmed, at about a third of this size; opponent box entries kept their direction but did not predict single moments, so treat them as not confirmed.</span></span></div>` +
-        (isTrade(m) ? `<div><span class="k">Trade-off</span><span><b>Better on one outcome, worse on the other.</b> ${m.wb < 0 ? `The ideal wins the ball back less often (${f1(m.wb)}) but the opponent gets into the box less often (${f1(m.bx)}).` : `The ideal wins the ball back more often (${f1(m.wb)}) but the opponent gets into the box more often (${f1(m.bx)}).`} Which matters more is the coach's call: to rank by one outcome only, change Order in step 1.</span></div>` : '');
+      const ideal = [addP.length && `${names(addP)} ${addP.length > 1 ? 'press' : 'presses'} too`, cutP.length && `${names(cutP)} ${cutP.length > 1 ? 'drop' : 'drops'} back instead of pressing`, back.length && `${names(back)} ${back.length > 1 ? 'get' : 'gets'} back goal-side`].filter(Boolean).join('; ');
+      const why = addP.length && area !== 'deep' ? WHY[area] : cutP.length ? WHY.deep : WHY.back;
+      fx = row('What happened', happened) + row('The ideal', ideal.charAt(0).toUpperCase() + ideal.slice(1) + '.') + row("What it's worth", worthTxt(m)) + row('Why', why);
     }
   } else {
-    proc = `<li><span class="k">Moment</span><span>${esc(m.a)} pass against ${esc(m.d)}'s ${esc(m.w)} at ${esc(m.t)}.</span></li>` +
-      `<li><span class="k">Danger</span><span>A pass model built from the 20 matches scores the danger of the pass: for every possible receiver, the chance he is picked, times the chance the pass arrives, times the threat he would then have.</span></li>` +
-      `<li><span class="k">Shape Gap</span><span>80 moves: each of the 5 defenders nearest the ball, 1.75 m or 3.5 m, in 8 directions. Each one is scored for danger.</span></li>` +
-      `<li><span class="k">Found</span><span><b>Best move: ${esc(m.mv.name)} (#${esc(m.mv.number)}), ${m.mv.metres.toFixed(1)} m, cuts the danger by ${m.cut.toFixed(0)}%.</b>${m.sim && m.ru ? ` Another move does about as well: ${esc(m.ru.name)} (#${esc(m.ru.number)}), ${m.ru.danger_cut_pct.toFixed(0)}%.` : ''}</span></li>`;
-    $('vtitle').textContent = `${m.d} defending in a ${m.w}, ${m.t}`;
-    $('vsub').textContent = `${m.a} attack to the right. Positions at the moment of the pass.`;
-    $('legend').innerHTML = `<span>${dot(cT)}${esc(m.d)}</span><span>${dot(cO)}${esc(m.a)}</span><span>${ln('currentColor')}the one suggested move</span>`;
-    fx = `<div><span class="k">Ideal</span><span><b>${esc(m.mv.name)} (#${esc(m.mv.number)})</b> moves ${m.mv.metres.toFixed(1)} m</span></div>` +
-      `<div><span class="k">Worth</span><span>Cuts the danger of this pass by <b class="good">${m.cut.toFixed(0)}%</b>. Shape Gap ${m.gap.toFixed(1)}% (the cut minus what a tiny 0.3 to 0.6 m move would do).<br><span class="small muted">In matched real moments, worse-placed defences conceded more box entries: 26.1 vs 22.4 per 100 (18.2 vs 15.7 when each match was scored by a model not trained on it).</span></span></div>`;
+    proc = `<li>Tried 80 moves for the 5 defenders nearest the ball (1.75 m or 3.5 m, in any of 8 directions) and kept the one that cuts the danger of this pass most. That is the <b>Shape Gap</b> method.</li>`;
+    $('vtitle').textContent = `${m.t}: ${m.d} defending in a ${m.w}`;
+    $('vsub').textContent = `${m.a} attack to the right.`;
+    $('legend').innerHTML = `<span>${dot(cT)}${esc(m.d)}</span><span>${dot(cO)}${esc(m.a)}</span><span>${ln('currentColor')}the one move</span>`;
+    fx = row('What happened', `${esc(m.a)} pass the ball against ${esc(m.d)}'s ${esc(m.w)}.`) +
+      row('The ideal', `<b>${esc(m.mv.name)} (#${esc(m.mv.number)})</b> moves ${m.mv.metres.toFixed(1)} m, as the arrow shows.`) +
+      row("What it's worth", `That one move cuts the danger of this pass by <b class="good">${m.cut.toFixed(0)}%</b>.`) +
+      row('Why', 'It takes away the passer\'s most dangerous options. Worse-positioned defences let the attack into the box 26 times in 100; better-positioned ones, 22.');
   }
   $('proc').innerHTML = proc; $('facts').innerHTML = fx;
 }
 
 // ---------------- the list
-const effCell = m => { const a = m.wb != null ? `<div>won back <span class="${m.wb > 0 ? 'good' : 'bad'}">${f1(m.wb)}</span></div>` : '', b = m.bx != null ? `<div>box entries <span class="${m.bx < 0 ? 'good' : 'bad'}">${f1(m.bx)}</span></div>` : '';
-  return a || b ? a + b + (isTrade(m) ? '<span class="tag">trade-off</span>' : '') : '<span class="muted">' + (isIdeal(m) ? 'already ideal' : 'no clear effect') + '</span>'; };
-const keyOf = (m, srt) => mode !== 'turnovers' ? -m.cut : srt === 'wb' ? -(m.wb ?? 0) : srt === 'bx' ? (m.bx ?? 0) : -((m.wb ?? 0) - (m.bx ?? 0));
+// balls won back first (the clearest gain), then box-entry-only gains
+const gainOf = m => (m.wb ?? 0) > 0.5 ? 1000 + m.wb : (m.bx ?? 0) < -0.5 ? -m.bx : -1;
+const effCell = m => { if (isIdeal(m)) return '<span class="muted">already ideal</span>';
+  if (m.wb != null && Math.round(m.wb) > 0) return `<span class="good">+${Math.round(m.wb)} won back</span>`;
+  if (m.bx != null && Math.round(m.bx) < 0) return `<span class="good">${Math.round(-m.bx)} fewer box entries</span>`;
+  return '<span class="muted">–</span>'; };
+const keyOf = m => mode !== 'turnovers' ? -m.cut : -gainOf(m);
 function renderList() {
   const t = $('team').value, srt = $('sort').value;
   rows = (DOC[mode] || []).filter(m => !t || m.d === t);
-  if (srt !== 'time') rows = [...rows].sort((a, b) => keyOf(a, srt) - keyOf(b, srt));
-  const n = rows.length, ideal = mode === 'turnovers' ? rows.filter(isIdeal).length : 0, trade = mode === 'turnovers' ? rows.filter(isTrade).length : 0;
-  $('listhead').textContent = `${n} ${mode === 'turnovers' ? 'turnovers' : 'settled-defence moments'}${t ? ` with ${t} defending` : ''}${ideal ? `, ${ideal} already ideal` : ''}${trade ? `, ${trade} trade-off${trade > 1 ? 's' : ''}` : ''}`;
+  if (srt !== 'time') rows = [...rows].sort((a, b) => keyOf(a) - keyOf(b));
+  const n = rows.length, ideal = mode === 'turnovers' ? rows.filter(isIdeal).length : 0;
+  $('listhead').textContent = `${n} ${mode === 'turnovers' ? 'turnovers' : 'settled-defence moments'}${t ? ` with ${t} defending` : ''}${ideal ? `, ${ideal} already ideal` : ''}`;
   const cell = m => mode === 'turnovers'
     ? `<td>${esc(m.t)}</td><td>${esc(m.d)}<div class="small muted">${esc(m.w)}</div></td><td>${m.jobs.press}-${m.jobs.protect}-${m.jobs.out} → ${m.ideal.press}-${m.ideal.protect}-${m.ideal.out}</td><td class="n small">${effCell(m)}</td>`
     : `<td>${esc(m.t)}</td><td>${esc(m.d)}<div class="small muted">${esc(m.w)}</div></td><td>${esc(m.mv.name)}, ${m.mv.metres.toFixed(1)} m</td><td class="n">${m.cut.toFixed(0)}%</td>`;
-  const head = mode === 'turnovers' ? '<th>Time</th><th>Defending</th><th>Jobs → ideal<div style="font-weight:400">press-protect-out</div></th><th class="n">Worth<div style="font-weight:400">pts per 100</div></th>' : '<th>Time</th><th>Defending</th><th>Ideal move</th><th class="n">Danger cut</th>';
+  const head = mode === 'turnovers' ? '<th>Time</th><th>Defending</th><th>Jobs → ideal<div style="font-weight:400">press-back-out</div></th><th class="n">Gain<div style="font-weight:400">per 100 like it</div></th>' : '<th>Time</th><th>Defending</th><th>Ideal move</th><th class="n">Danger cut</th>';
   $('list').innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${rows.map((m, i) => `<tr data-i="${i}" aria-selected="${i === sel}" tabindex="0">${cell(m)}</tr>`).join('')}</tbody></table>`;
 }
 
@@ -326,18 +328,6 @@ $('sort').onchange = () => { sel = 0; renderList(); choose(0, true); };
 $('match').onchange = () => loadMatch($('match').value);
 $('list').onclick = e => { const r = e.target.closest('tr[data-i]'); if (r) choose(+r.dataset.i); };
 $('list').onkeydown = e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); choose(sel + (e.key === 'ArrowDown' ? 1 : -1), true); document.querySelector(`#list tr[data-i="${sel}"]`)?.focus(); } if (e.key === 'Enter') play(); };
-
-// evidence table (the values shipped with the tool)
-const AREA = {high: 'Attacking third', mid: 'Middle third', deep: 'Own third'};
-fetch('data/values.json').then(r => r.json()).then(V => {
-  EV = V;
-  const c = (v, h, goodIfUp) => `<td class="n ${h >= .9 ? ((v > 0) === goodIfUp ? 'good' : 'bad') : 'muted'}">${f1(v)}</td><td class="n muted">${Math.round(h * 100)}%</td>`;
-  const steps = [['presser_1', '1st presser'], ['presser_2', '2nd presser'], ['presser_3', '3rd presser']];
-  $('evt').innerHTML = '<thead><tr><th>Pitch area</th><th>Change</th><th class="n">Ball won back</th><th class="n">Held</th><th class="n">Opponent box entry</th><th class="n">Held</th></tr></thead><tbody>' +
-    ['high', 'mid', 'deep'].map(th => steps.map(([k, lab]) => { const e = V.evidence[th][k];
-      return `<tr><td>${AREA[th]}</td><td>${lab}, instead of a protector</td>${c(e.won_back_pts, e.won_back_same_direction_unseen, true)}${c(e.box_entry_pts, e.box_entry_same_direction_unseen, false)}</tr>`; }).join('') +
-      `<tr><td>${AREA[th]}</td><td>One more protector, instead of out of play</td><td class="n muted">–</td><td class="n muted"></td>${c(V.evidence[th].protector.box_entry_pts, V.evidence[th].protector.box_entry_same_direction_unseen, false)}</tr>`).join('') + '</tbody>';
-}).catch(() => {});
 
 fillSort();
 fetch('data/index.json').then(r => r.json()).then(idx => {

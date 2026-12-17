@@ -242,3 +242,10 @@ measure, own press distance, any SkillCorner league); automatic checks pinning e
   matched pairs 26.1 vs 22.4 box entries per 100, +3.7 [+2.0, +5.6]; regression +1.60 per standard deviation of
   Shape Gap [+1.02, +2.17]. The exploration version with out-of-match models: 18.2 vs 15.7. Both are on the page.
 - The README figures (docs/fig1_turnover.gif, docs/fig2_settled.gif) were missing from git; now committed.
+
+## Page rule (2026-12-17, Shubham)
+- The page shows only what the tool says, in as few plain words as possible: per moment, What happened / The ideal /
+  What it's worth (whole numbers, "in every 100 turnovers like this") / Why. No caveat sentences, no hidden detail
+  panels. The data source is stated once in the header. Checks, caveats and the full evidence table live in
+  docs/EVIDENCE.md (linked from the footer), scripts/README.md and the README.
+- "Biggest gain" order: moments where the ideal wins the ball back more often first, then box-entry-only gains.
