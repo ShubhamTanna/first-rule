@@ -1,0 +1,20 @@
+{
+  "name": "Recovery runs over the next seconds",
+  "locked_utc": "2026-12-17 13:15",
+  "question": "After a turnover, does the run each player getting back makes over the next seconds matter for real outcomes, and can the engine say which run is best?",
+  "engine": {
+    "window": "0.5 s to 3.0 s after the turnover, every 0.5 s, while the team that won the ball still has it",
+    "opponents": "move as they really did (tracking); the ball as it really moved; the man on the ball = the attacker nearest the ball (frames with none within 3 m are skipped)",
+    "players_optimised": "every player of the team that lost the ball whose ideal job is to get back, one at a time, everyone else as they really moved",
+    "runs_tried": "10 straight full-speed runs (react 0.3 s, then 7 m/s): straight back, 20/40/60 degrees either side of straight back, towards the centre of his goal, onto the ball-to-goal line, goal-side of the nearest attacker",
+    "score": "mean danger over the window from the shipped Shape Gap danger model; best run = lowest mean danger",
+    "recovery_gap": "danger with every player getting back on his best run, versus with tiny 0.6 m deviations from what really happened (placebo), as a share of the real danger"
+  },
+  "test": {
+    "primary": "matched pairs: turnovers in the largest recovery-gap quarter vs the most similar turnover in the smallest quarter (same pitch third; ball position, attackers ahead and near, players getting back); outcome = opponent box entry from 3 s to 10 s, turnovers with a box entry in the first 3 s left out; 95% range from resampling whole matches (1,000 times)",
+    "secondary": "regression of the same outcome on the recovery gap with the MPV situation controls, errors clustered by match",
+    "pass": "primary difference above 0 with the 95% range above 0, AND secondary slope positive with p < 0.05",
+    "kill": "anything else: the engine does not go on the page; the channel run stays",
+    "known_limit": "opponents do not react to the new runs; the danger model is trained on all 20 matches"
+  }
+}
