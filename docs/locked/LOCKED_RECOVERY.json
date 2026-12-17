@@ -16,5 +16,16 @@
     "pass": "primary difference above 0 with the 95% range above 0, AND secondary slope positive with p < 0.05",
     "kill": "anything else: the engine does not go on the page; the channel run stays",
     "known_limit": "opponents do not react to the new runs; the danger model is trained on all 20 matches"
+  },
+  "addendum_1": {
+    "locked_utc": "2026-12-17 13:28",
+    "why": "Prototype on one match (danger only; no outcome looked at) showed (a) players optimised one at a time all picked the same spot, (b) unlimited sprints always win, so the engine rewarded running more, not running better.",
+    "changes": {
+      "coordination": "players choose one after another, nearest to the ball first, each seeing his teammates' chosen runs",
+      "options": "what he really did, plus the 10 routes",
+      "effort": "a player the tool asks to get back (out of play -> protect) sprints the distance of his channel run (react 0.3 s, then 7 m/s) and then holds; every route uses that same effort. A player already goal-side keeps the distance he really covered, moment by moment, on every route.",
+      "recovery_gap": "danger with everyone on his chosen route, versus as they really ran, minus the summed placebo (0.3 m and 0.6 m sideways shifts of each real path), as a share of the real danger"
+    },
+    "test": "unchanged: same primary, secondary, pass and kill rules"
   }
 }
