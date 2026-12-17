@@ -1,6 +1,10 @@
 # Build spec
 
 The single source of truth for what this project is and what the code must reproduce.
+
+> **Current scope (from 2026-12-16):** a moment tool with two methods, Marginal Presser Value (turnovers) and Shape Gap
+> (settled defence), plus a whole-team view. Sections 2 to 5 below record the earlier, broader plan (the 25-instruction
+> playbook and team reports) and are kept as history; the dated sections at the end describe what was built.
 Approved by Shubham Tanna on 2026-12-13. If anything in the code disagrees with this file, the code is wrong
 or this file must be updated on purpose.
 
@@ -227,3 +231,14 @@ measure, own press distance, any SkillCorner league); automatic checks pinning e
   held-out test of setup scores came in at about 0.4 of the predicted size, so the page says sizes may be smaller on
   new matches. The README must say the same.
 - The page title is now the project title, "The First Rule of Losing the Ball".
+
+## Step 7: cleanup and real-outcome checks rerun from the repo (2026-12-17)
+- Removed the old team report (src/firstrule/report), the interim report builders and the interim check scripts,
+  which read exploration files outside the repo. The playbook findings they re-checked are not part of the tool.
+- scripts/check_effect_sizes.py (package turnover table, leave-one-match-out): balls won back slope 0.35 [0.13, 0.57];
+  box entries 0.06 [-0.28, 0.41]. The page now says: balls won back confirmed at about a third of the size shown;
+  box entries kept their direction on unseen halves but are not confirmed for single moments.
+- scripts/check_shape_gap.py (shipped model, 8,090 moments, box rule stops at the defenders' regain as for turnovers):
+  matched pairs 26.1 vs 22.4 box entries per 100, +3.7 [+2.0, +5.6]; regression +1.60 per standard deviation of
+  Shape Gap [+1.02, +2.17]. The exploration version with out-of-match models: 18.2 vs 15.7. Both are on the page.
+- The README figures (docs/fig1_turnover.gif, docs/fig2_settled.gif) were missing from git; now committed.
