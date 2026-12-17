@@ -1,0 +1,19 @@
+{
+  "name": "Pose data: the passer's head, and the body turn when falling back",
+  "locked_utc": "2026-12-17 15:50",
+  "data": "SkillCorner body-pose for matches 1925299 and 1996435 (the only two with pose), streamed into memory from Hugging Face; pose frame = round(tracking frame x 2.5)",
+  "P1_head_and_pass": {
+    "measure": "passer's head direction 0.5 s before the pass (nose minus the midpoint of the ears, on the ground plane); for each possible receiver, the cosine between that direction and the direction to the receiver",
+    "model": "the shipped pass-choice probabilities times exp(beta x cosine), renormalised over receivers; one number (beta)",
+    "test": "fit beta on one match, test on the other, both ways; compared with the shipped model alone on the same passes",
+    "pass": "on both held-out matches, the head-aware version names the real receiver first more often AND has a better (higher) average log-likelihood",
+    "use_if_pass": "Shape Gap for the two pose matches uses the head-aware pass choice (beta fitted on both); the page shows where the passer is looking"
+  },
+  "P2_body_turn_when_falling_back": {
+    "measure": "for every outfield player of the team that lost the ball who is not pressing, body direction at the turnover (perpendicular to the shoulder line, pointing the way the nose points); facing his own goal = cosine with the direction to his own goal above 0.5",
+    "outcome": "start of his recovery run: first moment within 3 s that he moves towards his own goal at 3 m/s or more (running average over 0.3 s)",
+    "test": "regression of the start time on facing his own goal, controlling for his speed towards goal at the turnover, distance to the ball and pitch third; errors clustered by turnover",
+    "pass": "players facing their own goal start at least 0.15 s sooner, with the 95% range below 0 and p < 0.05",
+    "use_if_pass": "in the two pose matches, the recovery engine's reaction time depends on body direction (0.3 s facing his own goal, 0.3 s plus the measured difference otherwise), and the replay shows each player's body direction at the turnover"
+  }
+}
