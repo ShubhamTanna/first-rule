@@ -27,5 +27,15 @@
       "recovery_gap": "danger with everyone on his chosen route, versus as they really ran, minus the summed placebo (0.3 m and 0.6 m sideways shifts of each real path), as a share of the real danger"
     },
     "test": "unchanged: same primary, secondary, pass and kill rules"
+  },
+  "addendum_2": {
+    "locked_utc": "2026-12-17 15:46",
+    "why": "Independent review: 83% of chosen routes end deeper than the real run, so the gap may measure exposure, not route quality; the extra regression in EVIDENCE.md was not in the script; routes could leave the pitch. Rules for who gets back also changed (significance-based values).",
+    "changes": "routes clipped to the pitch; the 3-10 s outcome is missing if the ball was won back before 3 s; the rerun uses the new values",
+    "extra_checks_required_for_the_page": {
+      "A_exposure": "secondary regression also controlling for the real danger over the window (log) and for the ball's position and the attackers ahead of it at 3 s: recovery gap slope positive, p < 0.05",
+      "B_dumb_rule": "baseline = every player the tool asks to get back drops straight back (up to 4 m, reached after 1 s) on top of his real run; the dumb-rule gap is added to the same regression: recovery gap slope still positive, p < 0.05",
+      "decision": "the replay stays on the page only if the primary, the secondary, A and B all pass; otherwise the channel run stays"
+    }
   }
 }
