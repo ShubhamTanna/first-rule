@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>First Rule: whole-team view</title>
+<title>The First Rule of Losing the Ball: whole-team view</title>
 <meta name="claude:search" content="Whole-team view of the First Rule moment tool: for one A-League team, how often its defending after losing the ball was already ideal, which fixes it needed most by pitch third compared with the league, which players were most often asked to change job, and its settled-defence summary.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -58,7 +58,8 @@ footer a{color:var(--ink)}
 </style>
 <header><div class="wrap">
  <a class="back" href="index.html">← Back to the moment tool</a>
- <h1 style="margin-top:10px">Whole-team view</h1>
+ <div class="small muted" style="font-weight:500;margin-top:10px">The First Rule of Losing the Ball</div>
+ <h1 style="margin-top:4px">Whole-team view</h1>
  <p class="muted">The same tool, run over every moment of one team: how often its defending was already ideal, which fixes it needed most, and who was asked to change. Every number is a count of the moment results you can open one by one in the moment tool.</p>
  <div class="flow" aria-label="How this page works"><span class="st"><span class="num">1</span>Input: a team</span><span class="ar">→</span><span class="st"><span class="num">2</span>Process: every moment of that team</span><span class="ar">→</span><span class="st"><span class="num">3</span>Output: its patterns against the league</span></div>
 </div></header>
@@ -84,7 +85,7 @@ footer a{color:var(--ink)}
 
    <h3>If every turnover had been ideal</h3>
    <div class="pair" id="worth"></div>
-   <p class="note">Average of the expected changes the moment tool shows, per 100 turnovers ("no clear effect" counts as 0). An estimate from the same evidence values, not a prediction.</p>
+   <p class="note">Average of the expected changes the moment tool shows, per 100 turnovers ("no clear effect" counts as 0). An estimate from the same evidence values, not a prediction. The direction held on matches the values were not fitted on; the size is estimated on all 20 matches and may be smaller on new ones.</p>
 
    <h3>Players most often asked to change job</h3>
    <p class="note">Out of the turnovers they were on the pitch for (players with 20 or more).</p>
@@ -120,7 +121,7 @@ function render(name) {
   store.set('team', name);
   $('proc').innerHTML =
     `<li><span class="k">Moments</span><span>Every moment with ${esc(name)} defending in the 20 matches: <b>${t.turnovers} turnovers</b> and <b>${t.settled.toLocaleString()} settled-defence moments</b>, from ${t.matches} match${t.matches > 1 ? 'es' : ''}.</span></li>` +
-    `<li><span class="k">Each moment</span><span>Exactly what the moment tool does: each turnover is checked against the press-and-protect rule for its pitch area; each settled moment gets the one defender move that cuts danger most.</span></li>` +
+    `<li><span class="k">Each moment</span><span>Exactly what the moment tool does: each turnover is checked with Marginal Presser Value (MPV), the number of pressers that pays in its pitch area; each settled moment gets its Shape Gap, the one defender move that cuts danger most.</span></li>` +
     `<li><span class="k">Added up</span><span>Counted how often each fix was needed, by pitch area, and set it beside the same count for all ${T.n_teams} teams.</span></li>` +
     (t.matches < 3 ? `<li><span class="k">Sample</span><span><b>Only ${t.matches} match${t.matches > 1 ? 'es' : ''}.</b> Read these as examples from those games, not as how the team always defends.</span></li>` : '');
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>First Rule: moment tool</title>
+<title>The First Rule of Losing the Ball: moment tool</title>
 <meta name="claude:search" content="A football analysis tool: pick a moment from 20 A-League matches and see what the defending team did next to the ideal. Turnovers show who should press and who should protect; settled defence shows the one defender move that removes the most danger. A pitch diagram animates from actual to ideal beside a list of moments, with the expected effect and its evidence.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -85,8 +85,9 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--muted)}footer
 footer a{color:var(--ink)}
 </style>
 <header><div class="wrap">
- <h1>Defending after losing the ball</h1>
- <p class="muted">Pick a moment from the 20 A-League 2024/25 matches in SkillCorner's open data. The tool checks every defender and shows the ideal positions, and what the evidence says the difference is worth.</p>
+ <div class="small muted" style="font-weight:500;letter-spacing:.02em">Defending after losing the ball</div>
+ <h1 style="margin-top:4px">The First Rule of Losing the Ball</h1>
+ <p class="muted">Pick a moment from the 20 A-League 2024/25 matches in SkillCorner's open data. The tool checks every defender and shows the ideal positions, and what the evidence says the difference is worth. Two methods: <b>Marginal Presser Value (MPV)</b> for the moment you lose the ball, and <b>Shape Gap</b> for settled defence.</p>
  <div class="flow" aria-label="How the tool works"><span class="st"><span class="num">1</span>Input: a moment</span><span class="ar">→</span><span class="st"><span class="num">2</span>Process: the tool checks every defender</span><span class="ar">→</span><span class="st"><span class="num">3</span>Output: the ideal and what it is worth</span></div>
  <p class="small" style="margin-top:10px"><a href="team.html" style="color:var(--ink);font-weight:500">Extra: the whole-team view →</a> <span class="muted">the same tool, run over every moment of one team</span></p>
 </div></header>
@@ -127,8 +128,8 @@ footer a{color:var(--ink)}
 </div></main>
 
 <section class="ev"><div class="wrap">
- <h2>Evidence behind the turnover values</h2>
- <p class="muted">Change per 100 turnovers (percentage points), from 2,717 turnovers in 20 matches. "Held" is how often the value pointed the same way when re-estimated on matches it was not fitted on (200 random half-splits). The tool only quotes values that held at least 90% of the time; the rest show as "no clear effect".</p>
+ <h2>Evidence: Marginal Presser Value by pitch third</h2>
+ <p class="muted">Change per 100 turnovers (percentage points), from 2,717 turnovers in 20 matches. "Held" is how often the value pointed the same way when re-estimated on matches it was not fitted on (200 random half-splits). <b>Sizes:</b> each value is estimated on all 20 matches; on unseen matches its direction held, but its size may be smaller. The tool only quotes values that held at least 90% of the time; the rest show as "no clear effect".</p>
  <div class="scroll"><table id="evt"></table></div>
 </div></section>
 <footer><div class="wrap"><span>Data: SkillCorner open data, A-League 2024/25 (20 matches), used under the competition rules.</span><a href="https://github.com/ShubhamTanna/first-rule">Code and full method: github.com/ShubhamTanna/first-rule</a><a href="team.html">Whole-team view</a><span>Analytics Cup 2.0 entry: The First Rule of Losing the Ball</span></div></footer>
@@ -226,7 +227,7 @@ function describe(m) {
     const far = outfield.filter(p => p[9]).length;
     const need = [addP && `${plural(addP, 'more presser', 'more pressers')}`, cutP && `${plural(cutP, 'presser', 'pressers')} fewer`, addR && `${plural(addR, 'more player', 'more players')} back goal-side`].filter(Boolean);
     proc = `<li><span class="k">Moment</span><span>${esc(m.d)} lose the ball in the ${esc(m.w)} at ${esc(m.t)}. ${outfield.length} outfield players checked (the goalkeeper is left out).</span></li>` +
-      `<li><span class="k">Rule here</span><span>${RULE[AREA_KEY[m.w]] || ''}</span></li>` +
+      `<li><span class="k">MPV rule</span><span>${RULE[AREA_KEY[m.w]] || ''} <span class="muted">(Marginal Presser Value: the ideal adds pressers while the next one still pays in this area.)</span></span></li>` +
       `<li><span class="k">Each player</span><span>Can he reach the ball carrier within 2 s? Then he can press. If not, can he get goal-side within 5 s? Then he can protect. If neither, he is too far.</span></li>` +
       `<li><span class="k">Found</span><span>${jobsTxt(m.jobs)}. ${need.length ? '<b>Needs ' + need.join(', ') + '.</b>' : '<b>Already matches the rule.</b>'}${far ? ` ${plural(far, 'player was', 'players were')} too far to get back in time.` : ''}</span></li>`;
     $('vtitle').textContent = `${m.d} lose the ball in the ${m.w}, ${m.t}`;
@@ -238,13 +239,13 @@ function describe(m) {
         m.bx == null ? 'Opponent box entry within 10 s: <span class="muted">no clear effect</span>' : `Opponent box entry within 10 s: <b class="${m.bx < 0 ? 'good' : 'bad'}">${f1(m.bx)} pts</b>`].join('<br>');
       fx = `<div><span class="k">Ideal</span><span>${jobsTxt(m.ideal)}</span></div>` +
         `<div><span class="k">Changes</span><span>${ch.map(p => `${nameOf(p)}: ${p[6] === 'out' ? 'out of play' : p[6]} → ${p[7]}`).join('<br>')}</span></div>` +
-        `<div><span class="k">Worth</span><span>${eff}<br><span class="small muted">Average change for moments like this, per 100 turnovers. Not a prediction for this one.</span></span></div>` +
+        `<div><span class="k">Worth</span><span>${eff}<br><span class="small muted">Average change for moments like this, per 100 turnovers, not a prediction for this one. The direction held on matches the values were not fitted on; the size is estimated on all 20 matches and may be smaller on new ones.</span></span></div>` +
         (isTrade(m) ? `<div><span class="k">Trade-off</span><span><b>Better on one outcome, worse on the other.</b> ${m.wb < 0 ? `The ideal wins the ball back less often (${f1(m.wb)}) but the opponent gets into the box less often (${f1(m.bx)}).` : `The ideal wins the ball back more often (${f1(m.wb)}) but the opponent gets into the box more often (${f1(m.bx)}).`} Which matters more is the coach's call: to rank by one outcome only, change Order in step 1.</span></div>` : '');
     }
   } else {
     proc = `<li><span class="k">Moment</span><span>${esc(m.a)} pass against ${esc(m.d)}'s ${esc(m.w)} at ${esc(m.t)}.</span></li>` +
       `<li><span class="k">Danger</span><span>A pass model built from the 20 matches scores the danger of the pass: for every possible receiver, the chance he is picked, times the chance the pass arrives, times the threat he would then have.</span></li>` +
-      `<li><span class="k">Moves tried</span><span>80 moves: each of the 5 defenders nearest the ball, 1.75 m or 3.5 m, in 8 directions. Each one is scored for danger.</span></li>` +
+      `<li><span class="k">Shape Gap</span><span>80 moves: each of the 5 defenders nearest the ball, 1.75 m or 3.5 m, in 8 directions. Each one is scored for danger.</span></li>` +
       `<li><span class="k">Found</span><span><b>Best move: ${esc(m.mv.name)} (#${esc(m.mv.number)}), ${m.mv.metres.toFixed(1)} m, cuts the danger by ${m.cut.toFixed(0)}%.</b>${m.sim && m.ru ? ` Another move does about as well: ${esc(m.ru.name)} (#${esc(m.ru.number)}), ${m.ru.danger_cut_pct.toFixed(0)}%.` : ''}</span></li>`;
     $('vtitle').textContent = `${m.d} defending in a ${m.w}, ${m.t}`;
     $('vsub').textContent = `${m.a} attack to the right. Positions at the moment of the pass.`;

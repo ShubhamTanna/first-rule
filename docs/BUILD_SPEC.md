@@ -218,3 +218,12 @@ measure, own press distance, any SkillCorner league); automatic checks pinning e
   Result: only Melbourne City (attacking third, players not getting back 19% vs 31%) and Auckland FC (middle third, short of
   pressers 23% vs 30%) differ beyond chance; for the rest the common fixes are league-wide. League: already ideal 37.3%;
   own third too many pressers 68.8%; players not getting back 45.5% of turnovers.
+
+## Names and effect sizes (2026-12-17)
+- The turnover method is named **Marginal Presser Value (MPV)**: the value of each extra presser by pitch third
+  (marginal analysis); the ideal adds pressers while the next one still has proven value. The settled-defence method
+  stays **Shape Gap**. Both names are on the page, the team page and the evidence table.
+- Effect sizes: every value is estimated on all 20 matches. Its direction held on unseen halves (200 splits), but the
+  held-out test of setup scores came in at about 0.4 of the predicted size, so the page says sizes may be smaller on
+  new matches. The README must say the same.
+- The page title is now the project title, "The First Rule of Losing the Ball".
