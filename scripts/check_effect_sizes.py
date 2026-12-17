@@ -49,12 +49,22 @@ def main():
             rows.append(b)
     T = pd.concat(rows)
     print(f"held-out turnovers: {len(T)} in {T.mid.nunique()} matches")
+    SIZE = {}
     for y, lab in [("regain5", "ball won back within 5 s"), ("box10", "opponent box entry within 10 s")]:
         s, d = f"score_{y}", T.dropna(subset=[y])
         r = smf.ols(f"{y} ~ {s}{CTX} + C(third)", data=d).fit(cov_type="cluster", cov_kwds={"groups": d.mid})
         lo, hi = r.conf_int().loc[s]
+        SIZE[y] = {"slope": round(100 * r.params[s], 2), "ci95": [round(100 * lo, 2), round(100 * hi, 2)], "p": round(float(r.pvalues[s]), 4)}
         print(f"{lab}: slope on unseen matches {100 * r.params[s]:.2f} [{100 * lo:.2f}, {100 * hi:.2f}], p = {r.pvalues[s]:.3f}"
               "   (1.00 = right size, 0 = no signal)")
+    save(SIZE)
+
+
+def save(SIZE):
+    """Write the held-out size of each outcome into values.json (the page shows won-back gains at this size)."""
+    import json
+    p = Path(__file__).resolve().parents[1] / "src" / "firstrule" / "values.json"
+    V = json.loads(p.read_text()); V["held_out_size"] = SIZE; p.write_text(json.dumps(V, indent=1))
 
 
 if __name__ == "__main__":

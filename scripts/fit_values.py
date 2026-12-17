@@ -5,14 +5,15 @@ For each pitch area, a linear model of each outcome (ball won back within 5 s; o
 box entry within 10 s) on the number of pressers (as steps: 1st, 2nd, 3rd, 4th or more)
 and the number of protectors, with match-clustered errors and controls for the situation
 (ball position, carrier speed, nearby players, how the ball was lost, phase of play and
-score). Each value is then re-estimated on 200 random half-splits of the 20 matches to
-see how often it points the same way on matches it was not fitted on.
+score). Significance: each switch (the k-th presser instead of a protector; a protector instead of
+a player out of play) is tested with the match-clustered model (p < 0.05). As a second, weaker check,
+each value is re-estimated on 200 random half-samples of the matches (stability, not out-of-sample).
 
 For each pitch area the tool then knows two numbers:
-  min_pressers  the largest k whose presser adds balls won back (positive, same direction on at
-                least 90% of unseen halves) without adding opponent box entries; at least 1
-  max_pressers  one less than the first k whose presser adds opponent box entries (positive,
-                same direction on at least 90% of unseen halves); none if no presser does
+  min_pressers  the largest k whose presser significantly adds balls won back without significantly
+                adding opponent box entries; 0 (no presser advice) if none does
+  max_pressers  one less than the first k whose presser significantly adds opponent box entries;
+                none if no presser does
 The ideal adds pressers only up to min_pressers and removes them only above max_pressers.
 
 Run:  python scripts/fit_values.py   (streams all 20 matches from SkillCorner's GitHub)
@@ -36,7 +37,7 @@ OUT = Path(__file__).resolve().parents[1] / "src" / "firstrule" / "values.json"
 CACHE = Path(sys.argv[1]) if len(sys.argv) > 1 else None  # optional: where to keep the turnover table between runs
 CTX = " + bx + I(bx**2) + by + b_ahead + b_near + car_speed + dribble + n_A + t_fd + fd_goalside + C(phase) + C(game_state)"
 STEPS = 4
-REPLICATE = 0.90
+ALPHA = 0.05  # significance level for a value to be used
 SPLITS = 200
 
 
@@ -98,27 +99,37 @@ def main():
                         pass
             full = {n: m.params[n] - m.params["prot"] if n != "prot" else m.params[n] for n in names}
             same = {n: float(np.mean(np.sign(halves[n]) == np.sign(full[n]))) for n in names}
+            sw = {}
+            for n in names:  # the switch behind each value, with its own test
+                tt = m.t_test(f"{n} - prot = 0" if n != "prot" else "prot = 0")
+                lo_, hi_ = np.asarray(tt.conf_int()).ravel()
+                sw[n] = {"pts": round(100 * float(np.asarray(tt.effect).ravel()[0]), 1), "ci95": [round(100 * lo_, 1), round(100 * hi_, 1)],
+                         "p": round(float(np.asarray(tt.pvalue).ravel()[0]), 4)}
             out[th][y] = {"press_steps": [round(float(m.params[f"p{k}"]), 4) for k in range(1, STEPS + 1)],
                           "protect": round(float(m.params["prot"]), 4),
                           "ci95": {n: [round(float(ci.loc[n, 0]), 4), round(float(ci.loc[n, 1]), 4)] for n in names},
-                          "same_direction_unseen": {n: round(same[n], 3) for n in names}}
-            rep[y] = same
+                          "p": {n: round(float(m.pvalues[n]), 4) for n in names},
+                          "switch": sw,
+                          "stable_half_samples": {n: round(same[n], 3) for n in names}}
+            rep[y] = sw
         # k-th presser switched in from the protectors: step k minus one protector
-        target, cap, ev = 1, None, {}
+        target, cap, ev = 0, None, {}
         for k in range(1, STEPS + 1):
-            r = out[th]["regain5"]["press_steps"][k - 1] - out[th]["regain5"]["protect"]
-            b = out[th]["box10"]["press_steps"][k - 1] - out[th]["box10"]["protect"]
-            adds_regains = r > 0 and rep["regain5"][f"p{k}"] >= REPLICATE
-            adds_danger = b > 0 and rep["box10"][f"p{k}"] >= REPLICATE
-            ev[f"presser_{k}"] = {"won_back_pts": round(100 * r, 1), "box_entry_pts": round(100 * b, 1),
-                                  "won_back_same_direction_unseen": round(rep["regain5"][f"p{k}"], 2),
-                                  "box_entry_same_direction_unseen": round(rep["box10"][f"p{k}"], 2)}
+            r, b = rep["regain5"][f"p{k}"], rep["box10"][f"p{k}"]
+            adds_regains = r["pts"] > 0 and r["p"] < ALPHA
+            adds_danger = b["pts"] > 0 and b["p"] < ALPHA
+            ev[f"presser_{k}"] = {"won_back": r, "box_entry": b,
+                                  "won_back_stable_half_samples": out[th]["regain5"]["stable_half_samples"][f"p{k}"],
+                                  "box_entry_stable_half_samples": out[th]["box10"]["stable_half_samples"][f"p{k}"]}
             if adds_regains and not adds_danger:
                 target = max(target, k)
             if adds_danger and cap is None:
                 cap = k - 1
-        ev["protector"] = {"box_entry_pts": round(100 * out[th]["box10"]["protect"], 1),
-                           "box_entry_same_direction_unseen": round(rep["box10"]["prot"], 2)}
+        ev["protector"] = {"won_back": rep["regain5"]["prot"], "box_entry": rep["box10"]["prot"],
+                           "won_back_stable_half_samples": out[th]["regain5"]["stable_half_samples"]["prot"],
+                           "box_entry_stable_half_samples": out[th]["box10"]["stable_half_samples"]["prot"]}
+        gb = rep["box10"]["prot"]
+        out.setdefault("get_back", {})[th] = bool(gb["pts"] < 0 and gb["p"] < ALPHA)  # a protector significantly cuts box entries
         out["min_pressers"][th] = target
         out["max_pressers"][th] = cap
         out["evidence"][th] = ev

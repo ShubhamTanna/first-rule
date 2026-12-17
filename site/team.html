@@ -112,7 +112,8 @@ const FIX = [
   ['back', 'Players not getting back', 'a player out of play could have got goal-side', false],
   ['trade', 'Trade-off', 'better on one outcome, worse on the other (own third only)', null]];
 let T = null;
-// gap bigger than chance would usually give: at least 2 standard errors from the league rate
+// gap bigger than chance across all ~195 comparisons (13 teams x 3 areas x 5 fixes): at least 3.5 standard errors
+const ZBAR = 3.5;
 const zOf = (v, lv, n) => { const p = lv / 100; return p > 0 && p < 1 ? (v - lv) / 100 / Math.sqrt(p * (1 - p) / n) : 0; };
 
 function render(name) {
@@ -128,8 +129,8 @@ function render(name) {
     const c = t.by_third[th], l = L.by_third[th]; if (c.n < 50 || c[k] == null) continue;
     if ((k === 'over') && th !== 'own third') continue;
     const z = zOf(c[k], l[k], c.n), bad = k === 'ideal' ? -z : z, r = {k, th, v: c[k], lv: l[k], s: Math.abs(z)};
-    if (bad >= 2 && (!worse || r.s > worse.s)) worse = r;
-    if (bad <= -2 && (!better || r.s > better.s)) better = r;
+    if (bad >= ZBAR && (!worse || r.s > worse.s)) worse = r;
+    if (bad <= -ZBAR && (!better || r.s > better.s)) better = r;
     if (k !== 'ideal' && (!top || c[k] > top.v)) top = r;
   }
   const phrase = r => r.k === 'ideal' ? `they were already ideal in ${pc(r.v)} of turnovers, against ${pc(r.lv)} for the league` : `they ${fixName[r.k]} in ${pc(r.v)} of turnovers, against ${pc(r.lv)} for the league`;
@@ -143,7 +144,7 @@ function render(name) {
   const cell = (k, th, goodUp) => { const c = t.by_third[th], l = L.by_third[th]; if (c[k] == null) return '<td class="n">–</td>';
     const na = (k === 'over' || k === 'trade') && th !== 'own third' && th !== 'all';
     if (na) return '<td class="n muted">–</td>';
-    const z = zOf(c[k], l[k], c.n), cls = goodUp == null || c.n < 50 || Math.abs(z) < 2 ? '' : ((z > 0) === goodUp ? 'good' : 'bad');
+    const z = zOf(c[k], l[k], c.n), cls = goodUp == null || c.n < 50 || Math.abs(z) < ZBAR ? '' : ((z > 0) === goodUp ? 'good' : 'bad');
     return `<td class="n"><span class="tv ${cls}">${pc(c[k])}</span><span class="lg">league ${pc(l[k])}</span></td>`; };
   $('fixes').innerHTML = `<thead><tr><th>Fix</th>${THL.map((l, i) => `<th class="n">${l}<div style="font-weight:400">${t.by_third[TH[i]].n} turnovers</div></th>`).join('')}</tr></thead><tbody>` +
     FIX.map(([k, lab, d, up]) => `<tr><td><b>${lab}</b><span class="lg">${d}</span></td>${TH.map(th => cell(k, th, up)).join('')}</tr>`).join('') +

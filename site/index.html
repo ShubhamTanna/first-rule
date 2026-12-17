@@ -213,6 +213,7 @@ function drawSettled(m, k) {
   let under = '', over = '';
   for (const p of m.pl) {
     const [n, att, , gk, x, y, mv] = p;
+    if (att && m.look && n === m.passer) under += `<line x1="${x}" y1="${Y(y)}" x2="${x + m.look[0] * 9}" y2="${Y(y + m.look[1] * 9)}" stroke="${cO}" stroke-width=".55" stroke-dasharray="1 .6" marker-end="url(#ar)" style="color:${cO}"/>`;
     if (att) { over += `<g transform="translate(${x},${Y(y)})"><circle r="1.6" fill="${cO}" stroke="rgba(0,0,0,.2)" stroke-width=".25"/><text y=".55" text-anchor="middle" font-size="1.45" font-weight="600" fill="${onC(cO)}">${esc(n ?? '')}</text></g>`; continue; }
     if (gk) { over += `<rect x="${x - 1.4}" y="${Y(y) - 1.4}" width="2.8" height="2.8" fill="${cT}"/>`; continue; }
     const px = mv ? x + (mv[0] - x) * k : x, py = mv ? y + (mv[1] - y) * k : y;
@@ -235,7 +236,7 @@ const isIdeal = m => mode === 'turnovers' && jobsRight(m) && !routes(m);
 const SORTS = {turnovers: [['gain', 'Biggest gain'], ['time', 'Match time']], settled: [['gain', 'Biggest danger cut'], ['time', 'Match time']]};
 function fillSort() { const cur = $('sort').value; $('sort').innerHTML = SORTS[mode].map(([v, l]) => `<option value="${v}">${l}</option>`).join(''); if (SORTS[mode].some(o => o[0] === cur)) $('sort').value = cur; }
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-const r0 = v => v == null ? 0 : Math.round(Math.abs(v));
+const r0 = v => v == null ? 0 : Math.round(Math.abs(v));  // won-back sizes arrive already at their held-out size
 const row = (k, v) => `<div><span class="k">${k}</span><span>${v}</span></div>`;
 const WHY = {
   high: 'Two pressers this high leave the ball carrier no easy pass out.',
@@ -246,7 +247,7 @@ const WHY = {
 function worthTxt(m) {
   const wb = r0(m.wb), bx = r0(m.bx), parts = [];
   if (wb) parts.push(`the ball is won back about <b class="${m.wb > 0 ? 'good' : 'bad'}">${wb} ${m.wb > 0 ? 'more' : 'fewer'} times</b>`);
-  if (bx) parts.push(`the opponent gets into the box about <b class="${m.bx < 0 ? 'good' : 'bad'}">${bx} ${m.bx < 0 ? 'fewer' : 'more'} times</b>`);
+  if (m.bx) parts.push(`the opponent gets into the box <b class="${m.bx < 0 ? 'good' : 'bad'}">${m.bx < 0 ? 'less' : 'more'} often</b>`);
   if (!parts.length) return 'No clear difference either way.';
   const mixed = parts.length === 2 && (m.wb > 0) === (m.bx > 0);
   return 'In every 100 turnovers like this, ' + parts.join(mixed ? ', but ' : ', and ') + '.';
@@ -275,10 +276,10 @@ function describe(m) {
       fx = row('What happened', happened) + row('The ideal', ideal.charAt(0).toUpperCase() + ideal.slice(1) + '.') + row("What it's worth", worthTxt(m) + routeTxt) + row('Why', why);
     }
   } else {
-    proc = `<li>Tried 80 moves for the 5 defenders nearest the ball (1.75 m or 3.5 m, in any of 8 directions) and kept the one that cuts the danger of this pass most. That is the <b>Shape Gap</b> method.</li>`;
+    proc = `<li>Tried 80 moves for the 5 defenders nearest the ball (1.75 m or 3.5 m, in any of 8 directions) and kept the one that cuts the danger of this pass most. That is the <b>Shape Gap</b> method.${m.look ? ' It also uses where the passer is looking, from body-pose data.' : ''}</li>`;
     $('vtitle').textContent = `${m.t}: ${m.d} defending in a ${m.w}`;
     $('vsub').textContent = `${m.a} attack to the right.`;
-    $('legend').innerHTML = `<span>${dot(cT)}${esc(m.d)}</span><span>${dot(cO)}${esc(m.a)}</span><span>${ln('currentColor')}the one move</span>`;
+    $('legend').innerHTML = `<span>${dot(cT)}${esc(m.d)}</span><span>${dot(cO)}${esc(m.a)}</span><span>${ln('currentColor')}the one move</span>${m.look ? `<span>${ln(cO, 1)}where the passer is looking</span>` : ''}`;
     fx = row('What happened', `${esc(m.a)} pass the ball against ${esc(m.d)}'s ${esc(m.w)}.`) +
       row('The ideal', `<b>${esc(m.mv.name)} (#${esc(m.mv.number)})</b> moves ${m.mv.metres.toFixed(1)} m, as the arrow shows.`) +
       row("What it's worth", `That one move cuts the danger of this pass by <b class="good">${m.cut.toFixed(0)}%</b>.`) +
@@ -289,10 +290,10 @@ function describe(m) {
 
 // ---------------- the list
 // balls won back first (the clearest gain), then box-entry-only gains
-const gainOf = m => (m.wb ?? 0) > 0.5 ? 1000 + m.wb : (m.bx ?? 0) < -0.5 ? -m.bx : -1;
+const gainOf = m => (m.wb ?? 0) > 0.5 ? 1000 + m.wb : (m.bx ?? 0) < 0 ? 500 + (m.rc ?? 0) : routes(m) ? m.rc : -1;
 const effCell = m => { if (isIdeal(m)) return '<span class="muted">already ideal</span>';
   if (m.wb != null && Math.round(m.wb) > 0) return `<span class="good">+${Math.round(m.wb)} won back</span>`;
-  if (m.bx != null && Math.round(m.bx) < 0) return `<span class="good">${Math.round(-m.bx)} fewer box entries</span>`;
+  if (m.bx != null && m.bx < 0) return `<span class="good">fewer box entries</span>`;
   if (routes(m)) return `<span class="good">better routes back</span>`;
   return '<span class="muted">–</span>'; };
 const keyOf = m => mode !== 'turnovers' ? -m.cut : -gainOf(m);

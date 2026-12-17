@@ -87,8 +87,10 @@ def recovery_runs(match: Match, t: dict, model: dict | None = None) -> dict | No
     def run_at(i, u, tau, fr):
         if i in sprint:
             c = P0[i] + V0[i] * min(tau, REACT)
-            return c + u * min(VMAX * max(0.0, tau - REACT), sprint[i])
-        return P0[i] + u * covered(i, fr)
+            q = c + u * min(VMAX * max(0.0, tau - REACT), sprint[i])
+        else:
+            q = P0[i] + u * covered(i, fr)
+        return np.array([np.clip(q[0], -52.5, 52.5), np.clip(q[1], -34.0, 34.0)])  # stay on the pitch
 
     # the seconds to score: until the ball is won back, a new period, or the end of the window
     fx = []
@@ -145,6 +147,15 @@ def recovery_runs(match: Match, t: dict, model: dict | None = None) -> dict | No
                 POS.append(q)
             D.append(danger(M, POS, vel, att, carrier, cands)[0])
         D = np.mean(D, axis=0); plac[i] = max(0.0, float(D[0] - D[1:].min()))
+    # dumb-rule baseline: every player asked to get back drops straight back (up to 4 m, reached after 1 s) on his real run
+    naive = []
+    for tau, fr, (pos, vel, att, carrier, cands) in fx:
+        q = pos.copy()
+        for i in sprint:
+            if np.isfinite(pos[i]).all():
+                q[i] = [min(pos[i, 0] + 4.0 * min(tau, 1.0), 52.5), pos[i, 1]]
+        naive.append(danger(M, [q], vel, att, carrier, cands)[0][0])
+    naive = float(np.mean(naive))
     frames = [fr for _, fr, _ in fx]
     out = []
     for i in order:
@@ -156,5 +167,5 @@ def recovery_runs(match: Match, t: dict, model: dict | None = None) -> dict | No
                     "real_path": [(match.pos[fr, i] * s).round(2).tolist() for fr in frames]})
     return {"event_id": t["event_id"], "time": t["time"], "frames": frames, "taus": [float(tau) for tau, _, _ in fx], "players": out,
             "danger_real": base, "danger_best": comb,
-            "team_cut_pct": round(100 * (base - comb) / base, 1),
+            "team_cut_pct": round(100 * (base - comb) / base, 1), "naive_cut_pct": round(100 * (base - naive) / base, 1),
             "recovery_gap": round(100 * ((base - comb) - sum(plac.values())) / base, 1), "turnover": r}

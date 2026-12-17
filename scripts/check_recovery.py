@@ -38,8 +38,10 @@ def box_between(match, t, a: int, b: int) -> float:
     pp = match.events[match.events.event_type == "player_possession"]
     regain = pp[(pp.team_id == lost) & (pp.frame_start > f)].frame_start
     end = min(int(regain.min()) if len(regain) else f + b, f + b, match.n_frames - 1)
+    if end <= f + a:  # won back (or match over) before the window starts
+        return np.nan
     valid, box = False, 0
-    for k in range(f + a, max(end, f + a + 1), 5):
+    for k in range(f + a, end + 1, 5):
         if k >= match.n_frames:
             break
         x = match.ball[k] * s
@@ -68,7 +70,12 @@ def one(mid: int):
         r = recovery_runs(M, t, Mo)
         if r is None:
             continue
+        f3 = min(int(t["frame"]) + 30, M.n_frames - 1); sg = int(t["sign"])
+        b3 = M.ball[f3] * sg; A3 = M.pos[f3][(M.team_ids == int(t["team_won"]))] * sg
         rows.append({"mid": mid, "event_id": t["event_id"], "third": t["third"], "gap": r["recovery_gap"], "cut": r["team_cut_pct"],
+                     "naive_cut": r["naive_cut_pct"], "danger_real": r["danger_real"],
+                     "ball_x3": float(b3[0]) if np.isfinite(b3).all() else np.nan,
+                     "att_ahead3": int(np.nansum(A3[:, 0] > b3[0])) if np.isfinite(b3).all() else np.nan,
                      "n_back": len(r["players"]), "box_0_3": box_between(M, t, 0, 30), "box_3_10": box_between(M, t, 30, 100),
                      "players": [{k: p[k] for k in ("id", "name", "number", "best_run", "path", "real_path")} for p in r["players"]],
                      "taus": r["taus"]})
@@ -109,7 +116,18 @@ def test():
     a, b = m.conf_int().loc["gapz"]
     print(f"SECONDARY regression: +1 sd recovery gap -> {100 * m.params['gapz']:+.2f} box entries per 100 [{100 * a:+.2f}, {100 * b:+.2f}], p = {m.pvalues['gapz']:.4f}")
     ok = lo > 0 and m.params["gapz"] > 0 and m.pvalues["gapz"] < 0.05
-    print("VERDICT:", "PASS" if ok else "FAIL (kill: the channel run stays)")
+    print("VERDICT (primary + secondary):", "PASS" if ok else "FAIL (kill: the channel run stays)")
+    # addendum 2: is it exposure, or a dumb rule, rather than better routes?
+    O["ldanger"] = np.log(O.danger_real.clip(lower=1e-6)); O["naivez"] = (O.naive_cut - O.naive_cut.mean()) / O.naive_cut.std()
+    d = O.dropna(subset=["ball_x3", "att_ahead3"])
+    a_ = smf.ols("box_3_10 ~ gapz + n_back + ldanger + ball_x3 + att_ahead3" + CTX + " + C(third)", data=d).fit(cov_type="cluster", cov_kwds={"groups": d.mid})
+    print(f"A exposure controls: {100 * a_.params['gapz']:+.2f} [{100 * a_.conf_int().loc['gapz'][0]:+.2f}, {100 * a_.conf_int().loc['gapz'][1]:+.2f}], p = {a_.pvalues['gapz']:.4f}")
+    b_ = smf.ols("box_3_10 ~ gapz + naivez + n_back + ldanger + ball_x3 + att_ahead3" + CTX + " + C(third)", data=d).fit(cov_type="cluster", cov_kwds={"groups": d.mid})
+    print(f"B with the dumb rule: route gap {100 * b_.params['gapz']:+.2f} (p = {b_.pvalues['gapz']:.4f}); dumb rule {100 * b_.params['naivez']:+.2f} (p = {b_.pvalues['naivez']:.4f})")
+    j = smf.ols("box_3_10 ~ gapz + n_back + press + prot + out" + CTX + " + C(third)", data=O).fit(cov_type="cluster", cov_kwds={"groups": O.mid})
+    print(f"with MPV job counts: {100 * j.params['gapz']:+.2f}, p = {j.pvalues['gapz']:.4f}")
+    page = ok and a_.params["gapz"] > 0 and a_.pvalues["gapz"] < 0.05 and b_.params["gapz"] > 0 and b_.pvalues["gapz"] < 0.05
+    print("VERDICT for the page (primary, secondary, A and B):", "KEEP the replay" if page else "DROP the replay (the channel run stays)")
 
 
 if __name__ == "__main__":

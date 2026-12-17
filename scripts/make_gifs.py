@@ -116,8 +116,8 @@ def main():
         parts = []
         if t["wb"] is not None and round(abs(t["wb"])):
             parts.append(f"the ball is won back about {round(abs(t['wb']))} {'more' if t['wb'] > 0 else 'fewer'} times")
-        if t["bx"] is not None and round(abs(t["bx"])):
-            parts.append(f"the opponent gets into the box about {round(abs(t['bx']))} {'fewer' if t['bx'] < 0 else 'more'} times")
+        if t["bx"]:  # box entries: direction only (their size is not confirmed on unseen matches)
+            parts.append(f"the opponent gets into the box {'less' if t['bx'] < 0 else 'more'} often")
         return "In every 100 turnovers like this, " + " and ".join(parts) + "." if parts else "No clear difference either way."
     gif(t, "turnover", f"{t['t']}: {t['d']} lose the ball in the {t['w']}",
         f"What happened: {j['press']} press, {j['protect']} get back, {j['out']} out of the play.  Ideal: {i['press']} press, {i['protect']} get back, {i['out']} out of the play.  "

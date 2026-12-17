@@ -1,0 +1,35 @@
+{
+ "P1": {
+  "fit_1925299_test_1996435": {
+   "beta": 1.705,
+   "passes": 615,
+   "receiver_first_plain_pct": 51.5,
+   "receiver_first_head_pct": 60.8,
+   "loglik_plain": -1.3654,
+   "loglik_head": -1.0881
+  },
+  "fit_1996435_test_1925299": {
+   "beta": 1.717,
+   "passes": 664,
+   "receiver_first_plain_pct": 50.2,
+   "receiver_first_head_pct": 61.9,
+   "loglik_plain": -1.4043,
+   "loglik_head": -1.1261
+  },
+  "beta_both": 1.711,
+  "pass": true
+ },
+ "P2": {
+  "players": 1475,
+  "with_a_start": 359,
+  "start_diff_s": -0.181,
+  "ci95": [
+   -0.396,
+   0.033
+  ],
+  "p": 0.0975,
+  "pass": false,
+  "react_facing_goal_s": 0.3,
+  "react_facing_away_s": 0.3
+ }
+}

@@ -126,8 +126,11 @@ def _outcomes(match: Match, t, st) -> dict:
         fr = None
     end10 = min(fr if fr else f + 100, f + 100)
     won = int(t["team_won"])
+    b0 = match.ball[f] * s
+    if np.isfinite(b0).all() and b0[0] > 36 and abs(b0[1]) < 20.16:  # already in the box: not an entry
+        return {"regain5": int(fr is not None and fr <= f + 50), "box10": np.nan}
     box, valid = 0, False
-    for k in range(f, max(end10, f + 1), 5):
+    for k in range(f, max(end10, f + 1) + 1, 5):
         b2 = match.ball[k] * s
         if not np.isfinite(b2).all():
             continue
@@ -212,7 +215,8 @@ def _analyse(match: Match, t: dict, V: dict | None = None) -> dict:
             if n_press >= target:
                 break
             if ideal[k] != "press" and st["tp"][k] <= FEASIBLE_PRESS_T:
-                ideal[k], move[k] = "press", st["ball"].tolist()
+                p_, b_ = st["pos"][st["ai"][k]], st["ball"]
+                ideal[k], move[k] = "press", (b_ + (p_ - b_) * min(1.0, 1.5 / (np.linalg.norm(p_ - b_) + 1e-9))).tolist()
                 n_press += 1
     elif cap is not None and n_press > cap:  # only where extra pressers are shown to add danger
         for k in order[::-1]:
@@ -222,8 +226,8 @@ def _analyse(match: Match, t: dict, V: dict | None = None) -> dict:
                 ideal[k] = "protect"
                 move[k] = st["spots"][k].tolist() if st["spots"][k] is not None else None
                 n_press -= 1
-    for k in range(len(ideal)):  # nobody left out of play if he can get back
-        if ideal[k] == "out" and st["back5"][k] and st["spots"][k] is not None:
+    for k in range(len(ideal)):  # nobody left out of play if he can get back (where getting back is shown to help)
+        if V.get("get_back", {}).get(th, True) and ideal[k] == "out" and st["back5"][k] and st["spots"][k] is not None:
             ideal[k], move[k] = "protect", st["spots"][k].tolist()
     meta = {int(p["id"]): p for p in match.meta["players"]}
     name = lambda pid: meta[pid].get("short_name") or f'{meta[pid].get("first_name", "")} {meta[pid].get("last_name", "")}'.strip()
@@ -250,9 +254,9 @@ def _analyse(match: Match, t: dict, V: dict | None = None) -> dict:
         eff[y] = round(100 * (_setup_value(V[th][y], b["press"], b["protect"]) - _setup_value(V[th][y], a["press"], a["protect"])), 1)
         used = [f"p{k}" for k in range(min(a["press"], b["press"]) + 1, min(max(a["press"], b["press"]), 4) + 1)]
         used += ["prot"] if a["protect"] != b["protect"] else []
-        same = V[th][y]["same_direction_unseen"]
-        # "clear" only if every value behind the change pointed the same way on at least 90% of unseen half-splits
-        clear[y] = bool(used) and all(same[n] >= 0.9 for n in used)
+        pv = V[th][y]["p"]
+        # "clear" only if every value behind the change is significant (match-clustered test, p < 0.05)
+        clear[y] = bool(used) and all(pv[n] < 0.05 for n in used)
     return {"match_id": match.match_id, "event_id": t["event_id"], "time": t["time"], "period": t["period"], "pitch_area": THIRDS[th],
             "team_lost": lost_team["short_name"], "team_won": won_team["short_name"], "loss": t["loss"],
             "ball": [round(float(c), 2) for c in st["ball"]], "carrier": int(t["carrier"]), "players": players,

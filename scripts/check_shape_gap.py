@@ -17,6 +17,8 @@ Run:  python scripts/check_shape_gap.py      (streams the 20 matches from SkillC
 from __future__ import annotations
 
 import json
+import pickle
+import sys
 import warnings
 from pathlib import Path
 
@@ -61,6 +63,10 @@ def situation(m: dict) -> dict:
 
 
 def main():
+    fair = None
+    if "--fair" in sys.argv:  # gaps from models that have not seen the match (scripts/check_shape_gap_fair.py)
+        fair = pickle.load(open(Path(__file__).resolve().parents[1] / "build" / "cache" / "shape_gap_fair.pkl", "rb"))
+        print("using Shape Gap from models that have not seen the match")
     rows = []
     for e in json.load(open(DATA / "index.json")):
         mid = int(e["id"])
@@ -71,7 +77,10 @@ def main():
             if m is None:
                 continue
             y = box_within_10s(M, int(s["f"]), M.attack_sign(int(s["team"]), int(s["period"])), int(s["team"]))
-            rows.append({"mid": mid, "gap": m["gap"], "block": m["w"], "box10": y, **situation(m)})
+            g = fair.get((mid, str(s["event_id"]))) if fair is not None else None
+            if fair is not None and g is None:
+                continue
+            rows.append({"mid": mid, "gap": g["gap"] if g else m["gap"], "block": m["w"], "box10": y, **situation(m)})
         print(mid, len(rows), flush=True)
     O = pd.DataFrame(rows).dropna(subset=["box10"])
     print(f"\nmoments: {len(O)}; box entry within 10 s: {100 * O.box10.mean():.1f} per 100")

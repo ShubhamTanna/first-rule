@@ -181,8 +181,11 @@ def _xtf(M):
     return M["_xtf"]
 
 
-def danger(M, POS, vel, att, passer, cands):
-    """Danger of each shape in POS: sum over receivers of chosen x completed x threat."""
+def danger(M, POS, vel, att, passer, cands, look=None, beta=0.0):
+    """Danger of each shape in POS: sum over receivers of chosen x completed x threat.
+
+    look: where the passer's head points (unit vector, attacking-right frame), from pose data where it exists; the
+    chance each receiver is picked is then multiplied by exp(beta x cosine between the head and the receiver)."""
     n = len(cands); fg = []; fh = []; vf = []; cf = []
     for pos in POS:
         fg.append(cand_feats(pos, vel, att, passer, cands, False)); fh.append(cand_feats(pos, vel, att, passer, cands, True))
@@ -193,7 +196,12 @@ def danger(M, POS, vel, att, passer, cands):
     d = fg[:, 0]; ph = M["hi"].predict_proba(np.c_[d, d ** 2 / 100])[:, 1]
     g2 = fg.copy(); g2[:, NAMES.index("high")] = 0; h2 = fh.copy(); h2[:, NAMES.index("high")] = 1
     pc = ((1 - ph) * M["comp"].predict_proba(g2[:, CI])[:, 1] + ph * M["comp"].predict_proba(h2[:, CI])[:, 1]).reshape(-1, n)
-    s = M["sel"].predict_proba(selF(fg, vf))[:, 1].reshape(-1, n); ps = s / s.sum(1, keepdims=True)
+    s = M["sel"].predict_proba(selF(fg, vf))[:, 1].reshape(-1, n)
+    if look is not None and beta:
+        for k, pos in enumerate(POS):
+            d = pos[cands] - pos[passer]
+            s[k] = s[k] * np.exp(beta * (d @ look) / (np.linalg.norm(d, axis=1) + 1e-9))
+    ps = s / s.sum(1, keepdims=True)
     v = M["cxm"].predict(cf).reshape(-1, n)
     return (ps * pc * v).sum(1), pc
 
@@ -203,12 +211,12 @@ OFF = np.array([[r * np.cos(a), r * np.sin(a)] for r in (1.75, 3.5) for a in _an
 PLACEBO = 0.3 / 3.5 * 2  # scales the moves to 0.3 m and 0.6 m
 
 
-def single_best(M, pos, vel, att, passer, cands, defs, scale):
+def single_best(M, pos, vel, att, passer, cands, defs, scale, look=None, beta=0.0):
     POS, tag = [], []
     for di in defs:
         for o in OFF:
             q = pos.copy(); q[di] = pos[di] + o * scale; POS.append(q); tag.append(di)
-    dz, _ = danger(M, [pos] + POS, vel, att, passer, cands)
+    dz, _ = danger(M, [pos] + POS, vel, att, passer, cands, look, beta)
     return dz[0], dz[1:], np.array(tag)
 
 
@@ -280,14 +288,14 @@ def analyse_moment(match: Match, when: str | None = None, event_id: str | None =
 NEAR_EQUAL_PTS = 2.0  # another defender's best move within 2 points of danger cut counts as "about as good"
 
 
-def _analyse_moment(match: Match, p: dict, M: dict) -> dict:
+def _analyse_moment(match: Match, p: dict, M: dict, look=None, beta: float = 0.0) -> dict:
     att, cands = candidates(match, p)
     pos, vel, passer = p["pos"], p["vel"], p["passer"]
     ball = pos[passer]
     od = [i for i in np.where((~att) & ~np.isnan(pos[:, 0]))[0] if match.roles[i] != "GK"]
     defs = list(np.array(od)[np.argsort([np.linalg.norm(pos[i] - ball) for i in od])][:5])
-    base, dz, tag = single_best(M, pos, vel, att, passer, cands, defs, 1.0)
-    _, dzp, _ = single_best(M, pos, vel, att, passer, cands, defs, PLACEBO)
+    base, dz, tag = single_best(M, pos, vel, att, passer, cands, defs, 1.0, look, beta)
+    _, dzp, _ = single_best(M, pos, vel, att, passer, cands, defs, PLACEBO, look, beta)
     k = int(np.argmin(dz)); mover = int(tag[k]); to = pos[mover] + OFF[k % len(OFF)]
     cut = lambda v: float(100 * (base - v) / base)
     per_def = sorted(((cut(dz[tag == d].min()), int(d)) for d in defs), reverse=True)
@@ -304,6 +312,7 @@ def _analyse_moment(match: Match, p: dict, M: dict) -> dict:
     return {"match_id": match.match_id, "event_id": p["event_id"], "time": f"{p['minute']}:{p['second']:02d}", "period": p["period"],
             "defending": def_team["short_name"], "attacking": att_team["short_name"], "block": p["oop"].replace("_", " "),
             "ball": [round(float(c), 2) for c in ball], "players": players,
+            "look": None if look is None or not beta else [round(float(c), 3) for c in look],
             "mover": {"name": name(pid(mover)), "number": meta[pid(mover)].get("number"), "metres": round(float(np.linalg.norm(OFF[k % len(OFF)])), 2)},
             "runner_up": None if runner[1] is None else {"name": name(pid(runner[1])), "number": meta[pid(runner[1])].get("number"), "danger_cut_pct": round(runner[0], 1)},
             "several_moves_similar": runner[0] is not None and per_def[0][0] - runner[0] < NEAR_EQUAL_PTS,
