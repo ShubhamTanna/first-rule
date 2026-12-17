@@ -49,6 +49,10 @@ chance the pass arrives, times the threat he would then have (own models from th
 **Real-match check**: each moment in the worst-positioned quarter is paired with the most similar moment in the
 best-positioned quarter (same block, similar ball position and attackers); box entries within 10 s, 95% ranges from
 resampling whole matches.
+- With models that have not seen the match (`scripts/check_shape_gap_fair.py`, then `check_shape_gap.py --fair`):
+  worse-positioned 23.7 vs better-positioned 21.9 box entries per 100 (difference +1.8,
+  95% range -0.2 to +4.2, 2,023 pairs): the range just includes 0, so on its own this is not proven. Regression with
+  the same situation controls: +1.01 box entries per 100 per standard deviation of Shape Gap [+0.35, +1.67], p = 0.003, so a bigger Shape Gap does go with more box entries, at a smaller size.
 - With the shipped model, trained on all 20 matches (`scripts/check_shape_gap.py`): 26.3 vs 21.9
   (difference +4.4, 95% range +2.7 to +6.4, 2,023 pairs). It sees the matches it is checked on, so it flatters.
 

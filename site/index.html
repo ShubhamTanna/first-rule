@@ -283,7 +283,7 @@ function describe(m) {
     fx = row('What happened', `${esc(m.a)} pass the ball against ${esc(m.d)}'s ${esc(m.w)}.`) +
       row('The ideal', `<b>${esc(m.mv.name)} (#${esc(m.mv.number)})</b> moves ${m.mv.metres.toFixed(1)} m, as the arrow shows.`) +
       row("What it's worth", `That one move cuts the danger of this pass by <b class="good">${m.cut.toFixed(0)}%</b>.`) +
-      row('Why', 'It takes away the passer\'s most dangerous options. Worse-positioned defences let the attack into the box 26 times in 100; better-positioned ones, 22.');
+      row('Why', 'It takes away the passer\'s most dangerous options. Across the 20 matches, the further a defence was from its best shape, the more often the attack got into the box.');
   }
   $('proc').innerHTML = proc; $('facts').innerHTML = fx;
 }

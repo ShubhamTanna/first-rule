@@ -28,7 +28,7 @@ dev = ["pytest>=8"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-firstrule = ["values.json", "shape_model.pkl"]
+firstrule = ["values.json", "shape_model.pkl", "pose_values.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

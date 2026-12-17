@@ -14,5 +14,13 @@
   "diff": "+4.4",
   "ci": "+2.7 to +6.4",
   "pairs": "2,023"
+ },
+ "shape_gap_fair": {
+  "worse": 23.7,
+  "better": 21.9,
+  "diff": "+1.8",
+  "ci": "-0.2 to +4.2",
+  "pairs": "2,023",
+  "reg": "+1.01 box entries per 100 per standard deviation of Shape Gap [+0.35, +1.67], p = 0.003"
  }
 }

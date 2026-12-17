@@ -64,7 +64,8 @@ best-positioned quarter (same block, similar ball position and attackers); box e
 resampling whole matches.
 """ + (f"""- With models that have not seen the match (`scripts/check_shape_gap_fair.py`, then `check_shape_gap.py --fair`):
   worse-positioned {GF['worse']} vs better-positioned {GF['better']} box entries per 100 (difference {GF['diff']},
-  95% range {GF['ci']}, {GF['pairs']} pairs).
+  95% range {GF['ci']}, {GF['pairs']} pairs): the range just includes 0, so on its own this is not proven. Regression with
+  the same situation controls: {GF['reg']}, so a bigger Shape Gap does go with more box entries, at a smaller size.
 """ if GF else "") + f"""- With the shipped model, trained on all 20 matches (`scripts/check_shape_gap.py`): {G['worse']} vs {G['better']}
   (difference {G['diff']}, 95% range {G['ci']}, {G['pairs']} pairs). It sees the matches it is checked on, so it flatters.
 
