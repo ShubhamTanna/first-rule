@@ -7,9 +7,10 @@ from GitHub into memory; nothing is downloaded to disk.
 |---|---|---|
 | 1 | `fit_values.py [cache.pkl]` | `src/firstrule/values.json`: Marginal Presser Value by pitch third, with 200 half-split checks |
 | 2 | `fit_shape_model.py` | `src/firstrule/shape_model.pkl`: the pass-option model behind Shape Gap |
+| 2b | `check_recovery.py [workers]` | `build/recovery/`: the best route back for every turnover (and the locked test); read by step 3 |
 | 3 | `build_site_data.py [workers]` | `site/data/<match>.json` and `index.json`: every turnover and settled moment, for the web page |
 | 4 | `build_team_data.py` | `site/data/teams.json`: the whole-team view |
-| 5 | `make_gifs.py` | `docs/fig1_turnover.gif`, `docs/fig2_settled.gif`: the two README figures |
+| 5 | `make_gifs.py`, `make_replay_gif.py` | `docs/fig2_settled.gif`, and `docs/fig1_turnover.gif` recorded from the page (run `make_replay_gif.py` after `make_gifs.py`) |
 
 Checks on real outcomes (they change nothing, they print results):
 

@@ -161,8 +161,36 @@ function pitch(inner, vb) {
 const dot = (c, hollow) => `<svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="${hollow ? 5.2 : 6}" fill="${hollow ? '#fff' : c}" stroke="${hollow ? c : 'rgba(0,0,0,.25)'}" stroke-width="${hollow ? 1.6 : 1}"/></svg>`;
 const ln = (c, dash) => `<svg width="24" height="10" aria-hidden="true"><line x1="1" y1="5" x2="23" y2="5" stroke="${c}" stroke-width="${dash ? 1.6 : 2.4}" ${dash ? 'stroke-dasharray="3 2"' : ''}/></svg>`;
 
+// the next seconds: everyone as they really moved, players getting back on their best routes (k = share of the window)
+const at = (tr, u) => { const i = Math.min(Math.floor(u), tr.length - 1), j = Math.min(i + 1, tr.length - 1), f = u - i; const a = tr[i], b = tr[j];
+  return (a[0] == null || b[0] == null) ? a : [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
+function drawReplay(m, k) {
+  const [cT, cO] = pair(m.d, m.a), lc = lineOf(cT), Y = y => -y, u = k * m.rT / m.rs;
+  const [bx, by] = at(m.rb, u);
+  let under = '', over = '';
+  for (const p of m.pl) {
+    const [n, att, , gk, , , job, , , , real, best] = p;
+    const [rx, ry] = at(real, u);
+    if (rx == null) continue;
+    if (att) { over += `<g transform="translate(${rx},${Y(ry)})"><circle r="1.6" fill="${cO}" stroke="rgba(0,0,0,.2)" stroke-width=".25"/><text y=".55" text-anchor="middle" font-size="1.45" font-weight="600" fill="${onC(cO)}">${esc(n ?? '')}</text></g>`; continue; }
+    if (gk) { over += `<rect x="${rx - 1.4}" y="${Y(ry) - 1.4}" width="2.8" height="2.8" fill="${cT}"/>`; continue; }
+    if (best) {
+      const [px, py] = at(best, u), pts = [];
+      for (let z = 0; z <= u; z += .5) pts.push(at(best, z)); pts.push([px, py]);
+      under += `<circle cx="${rx}" cy="${Y(ry)}" r="1.45" fill="none" stroke="${lc}" stroke-width=".35" stroke-dasharray=".7 .5"/>`;
+      under += `<polyline points="${pts.map(q => `${q[0]},${Y(q[1])}`).join(' ')}" fill="none" stroke="var(--ink)" stroke-width=".32" opacity=".85"/>`;
+      over += `<g transform="translate(${px},${Y(py)})"><circle r="1.6" fill="${cT}" stroke="var(--ink)" stroke-width=".5"/><text y=".55" text-anchor="middle" font-size="1.45" font-weight="600" fill="${onC(cT)}">${esc(n ?? '')}</text></g>`;
+      continue;
+    }
+    if (job === 'press') under += `<line x1="${rx}" y1="${Y(ry)}" x2="${bx}" y2="${Y(by)}" stroke="${lc}" stroke-width=".7" stroke-linecap="round"/>`;
+    over += `<g transform="translate(${rx},${Y(ry)})"><circle r="1.6" fill="${cT}" stroke="rgba(0,0,0,.2)" stroke-width=".25"/><text y=".55" text-anchor="middle" font-size="1.45" font-weight="600" fill="${onC(cT)}">${esc(n ?? '')}</text></g>`;
+  }
+  over += `<circle cx="${bx}" cy="${Y(by)}" r=".8" fill="#fff" stroke="#1c1b19" stroke-width=".35"/>`;
+  $('pitch').innerHTML = pitch(under + over, [-55, -36.5, 110, 73]);
+}
 // draw a moment at interpolation k (0 = what happened, 1 = ideal)
 function drawTurnover(m, k) {
+  if (m.rc != null) return drawReplay(m, k);
   const [cT, cO] = pair(m.d, m.a), lc = lineOf(cT), [bx, by] = m.ball, Y = y => -y;
   let under = '', over = '';
   for (const p of m.pl) {
@@ -201,7 +229,9 @@ const draw = (m, k) => mode === 'turnovers' ? drawTurnover(m, k) : drawSettled(m
 const AREA_KEY = {'attacking third': 'high', 'middle third': 'mid', 'own third': 'deep'};
 const nameOf = p => `${esc(p[2])} (#${esc(p[0])})`;
 const names = ps => { const n = ps.map(nameOf); return n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]; };
-const isIdeal = m => mode === 'turnovers' && !m.pl.some(p => !p[1] && p[6] && p[6] !== p[7]);
+const jobsRight = m => !m.pl.some(p => !p[1] && p[6] && p[6] !== p[7]);
+const routes = m => m.rc != null && m.rc >= 5;
+const isIdeal = m => mode === 'turnovers' && jobsRight(m) && !routes(m);
 const SORTS = {turnovers: [['gain', 'Biggest gain'], ['time', 'Match time']], settled: [['gain', 'Biggest danger cut'], ['time', 'Match time']]};
 function fillSort() { const cur = $('sort').value; $('sort').innerHTML = SORTS[mode].map(([v, l]) => `<option value="${v}">${l}</option>`).join(''); if (SORTS[mode].some(o => o[0] === cur)) $('sort').value = cur; }
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -230,16 +260,19 @@ function describe(m) {
     const ch = outfield.filter(p => p[6] && p[6] !== p[7]), far = outfield.some(p => p[9]);
     const addP = ch.filter(p => p[7] === 'press'), cutP = ch.filter(p => p[6] === 'press' && p[7] !== 'press'), back = ch.filter(p => p[6] === 'out' && p[7] === 'protect');
     const j = m.jobs, area = AREA_KEY[m.w];
-    proc = `<li>Checked all ${outfield.length} outfield players: who can reach the ball carrier in time to press, and who can get back goal-side in time. <b>Marginal Presser Value</b> then says how many should press in the ${esc(m.w)}.</li>`;
+    proc = `<li>Checked all ${outfield.length} outfield players: who can reach the ball carrier in time to press, and who can get back goal-side in time. <b>Marginal Presser Value</b> then says how many should press in the ${esc(m.w)}${m.rc != null ? ', and the tool finds each player\'s best route back over the next seconds, as the attack really moved' : ''}.</li>`;
     $('vtitle').textContent = `${m.t}: ${m.d} lose the ball in the ${m.w}`;
-    $('vsub').textContent = `${m.a} attack to the right.`;
-    $('legend').innerHTML = `<span>${dot(cT)}${esc(m.d)}</span><span>${dot(cO)}${esc(m.a)}</span><span>${ln(lc)}presses</span><span>${ln(lc, 1)}gets back</span><span>${dot(lc, 1)}out of the play</span><span>${ln('currentColor')}moves to the ideal</span>${far ? `<span style="opacity:.45">${dot(lc, 1)}too far to get back</span>` : ''}`;
+    $('vsub').textContent = m.rc != null ? `${m.a} attack to the right. The next ${m.rT.toFixed(1)} seconds, as they really happened.` : `${m.a} attack to the right.`;
+    $('legend').innerHTML = m.rc != null ? `<span>${dot(cT)}${esc(m.d)}</span><span>${dot(cO)}${esc(m.a)}</span><span>${ln(lc)}presses</span><span>${ln('currentColor')}best route back</span><span>${dot(lc, 1)}where he really ran</span>` : `<span>${dot(cT)}${esc(m.d)}</span><span>${dot(cO)}${esc(m.a)}</span><span>${ln(lc)}presses</span><span>${ln(lc, 1)}gets back</span><span>${dot(lc, 1)}out of the play</span><span>${ln('currentColor')}moves to the ideal</span>${far ? `<span style="opacity:.45">${dot(lc, 1)}too far to get back</span>` : ''}`;
     const happened = `${count(j.press, 'player presses', 'players press')}, ${j.protect} ${j.protect === 1 ? 'gets' : 'get'} back, ${j.out} ${j.out === 1 ? 'is' : 'are'} out of the play.`;
-    if (!ch.length) fx = row('What happened', happened) + row('The ideal', '<b>Already ideal.</b> Every player was in the right job.');
+    const routeTxt = routes(m) ? ` Running the best routes back cuts the attack's danger over these ${m.rT.toFixed(1)} seconds by <b class="good">${Math.round(m.rc)}%</b>.` : '';
+    if (!ch.length && !routes(m)) fx = row('What happened', happened) + row('The ideal', '<b>Already ideal.</b> Every player was in the right job.');
+    else if (!ch.length) fx = row('What happened', happened) + row('The ideal', 'Every player had the right job. The players getting back run better routes, shown on the pitch.') +
+      row("What it's worth", routeTxt.trim()) + row('Why', 'Getting back the right way closes the passes the attack actually went for.');
     else {
       const ideal = [addP.length && `${names(addP)} ${addP.length > 1 ? 'press' : 'presses'} too`, cutP.length && `${names(cutP)} ${cutP.length > 1 ? 'drop' : 'drops'} back instead of pressing`, back.length && `${names(back)} ${back.length > 1 ? 'get' : 'gets'} back goal-side`].filter(Boolean).join('; ');
       const why = addP.length && area !== 'deep' ? WHY[area] : cutP.length ? WHY.deep : WHY.back;
-      fx = row('What happened', happened) + row('The ideal', ideal.charAt(0).toUpperCase() + ideal.slice(1) + '.') + row("What it's worth", worthTxt(m)) + row('Why', why);
+      fx = row('What happened', happened) + row('The ideal', ideal.charAt(0).toUpperCase() + ideal.slice(1) + '.') + row("What it's worth", worthTxt(m) + routeTxt) + row('Why', why);
     }
   } else {
     proc = `<li>Tried 80 moves for the 5 defenders nearest the ball (1.75 m or 3.5 m, in any of 8 directions) and kept the one that cuts the danger of this pass most. That is the <b>Shape Gap</b> method.</li>`;
@@ -260,6 +293,7 @@ const gainOf = m => (m.wb ?? 0) > 0.5 ? 1000 + m.wb : (m.bx ?? 0) < -0.5 ? -m.bx
 const effCell = m => { if (isIdeal(m)) return '<span class="muted">already ideal</span>';
   if (m.wb != null && Math.round(m.wb) > 0) return `<span class="good">+${Math.round(m.wb)} won back</span>`;
   if (m.bx != null && Math.round(m.bx) < 0) return `<span class="good">${Math.round(-m.bx)} fewer box entries</span>`;
+  if (routes(m)) return `<span class="good">better routes back</span>`;
   return '<span class="muted">–</span>'; };
 const keyOf = m => mode !== 'turnovers' ? -m.cut : -gainOf(m);
 function renderList() {
@@ -288,7 +322,8 @@ function play() {
   if (anim) { stop(); return; }
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setK(K < .5 ? 1 : 0); return; }
   $('play').textContent = 'Pause';
-  const ease = x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2, HOLD0 = .8, MOVE = 1.8, HOLD1 = 1.4, T = HOLD0 + MOVE + HOLD1;
+  const rp = mode === 'turnovers' && rows[sel] && rows[sel].rc != null;  // the replay runs in real time
+  const ease = rp ? x => x : x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2, HOLD0 = rp ? .5 : .8, MOVE = rp ? rows[sel].rT : 1.8, HOLD1 = rp ? 1.2 : 1.4, T = HOLD0 + MOVE + HOLD1;
   let t0 = null;
   const start = K >= .999 ? 0 : HOLD0 + MOVE * K; // resume from where the bar is
   const loop = ts => { if (t0 == null) t0 = ts - start * 1000; const t = ((ts - t0) / 1000) % T;
@@ -303,6 +338,8 @@ function choose(i, scroll) {
   if (!m) { $('pitch').innerHTML = ''; $('facts').innerHTML = ''; $('proc').innerHTML = ''; return; }
   still = isIdeal(m);
   $('still').hidden = !still; $('scrub').hidden = still;
+  const rp = mode === 'turnovers' && m.rc != null;
+  $('e0').textContent = rp ? 'Ball lost' : 'What happened'; $('e1').textContent = rp ? `+${m.rT.toFixed(1)} s` : 'Ideal';
   describe(m); setK(0);
   if (!still) play();
 }
