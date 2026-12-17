@@ -1,7 +1,7 @@
 """The two README figures: one pitch moving from what happened to the ideal (one GIF per mode).
 
 Reads the pre-computed moments in site/data (python scripts/build_site_data.py first).
-Usage: python scripts/make_gifs.py <match_id> <turnover_event_id> <match_id> <settled_event_id>
+Usage: python scripts/make_gifs.py [<match_id> <turnover_event_id> <match_id> <settled_event_id>]
 """
 from __future__ import annotations
 
@@ -107,18 +107,23 @@ def gif(m, kind, title, caption, out):
 
 
 def main():
-    mt, et, ms, es = sys.argv[1:5]
+    # defaults: the two README moments (Brisbane FC v Adelaide United, 2024-11-23)
+    mt, et, ms, es = sys.argv[1:5] if len(sys.argv) >= 5 else ("1874553", "8_260", "1874553", "8_625")
     D1 = json.loads((ROOT / "site" / "data" / f"{mt}.json").read_text()); t = next(x for x in D1["turnovers"] if x["id"] == et)
     D2 = json.loads((ROOT / "site" / "data" / f"{ms}.json").read_text()); s = next(x for x in D2["settled"] if x["id"] == es)
     j, i = t["jobs"], t["ideal"]
-    fmt = lambda v, lab: f"{lab} {v:+.1f} pts" if v is not None else f"{lab}: no clear effect"
-    gif(t, "turnover", f"{t['d']} lose the ball in the {t['w']}, {t['t']} (v {t['a']}, attacking right)",
-        f"Jobs: {j['press']} pressing, {j['protect']} protecting, {j['out']} out of play  ->  ideal {i['press']}, {i['protect']}, {i['out']}.  "
-        f"Expected change: {fmt(t['wb'], 'ball won back within 5 s')}, {fmt(t['bx'], 'opponent box entry within 10 s')} (average for moments like this, 2,717 turnovers).",
-        ROOT / "docs" / "fig1_turnover.gif")
-    gif(s, "settled", f"{s['d']} defending in a {s['w']}, {s['t']} (v {s['a']}, attacking right)",
-        f"Ideal: {s['mv']['name']} moves {s['mv']['metres']:.1f} m. This cuts the attack's danger by {s['cut']:.0f}% (pass model built from the 20 matches); "
-        f"Shape Gap {s['gap']:.1f}%.", ROOT / "docs" / "fig2_settled.gif")
+    def worth(t):
+        parts = []
+        if t["wb"] is not None and round(abs(t["wb"])):
+            parts.append(f"the ball is won back about {round(abs(t['wb']))} {'more' if t['wb'] > 0 else 'fewer'} times")
+        if t["bx"] is not None and round(abs(t["bx"])):
+            parts.append(f"the opponent gets into the box about {round(abs(t['bx']))} {'fewer' if t['bx'] < 0 else 'more'} times")
+        return "In every 100 turnovers like this, " + " and ".join(parts) + "." if parts else "No clear difference either way."
+    gif(t, "turnover", f"{t['t']}: {t['d']} lose the ball in the {t['w']}",
+        f"What happened: {j['press']} press, {j['protect']} get back, {j['out']} out of the play.  Ideal: {i['press']} press, {i['protect']} get back, {i['out']} out of the play.  "
+        + worth(t), ROOT / "docs" / "fig1_turnover.gif")
+    gif(s, "settled", f"{s['t']}: {s['d']} defending in a {s['w']}",
+        f"The ideal: {s['mv']['name']} moves {s['mv']['metres']:.1f} m. That one move cuts the danger of this pass by {s['cut']:.0f}%.", ROOT / "docs" / "fig2_settled.gif")
 
 
 if __name__ == "__main__":

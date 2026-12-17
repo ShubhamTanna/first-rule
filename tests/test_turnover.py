@@ -35,5 +35,5 @@ def test_one_match_matches_exploration():
     assert (T.press.sum(), T.prot.sum(), T.out.sum(), T.regain5.sum(), int(T.box10.sum())) == (235, 976, 199, 35, 12)
     r = analyse_turnover(M, "35:53")
     assert r["jobs"] == {"press": 3, "protect": 2, "out": 5}
-    assert r["ideal_jobs"] == {"press": 3, "protect": 3, "out": 4}
+    assert r["ideal_jobs"] == {"press": 3, "protect": 5, "out": 2}  # channel recovery run (2026-12-17)
     assert r["expected_change"]["opp_box_entry_clear"] and r["expected_change"]["opp_box_entry_10s_pts"] < 0

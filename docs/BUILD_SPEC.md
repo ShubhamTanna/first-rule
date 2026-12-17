@@ -249,3 +249,16 @@ measure, own press distance, any SkillCorner league); automatic checks pinning e
   panels. The data source is stated once in the header. Checks, caveats and the full evidence table live in
   docs/EVIDENCE.md (linked from the footer), scripts/README.md and the README.
 - "Biggest gain" order: moments where the ideal wins the ball back more often first, then box-entry-only gains.
+
+## Recovery runs in channels (2026-12-17)
+- Bug found by Shubham: players asked to get back were all sent to the nearest reachable point on the single
+  ball-to-goal line, so they met just behind the ball and the ideal looked like a swarm on the carrier.
+- Fix: a player getting back runs straight back in his own channel, racing a ball that moves towards goal at
+  2.75 m/s, until he is 1 m goal-side of it; the earliest point he makes within 5 s is his spot, and the same run
+  decides whether he can get back. MPV values and press rules unchanged (they use the jobs, not the spots).
+- Effect: ideal out of play 0.56 -> 0.17 per turnover; already ideal 37.3% -> 32.8%; in moments with 2+ players
+  getting back the closest two targets are a median 10.8 m apart (2.3% under 2 m). Team view: players not getting
+  back 52.9% of turnovers; only Auckland FC now differs from the league beyond chance.
+- scripts/build_site_data.py --turnovers-only rebuilds turnovers and keeps settled moments. A stale non-editable
+  copy of the package (installed from GitHub by the notebook's install cell) had been shadowing the repo; it matched
+  the repo code at the time, so earlier results stand. Now installed editable.

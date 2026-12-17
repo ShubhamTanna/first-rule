@@ -28,7 +28,8 @@ the matches (200 random halves). The tool uses only values that held at least 90
 
 Rules the tool takes from this (pressers by third: Attacking third: at least 2, Middle third: at least 2, Own third: at least 1, at most 1): the ideal adds the nearest players who can reach the ball carrier
 within 2 s until the minimum is met, removes pressers only above the maximum, and sends players out of the play
-goal-side if they can get there within 5 s.
+back if, running straight back in their own channel, they can get goal-side of the ball within 5 s (the ball
+moving towards goal at 2.75 m/s). So players getting back spread across the width, covering the channels.
 
 **On matches the values were not fitted on** (`scripts/check_effect_sizes.py`, each match left out in turn): turnovers
 whose job split scored better did win the ball back more often, at about a third of the size above (slope 0.35,
@@ -51,5 +52,5 @@ defences let the attack into the box 26.1 times per 100, better-positioned ones 
 ## Whole-team view
 
 A team's rate is called different from the league only with 50+ turnovers in that pitch area and a gap of at least
-2 standard errors. Only Melbourne City and Auckland FC pass anywhere; for the other teams the common fixes are
-league-wide.
+2 standard errors. Only Auckland FC passes (middle third: short of pressers in 23% of turnovers vs 30% for the league); for
+the other teams the common fixes are league-wide.

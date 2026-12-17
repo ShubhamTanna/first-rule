@@ -93,16 +93,25 @@ def _state(match: Match, t: pd.Series | dict) -> dict:
     G[:, 0] = np.minimum(G[:, 0], 52.5)
     tG = reach_time(pos[ai], vel[ai], G).T  # (players, points)
     ok = lambda h: (tG <= _DG[None, :] / BALL_V) & ((_DG / BALL_V) <= h)[None, :]
-    back3, back5 = ok(HORIZON).any(1), ok(FEASIBLE_HORIZON).any(1)
+    back3 = ok(HORIZON).any(1)
     press = tp <= PRESS_T
     prot = ~press & (gside | back3)
     job = np.where(press, "press", np.where(prot, "protect", "out"))
-    # nearest goal-side spot each player could reach in time (for drawing the suggested move)
-    reach5 = ok(FEASIBLE_HORIZON)
-    spots = []
-    for k in range(len(ai)):
-        cand = np.flatnonzero(reach5[k])
-        spots.append(G[cand[np.argmin(np.linalg.norm(G[cand] - pos[ai[k]], axis=1))]] if len(cand) else None)
+    # Recovery run for getting back: straight back in his own channel, racing a ball that moves towards goal at
+    # BALL_V, until he is 1 m goal-side of it. The earliest point he can make it (within FEASIBLE_HORIZON) is his
+    # spot, so players getting back spread across the width instead of meeting on one line.
+    spots, back5 = [], np.zeros(len(ai), bool)
+    ts = np.arange(0.0, FEASIBLE_HORIZON + 1e-9, 0.1)
+    tx = np.minimum(ball[0] + BALL_V * ts * u[0] + 1.0, 52.5)
+    for k, i in enumerate(ai):
+        if gside[k]:
+            spots.append(None)
+            back5[k] = True
+            continue
+        Q = np.stack([tx, np.full_like(tx, np.clip(pos[i, 1], -34.0, 34.0))], 1)
+        made = np.flatnonzero(reach_time(pos[[i]], vel[[i]], Q)[:, 0] <= ts)
+        spots.append(Q[made[0]] if len(made) else None)
+        back5[k] = bool(len(made))
     return dict(pos=pos, vel=vel, car=car, ball=ball, ai=ai, tp=tp, gside=gside, back3=back3, back5=back5, job=job, spots=spots)
 
 

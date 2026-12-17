@@ -17,13 +17,17 @@ from firstrule.turnover import THIRDS, _analyse, find_turnovers, values
 OUT = Path(__file__).resolve().parents[1] / "site" / "data"
 
 
+TURNOVERS_ONLY = "--turnovers-only" in sys.argv  # also read by worker processes
+
+
 def r1(v):
     return None if v is None else round(float(v), 1)
 
 
 def one(mid: int):
     path = OUT / f"{mid}.json"
-    if path.exists():
+    keep = json.loads(path.read_text()) if path.exists() and TURNOVERS_ONLY else None
+    if path.exists() and keep is None:
         return mid, "skipped"
     for attempt in range(4):
         try:
@@ -43,8 +47,8 @@ def one(mid: int):
                     "wb": e["won_back_5s_pts"] if e["won_back_clear"] else None, "bx": e["opp_box_entry_10s_pts"] if e["opp_box_entry_clear"] else None,
                     "pl": [[q["number"], 0 if q["lost"] else 1, q["name"], q["role"] == "GK", r1(q["x"]), r1(q["y"]), q["job"], q["ideal"],
                             None if q.get("move_to") is None else [r1(c) for c in q["move_to"]], bool(q.get("too_far"))] for q in r["players"]]})
-    st = []
-    for p in passes(M):
+    st = keep["settled"] if keep else []
+    for p in ([] if keep else passes(M)):
         if p["oop"] not in BLOCKS or p["f"] - p["possession_start"] < 10 or candidates(M, p) is None:
             continue
         r = _analyse_moment(M, p, Mo)
@@ -62,6 +66,8 @@ def one(mid: int):
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
+    if "--turnovers-only" in sys.argv:  # rebuild turnovers, keep each file's settled moments
+        sys.argv.remove("--turnovers-only")
     mids = [int(m) for m in list_matches().match_id]
     with Pool(int(sys.argv[1]) if len(sys.argv) > 1 else 2) as P:
         for mid, msg in P.imap_unordered(one, mids):
