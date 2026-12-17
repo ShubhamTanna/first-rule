@@ -262,3 +262,12 @@ measure, own press distance, any SkillCorner league); automatic checks pinning e
 - scripts/build_site_data.py --turnovers-only rebuilds turnovers and keeps settled moments. A stale non-editable
   copy of the package (installed from GitHub by the notebook's install cell) had been shadowing the repo; it matched
   the repo code at the time, so earlier results stand. Now installed editable.
+
+## Next-seconds recovery engine (2026-12-17)
+- src/firstrule/recovery.py, rule locked 13:15 UTC, addendum 13:28 UTC (coordination, real route as an option,
+  same effort on every route: channel-run sprint for players asked to get back, real distance for players already
+  goal-side). Prototype on one match changed the design twice (stacking; unlimited sprints winning) before any outcome
+  was looked at.
+- Locked test PASSED (scripts/check_recovery.py): worse vs better recovery 11.1 vs 7.2 box entries per 100 (3-10 s),
+  +3.9 [+1.3, +6.2], 567 pairs; regression +1.74, p = 0.0005; +1.59, p = 0.0009 with MPV job counts as controls;
+  recovery gap uncorrelated with the out-of-play count (0.00). Results cached in build/recovery (not in git).

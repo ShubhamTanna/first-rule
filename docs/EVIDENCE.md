@@ -36,6 +36,24 @@ whose job split scored better did win the ball back more often, at about a third
 95% range 0.13 to 0.57). For opponent box entries the values kept their direction on unseen halves, but scoring single
 turnovers with them did not predict box entries on new matches (slope 0.06, range -0.28 to 0.41): not confirmed.
 
+## Recovery runs over the next seconds
+
+For each turnover, every player the tool asks to get back is given the best of 11 routes over the next 0.5 to 3 s:
+what he really did, straight back, 20, 40 or 60 degrees either side, towards the centre of goal, onto the ball-to-goal
+line, or goal-side of the nearest attacker. The opponents and the ball move as they really did. Every route has the same
+effort (a player asked to get back sprints the length of his channel run, react 0.3 s then 7 m/s, and holds; a player
+already goal-side covers the distance he really covered). Each route is scored by the Shape Gap danger model every
+half-second, and players choose one after another, nearest to the ball first, each seeing his teammates' choices.
+The recovery gap is the danger the chosen routes remove, beyond tiny sideways shifts of the real paths (placebo).
+
+**Locked test** (`docs/locked/LOCKED_RECOVERY.json`, rule and addendum written before any outcome was looked at;
+`scripts/check_recovery.py`): 2,318 turnovers scored. Leaving out turnovers with a box entry in the first 3 s, the
+worst-recovery quarter conceded 11.1 box entries per 100 between 3 s and 10 s against 7.2 for the most similar
+best-recovery turnovers (567 pairs, difference +3.9, 95% range +1.3 to +6.2). Regression with the MPV situation
+controls: +1.74 box entries per 100 per standard deviation of recovery gap (p = 0.0005); +1.59 (p = 0.0009) after also
+controlling for the press, protect and out counts, so it adds to MPV. Limit: the opponents do not react to the new
+routes.
+
 ## Shape Gap
 
 For each settled-defence moment, 80 moves are tried (the 5 defenders nearest the ball, 1.75 m or 3.5 m, 8
