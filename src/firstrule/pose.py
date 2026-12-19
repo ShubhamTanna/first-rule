@@ -14,7 +14,7 @@ import numpy as np
 import requests
 
 POSE_MATCHES = (1925299, 1996435)
-_URL = "https://huggingface.co/datasets/SkillCorner/opendata-bodypose/resolve/main/raw/{mid}.jsonl.zip"
+_URL = "https://huggingface.co/datasets/SkillCorner/opendata-bodypose/resolve/a62e1ec1e3b82952042a7f7fa9dafd77c0e0822a/raw/{mid}.jsonl.zip"
 _NEED = ("nose", "lEar", "rEar", "lShoulder", "rShoulder")
 
 
